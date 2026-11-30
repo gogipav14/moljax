@@ -1471,6 +1471,14 @@ def render(results_dir: Path = RESULTS_DIR) -> str:
     )
     recomputation = active["certificate_recomputation"]
     first_host_entries = recomputation["recomputed_ladder_entries"]
+    # Find the direct N = 128 certificate by its grid size, not by its position.
+    direct_rows = active["direct_regularized_full_MJ_certificates"]
+    direct_128_row = next(i for i, row in enumerate(direct_rows) if row["nx"] == 128)
+    direct_128_entry = next(
+        i
+        for i, item in enumerate(direct_rows[direct_128_row]["certificate_ladder"])
+        if item["certified"]
+    )
     if "pending_second_host" in recomputation:
         direct_128_recomputation = (
             "The direct full-operator certificate at `N = 128` retains its committed\n"
@@ -1479,9 +1487,11 @@ def render(results_dir: Path = RESULTS_DIR) -> str:
     else:
         # The refresh of the direct N = 128 certificate adds one entry to the
         # count. That entry has its own host and commit.
-        refresh = active["direct_regularized_full_MJ_certificates"][0]["certificate_ladder"][0][
-            "recomputation"
-        ]
+        refresh = active["direct_regularized_full_MJ_certificates"][direct_128_row][
+            "certificate_ladder"
+        ][direct_128_entry]["recomputation"]
+        if refresh.get("status") != "recomputed":
+            raise ValueError("the direct N = 128 certificate has no recomputation record")
         first_host_entries -= 1
         direct_128_recomputation = (
             "The direct full-operator certificate at `N = 128` was recomputed on a\n"
@@ -1806,7 +1816,7 @@ connectivity or the compute cap decided them before contour evaluation.
 {direct_128_recomputation}
 
 Source: `tau_blend_active_block.json`, `/certificate_recomputation`,
-`/direct_regularized_full_MJ_certificates/0/certificate_ladder/0/recomputation`.
+`/direct_regularized_full_MJ_certificates/{direct_128_row}/certificate_ladder/{direct_128_entry}/recomputation`.
 
 ### The merged decision
 

@@ -227,3 +227,19 @@ def test_key_values_match_the_facts_renderer() -> None:
         shown = _fmt(value)
         assert shown in readme
         assert shown in facts
+
+
+def test_direct_refresh_host_does_not_depend_on_the_row_order(tmp_path: Path) -> None:
+    """The recomputation paragraph finds the N = 128 record by its grid size."""
+    _copy_results(tmp_path)
+    reference = render(tmp_path)
+
+    def exchange(document: dict) -> None:
+        rows = document["direct_regularized_full_MJ_certificates"]
+        rows[0], rows[1] = rows[1], rows[0]
+
+    _mutate(tmp_path, FILES["active"], exchange)
+    start = "**Recomputation.**"
+    paragraph = render(tmp_path).split(start)[1].split("Source:")[0]
+    assert paragraph == reference.split(start)[1].split("Source:")[0]
+    assert "second" in paragraph

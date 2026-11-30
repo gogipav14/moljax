@@ -39,6 +39,8 @@ def test_pending_direct_refresh_preserves_other_evidence(tmp_path: Path, monkeyp
     # the state of the committed file.
     before = json.loads(source.read_text())
     pending = before["direct_regularized_full_MJ_certificates"][0]["certificate_ladder"][0]
+    if pending["recomputation"]["status"] == "recomputed":
+        before["certificate_recomputation"]["recomputed_ladder_entries"] -= 1
     pending["recomputation"] = {"status": "pending second-host recomputation"}
     before["certificate_recomputation"]["pending_second_host"] = (
         "direct regularized full MJ at N=128"
@@ -83,6 +85,15 @@ def test_pending_direct_refresh_preserves_other_evidence(tmp_path: Path, monkeyp
         after["certificate_recomputation"]["recomputed_ladder_entries"]
         == before["certificate_recomputation"]["recomputed_ladder_entries"] + 1
     )
+    # The count of the summary is equal to the count of the recomputed entries.
+    ladders = [row["Y_certificate_ladder"] for row in after["cases"]]
+    ladders += [row["certificate_ladder"] for row in after["direct_regularized_full_MJ_certificates"]]
+    recomputed = sum(
+        item.get("recomputation", {}).get("status") == "recomputed"
+        for ladder in ladders
+        for item in ladder
+    )
+    assert after["certificate_recomputation"]["recomputed_ladder_entries"] == recomputed
 
 
 def _state(nx: int, m: int = 4) -> dict:
