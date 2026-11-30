@@ -243,3 +243,28 @@ def test_direct_refresh_host_does_not_depend_on_the_row_order(tmp_path: Path) ->
     paragraph = render(tmp_path).split(start)[1].split("Source:")[0]
     assert paragraph == reference.split(start)[1].split("Source:")[0]
     assert "second" in paragraph
+
+
+def test_inconsistent_pending_flag_is_rejected(tmp_path: Path) -> None:
+    """A pending flag with a recomputed N = 128 record is an error."""
+    _copy_results(tmp_path)
+
+    def add_flag(document: dict) -> None:
+        document["certificate_recomputation"]["pending_second_host"] = "direct N=128"
+
+    _mutate(tmp_path, FILES["active"], add_flag)
+    with pytest.raises(ValueError, match="do not agree"):
+        render(tmp_path)
+
+
+def test_duplicate_direct_row_is_rejected(tmp_path: Path) -> None:
+    """Two direct N = 128 rows make the host of the refresh ambiguous."""
+    _copy_results(tmp_path)
+
+    def duplicate(document: dict) -> None:
+        rows = document["direct_regularized_full_MJ_certificates"]
+        rows.append(rows[0])
+
+    _mutate(tmp_path, FILES["active"], duplicate)
+    with pytest.raises(ValueError):
+        render(tmp_path)

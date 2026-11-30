@@ -31,14 +31,24 @@ from moljax.experimental.tau_blend_active_block import (
 )
 
 
-def test_pending_direct_refresh_preserves_other_evidence(tmp_path: Path, monkeypatch) -> None:
+@pytest.mark.parametrize("exchange_rows", [False, True])
+def test_pending_direct_refresh_preserves_other_evidence(
+    tmp_path: Path, monkeypatch, exchange_rows: bool
+) -> None:
     """The selected-degree refresh changes only the pending direct certificate."""
     source = Path(audit.__file__).parent / "results" / "tau_blend_active_block.json"
     output = tmp_path / source.name
     # Put the copy into the pending state. The test then does not depend on
     # the state of the committed file.
     before = json.loads(source.read_text())
-    pending = before["direct_regularized_full_MJ_certificates"][0]["certificate_ladder"][0]
+    direct = before["direct_regularized_full_MJ_certificates"]
+    if exchange_rows:
+        direct[0], direct[1] = direct[1], direct[0]
+    row_128 = next(i for i, row in enumerate(direct) if row["nx"] == 128)
+    entry_128 = next(
+        i for i, item in enumerate(direct[row_128]["certificate_ladder"]) if item["certified"]
+    )
+    pending = direct[row_128]["certificate_ladder"][entry_128]
     if pending["recomputation"]["status"] == "recomputed":
         before["certificate_recomputation"]["recomputed_ladder_entries"] -= 1
     pending["recomputation"] = {"status": "pending second-host recomputation"}
@@ -72,11 +82,11 @@ def test_pending_direct_refresh_preserves_other_evidence(tmp_path: Path, monkeyp
     assert after["cases"] == before["cases"]
     assert after["decision_summary"] == before["decision_summary"]
     assert after["ordering_check"] == before["ordering_check"]
-    assert (
-        after["direct_regularized_full_MJ_certificates"][1:]
-        == before["direct_regularized_full_MJ_certificates"][1:]
-    )
-    updated = after["direct_regularized_full_MJ_certificates"][0]["certificate_ladder"][0]
+    after_direct = after["direct_regularized_full_MJ_certificates"]
+    assert [row for i, row in enumerate(after_direct) if i != row_128] == [
+        row for i, row in enumerate(direct) if i != row_128
+    ]
+    updated = after_direct[row_128]["certificate_ladder"][entry_128]
     assert updated["contour_modulus_bound"] == 0.125
     assert updated["recomputation"]["status"] == "recomputed"
     assert updated["recomputation"]["host"] == "second host"

@@ -1473,12 +1473,22 @@ def render(results_dir: Path = RESULTS_DIR) -> str:
     first_host_entries = recomputation["recomputed_ladder_entries"]
     # Find the direct N = 128 certificate by its grid size, not by its position.
     direct_rows = active["direct_regularized_full_MJ_certificates"]
-    direct_128_row = next(i for i, row in enumerate(direct_rows) if row["nx"] == 128)
+    direct_128_rows = [i for i, row in enumerate(direct_rows) if row["nx"] == 128]
+    if len(direct_128_rows) != 1:
+        raise ValueError("the results must hold exactly one direct N = 128 certificate")
+    direct_128_row = direct_128_rows[0]
     direct_128_entry = next(
         i
         for i, item in enumerate(direct_rows[direct_128_row]["certificate_ladder"])
         if item["certified"]
     )
+    direct_128_status = (
+        direct_rows[direct_128_row]["certificate_ladder"][direct_128_entry]
+        .get("recomputation", {})
+        .get("status")
+    )
+    if ("pending_second_host" in recomputation) == (direct_128_status == "recomputed"):
+        raise ValueError("the pending flag and the direct N = 128 record do not agree")
     if "pending_second_host" in recomputation:
         direct_128_recomputation = (
             "The direct full-operator certificate at `N = 128` retains its committed\n"
