@@ -1363,9 +1363,9 @@ All notable changes to moljax are documented here.
 ### Added
 
 - **`moljax.conditioning`**: matrix-free conditioning diagnostics, contributed
-  by **Georgios Vakis (Vourvachakis)** (IACM and IESL, Foundation for Research
-  and Technology Hellas), who is added to `CITATION.cff` as a software author
-  and joins the project as a maintainer.
+  by **Georgios Vourvachakis (alias Vakis)** (IACM and IESL, Foundation for
+  Research and Technology Hellas), who is added to `CITATION.cff` as a software
+  author and joins the project as a maintainer.
 
   The subpackage provides a numerical range traced by the Johnson support
   construction, forward-only Arnoldi pseudospectra, non-normality rate
@@ -1891,9 +1891,9 @@ the paper and is unchanged.
   `BCType.NEUMANN_CELL`, or via `centering='cell'` on the affected
   functions.
 
-  Thanks to Georgios Vakis (Vourvachakis), IACM/IESL-FORTH and University
-  of Crete, who identified this while building a coupled two-temperature
-  solver on moljax.
+  Thanks to Georgios Vourvachakis (alias Vakis), IACM/IESL-FORTH and
+  University of Crete, who identified this while building a coupled
+  two-temperature solver on moljax.
 
 - Package version reported `0.1.0` despite the paper citing release
   v1.0.0. Now `1.1.0` in both `pyproject.toml` and `moljax.__version__`.
