@@ -20,6 +20,7 @@ from moljax.experimental.pseudospectral_criterion import (
     _contour_sigma_min_lower_bound,
     _fit_polynomial,
     _horner_modulus_upper,
+    _translate_polynomial_to_contour_center,
     assess_dense_pseudospectral_criterion,
     dense_sigma_min,
     materialize_dense_operator,
@@ -110,7 +111,14 @@ def test_contour_modulus_bound_requires_finite_positive_scale(scale: float) -> N
 def test_origin_derivative_bound_encloses_subnormal_terms() -> None:
     subnormal = np.nextafter(0.0, 1.0)
     coefficients = tuple((float((-1) ** k * 6 * subnormal), 0.0) for k in range(1, 13))
-    for radius, scale in ((0.5, 1.0), (0.8, 1.0), (1.0182, 1.0), (1.5, 1.0), (2.0, 1.0), (1.6, 1.25)):
+    for radius, scale in (
+        (0.5, 1.0),
+        (0.8, 1.0),
+        (1.0182, 1.0),
+        (1.5, 1.0),
+        (2.0, 1.0),
+        (1.6, 1.25),
+    ):
         starts = np.array([radius, 1j * radius, -radius, -1j * radius])
         _, upper = _contour_modulus_bound(
             starts, np.roll(starts, -1), coefficients, scale, basis="origin"
@@ -287,6 +295,61 @@ def test_tiny_normal_coefficient_keeps_previous_centred_bound_bitwise() -> None:
     bound, lipschitz = _contour_modulus_bound(starts, ends, serialized, 1.0)
     assert bound.hex() == "0x1.0f9ad455c5f2dp+0"
     assert float(lipschitz).hex() == "0x1.99999999999e3p-4"
+
+
+@pytest.fixture
+def cancelling_polynomial() -> np.ndarray:
+    """Ascending coefficients of (1 - z/100)**36 in the normalized variable."""
+    return np.array([(-1) ** k * comb(36, k) for k in range(1, 37)], dtype=np.complex128)
+
+
+def _square(center: complex, half_width: float) -> np.ndarray:
+    return center + half_width * np.array([-1 - 1j, 1 - 1j, 1 + 1j, -1 + 1j])
+
+
+def test_contour_encloses_scaled_degree_36_with_cancellation(cancelling_polynomial) -> None:
+    serialized = tuple((float(c.real), float(c.imag)) for c in cancelling_polynomial)
+    for center, half_width in ((100.0, 0.125), (100.0 + 0.125j, 0.5), (98.0 - 0.25j, 4.0)):
+        starts = _square(center, half_width)
+        ends = np.roll(starts, -1)
+        bound, _ = _contour_modulus_bound(starts, ends, serialized, 100.0)
+        bound_squared = Fraction(float(bound)) ** 2
+        for start, end in zip(starts, ends, strict=True):
+            ax, ay = _fraction_point(start)
+            bx, by = _fraction_point(end)
+            for k in range(601):
+                t = Fraction(k, 600)
+                x = (ax + t * (bx - ax)) / 100
+                y = (ay + t * (by - ay)) / 100
+                # Evaluate the unexpanded polynomial to avoid any cancellation.
+                exact_squared = ((1 - x) ** 2 + y**2) ** 36
+                assert bound_squared >= exact_squared
+
+
+def test_translated_coefficients_enclose_exact_binomial_translation(cancelling_polynomial) -> None:
+    rng = np.random.default_rng(20261201)
+    cases = [(_square(100.0 + 0.125j, 0.5), cancelling_polynomial, 100.0)]
+    for _ in range(30):
+        degree = int(rng.integers(1, 17))
+        coefficients = rng.normal(size=degree) + 1j * rng.normal(size=degree)
+        center = complex(*rng.uniform(-1.0, 1.0, 2))
+        cases.append((_square(center, 0.25), coefficients, float(rng.uniform(0.5, 3.0))))
+
+    for starts, coefficients, scale in cases:
+        center, translated, errors, _ = _translate_polynomial_to_contour_center(
+            starts, np.roll(starts, -1), coefficients, scale
+        )
+        x, y = (value / Fraction(scale) for value in _fraction_point(center))
+        exact_coefficients = [(Fraction(1), Fraction(0)), *map(_fraction_point, coefficients)]
+        for j, (coefficient, error) in enumerate(zip(translated, errors, strict=True)):
+            real = imag = Fraction(0)
+            for k in range(len(exact_coefficients) - 1, j - 1, -1):
+                a, b = exact_coefficients[k]
+                binomial = comb(k, j)
+                real, imag = real * x - imag * y + binomial * a, real * y + imag * x + binomial * b
+            computed_real, computed_imag = _fraction_point(coefficient)
+            exact_error_squared = (real - computed_real) ** 2 + (imag - computed_imag) ** 2
+            assert exact_error_squared <= Fraction(float(error)) ** 2, j
 
 
 def test_contour_upper_encloses_exact_points_between_samples() -> None:
