@@ -7264,7 +7264,7 @@
     "platform": "Linux-6.2.0-39-generic-x86_64-with-glibc2.39",
     "protocol_sha256": "1528f39a3a990cf7d53da516c1d6dad7043c0e04dfc2402cb19a64d9ba89e02c",
     "python": "3.12.3",
-    "regenerated_source_manifest_sha256": "b1933be086415a2389b4e1d194a20c7c32806da2f8253352d7f40a59794db093",
+    "regenerated_source_manifest_sha256": "4c0ca4517134a7a4d099f1bedf01e6de371e7fc956d048ddef3fd585837e809f",
     "script_sha256": "ac62b4ea90c7b7779251825cf66b6a3df2a18be129c52441b0b6969ba92d054d",
     "x64_enabled": true
   },
@@ -7319,9 +7319,9 @@
           },
           "state_dt": 1.0
         },
-        "host_label": "georgios-vourvachakis-82K2",
+        "host_label": "laptop-cpu-amd-ryzen-7-5800h",
         "identity_scope": "host-labelled regenerated realisations; not Stage-3 identities",
-        "manifest_sha256": "b1933be086415a2389b4e1d194a20c7c32806da2f8253352d7f40a59794db093",
+        "manifest_sha256": "4c0ca4517134a7a4d099f1bedf01e6de371e7fc956d048ddef3fd585837e809f",
         "npz_sha256": "1f71542b3e01cc704a126fd78c9f09fc947b07b17a46d5e5a8381bb1b81ac62c",
         "original_stage3_identity": {
           "fields": {
@@ -7342,7 +7342,7 @@
           },
           "sha256": "1618afdf56ffd65a28965e2849377f263fbce12ddd8aeffb3ac4c248ba968eda"
         },
-        "relative_path": "hopf-189229f1eaae9326-georgios-vourvachakis-82K2.npz",
+        "relative_path": "hopf-189229f1eaae9326-laptop-cpu-amd-ryzen-7-5800h.npz",
         "sample_position": 0,
         "state_identity": {
           "fields": {
@@ -7416,9 +7416,9 @@
           },
           "state_dt": 1.0
         },
-        "host_label": "georgios-vourvachakis-82K2",
+        "host_label": "laptop-cpu-amd-ryzen-7-5800h",
         "identity_scope": "host-labelled regenerated realisations; not Stage-3 identities",
-        "manifest_sha256": "b1933be086415a2389b4e1d194a20c7c32806da2f8253352d7f40a59794db093",
+        "manifest_sha256": "4c0ca4517134a7a4d099f1bedf01e6de371e7fc956d048ddef3fd585837e809f",
         "npz_sha256": "1f71542b3e01cc704a126fd78c9f09fc947b07b17a46d5e5a8381bb1b81ac62c",
         "original_stage3_identity": {
           "fields": {
@@ -7439,7 +7439,7 @@
           },
           "sha256": "9d8fd152c4c339f78c522a4a0951149f04488bac9036bda96a369d22ac2b9a1d"
         },
-        "relative_path": "hopf-189229f1eaae9326-georgios-vourvachakis-82K2.npz",
+        "relative_path": "hopf-189229f1eaae9326-laptop-cpu-amd-ryzen-7-5800h.npz",
         "sample_position": 1,
         "state_identity": {
           "fields": {
@@ -7513,9 +7513,9 @@
           },
           "state_dt": 1.0
         },
-        "host_label": "georgios-vourvachakis-82K2",
+        "host_label": "laptop-cpu-amd-ryzen-7-5800h",
         "identity_scope": "host-labelled regenerated realisations; not Stage-3 identities",
-        "manifest_sha256": "b1933be086415a2389b4e1d194a20c7c32806da2f8253352d7f40a59794db093",
+        "manifest_sha256": "4c0ca4517134a7a4d099f1bedf01e6de371e7fc956d048ddef3fd585837e809f",
         "npz_sha256": "1f71542b3e01cc704a126fd78c9f09fc947b07b17a46d5e5a8381bb1b81ac62c",
         "original_stage3_identity": {
           "fields": {
@@ -7536,7 +7536,7 @@
           },
           "sha256": "d1990975ef82a2523bde340d3a584dc053c1221c1ba368a80ce5a10962ee9936"
         },
-        "relative_path": "hopf-189229f1eaae9326-georgios-vourvachakis-82K2.npz",
+        "relative_path": "hopf-189229f1eaae9326-laptop-cpu-amd-ryzen-7-5800h.npz",
         "sample_position": 2,
         "state_identity": {
           "fields": {
@@ -7610,9 +7610,9 @@
           },
           "state_dt": 1.0
         },
-        "host_label": "georgios-vourvachakis-82K2",
+        "host_label": "laptop-cpu-amd-ryzen-7-5800h",
         "identity_scope": "host-labelled regenerated realisations; not Stage-3 identities",
-        "manifest_sha256": "b1933be086415a2389b4e1d194a20c7c32806da2f8253352d7f40a59794db093",
+        "manifest_sha256": "4c0ca4517134a7a4d099f1bedf01e6de371e7fc956d048ddef3fd585837e809f",
         "npz_sha256": "a12ff59549b75615cb51e49097fd46e11f5fa539b8a57fd4636957e29207008a",
         "original_stage3_identity": {
           "fields": {
@@ -7633,7 +7633,7 @@
           },
           "sha256": "aa4467cf30d25c6c6ea760292ee652ee4ae5f5918e0a5814fc1da744ad7102fa"
         },
-        "relative_path": "turing-5adcb64342f0d404-georgios-vourvachakis-82K2.npz",
+        "relative_path": "turing-5adcb64342f0d404-laptop-cpu-amd-ryzen-7-5800h.npz",
         "sample_position": 1,
         "state_identity": {
           "fields": {
@@ -7707,9 +7707,9 @@
           },
           "state_dt": 1.0
         },
-        "host_label": "georgios-vourvachakis-82K2",
+        "host_label": "laptop-cpu-amd-ryzen-7-5800h",
         "identity_scope": "host-labelled regenerated realisations; not Stage-3 identities",
-        "manifest_sha256": "b1933be086415a2389b4e1d194a20c7c32806da2f8253352d7f40a59794db093",
+        "manifest_sha256": "4c0ca4517134a7a4d099f1bedf01e6de371e7fc956d048ddef3fd585837e809f",
         "npz_sha256": "a12ff59549b75615cb51e49097fd46e11f5fa539b8a57fd4636957e29207008a",
         "original_stage3_identity": {
           "fields": {
@@ -7730,7 +7730,7 @@
           },
           "sha256": "baf60b3333d7ad311d147ca9250553679de4bad6e2b12a7173cccc4c7d9e4194"
         },
-        "relative_path": "turing-5adcb64342f0d404-georgios-vourvachakis-82K2.npz",
+        "relative_path": "turing-5adcb64342f0d404-laptop-cpu-amd-ryzen-7-5800h.npz",
         "sample_position": 2,
         "state_identity": {
           "fields": {
@@ -7804,9 +7804,9 @@
           },
           "state_dt": 1.0
         },
-        "host_label": "georgios-vourvachakis-82K2",
+        "host_label": "laptop-cpu-amd-ryzen-7-5800h",
         "identity_scope": "host-labelled regenerated realisations; not Stage-3 identities",
-        "manifest_sha256": "b1933be086415a2389b4e1d194a20c7c32806da2f8253352d7f40a59794db093",
+        "manifest_sha256": "4c0ca4517134a7a4d099f1bedf01e6de371e7fc956d048ddef3fd585837e809f",
         "npz_sha256": "a12ff59549b75615cb51e49097fd46e11f5fa539b8a57fd4636957e29207008a",
         "original_stage3_identity": {
           "fields": {
@@ -7827,7 +7827,7 @@
           },
           "sha256": "8e57337527efbb55189667e61f3bc359ddbac1a2eeeaf916a7839eb54cd10ef2"
         },
-        "relative_path": "turing-5adcb64342f0d404-georgios-vourvachakis-82K2.npz",
+        "relative_path": "turing-5adcb64342f0d404-laptop-cpu-amd-ryzen-7-5800h.npz",
         "sample_position": 0,
         "state_identity": {
           "fields": {
@@ -7900,9 +7900,9 @@
           },
           "state_dt": 0.1
         },
-        "host_label": "georgios-vourvachakis-82K2",
+        "host_label": "laptop-cpu-amd-ryzen-7-5800h",
         "identity_scope": "host-labelled regenerated realisations; not Stage-3 identities",
-        "manifest_sha256": "b1933be086415a2389b4e1d194a20c7c32806da2f8253352d7f40a59794db093",
+        "manifest_sha256": "4c0ca4517134a7a4d099f1bedf01e6de371e7fc956d048ddef3fd585837e809f",
         "npz_sha256": "e31192994f89ec4d3848d42a3e2735dfa05671367e3e542833a2d5ebeb984bce",
         "original_stage3_identity": {
           "fields": {
@@ -7923,7 +7923,7 @@
           },
           "sha256": "7ed80cdcff80171a85027bce2d35d9a2fa5d56c3c1591623c29271a0f2822e50"
         },
-        "relative_path": "hopf-44b4c6b42988d682-georgios-vourvachakis-82K2.npz",
+        "relative_path": "hopf-44b4c6b42988d682-laptop-cpu-amd-ryzen-7-5800h.npz",
         "sample_position": 0,
         "state_identity": {
           "fields": {
@@ -7996,9 +7996,9 @@
           },
           "state_dt": 0.1
         },
-        "host_label": "georgios-vourvachakis-82K2",
+        "host_label": "laptop-cpu-amd-ryzen-7-5800h",
         "identity_scope": "host-labelled regenerated realisations; not Stage-3 identities",
-        "manifest_sha256": "b1933be086415a2389b4e1d194a20c7c32806da2f8253352d7f40a59794db093",
+        "manifest_sha256": "4c0ca4517134a7a4d099f1bedf01e6de371e7fc956d048ddef3fd585837e809f",
         "npz_sha256": "e31192994f89ec4d3848d42a3e2735dfa05671367e3e542833a2d5ebeb984bce",
         "original_stage3_identity": {
           "fields": {
@@ -8019,7 +8019,7 @@
           },
           "sha256": "97c6db45c857f93975f0c9ba4b253ac8541082b35fd20df0d95da6457f95159f"
         },
-        "relative_path": "hopf-44b4c6b42988d682-georgios-vourvachakis-82K2.npz",
+        "relative_path": "hopf-44b4c6b42988d682-laptop-cpu-amd-ryzen-7-5800h.npz",
         "sample_position": 1,
         "state_identity": {
           "fields": {
@@ -8092,9 +8092,9 @@
           },
           "state_dt": 0.1
         },
-        "host_label": "georgios-vourvachakis-82K2",
+        "host_label": "laptop-cpu-amd-ryzen-7-5800h",
         "identity_scope": "host-labelled regenerated realisations; not Stage-3 identities",
-        "manifest_sha256": "b1933be086415a2389b4e1d194a20c7c32806da2f8253352d7f40a59794db093",
+        "manifest_sha256": "4c0ca4517134a7a4d099f1bedf01e6de371e7fc956d048ddef3fd585837e809f",
         "npz_sha256": "9db9278c0cf216490988b18f0652da2d34cde456c8f519f9793ea44b6e115171",
         "original_stage3_identity": {
           "fields": {
@@ -8115,7 +8115,7 @@
           },
           "sha256": "6545903bf9179cf2d608f70221c02e47d178af47b2b9cca153c7c07525236c8f"
         },
-        "relative_path": "turing-c50a7896b6a14f73-georgios-vourvachakis-82K2.npz",
+        "relative_path": "turing-c50a7896b6a14f73-laptop-cpu-amd-ryzen-7-5800h.npz",
         "sample_position": 0,
         "state_identity": {
           "fields": {
@@ -8188,9 +8188,9 @@
           },
           "state_dt": 0.1
         },
-        "host_label": "georgios-vourvachakis-82K2",
+        "host_label": "laptop-cpu-amd-ryzen-7-5800h",
         "identity_scope": "host-labelled regenerated realisations; not Stage-3 identities",
-        "manifest_sha256": "b1933be086415a2389b4e1d194a20c7c32806da2f8253352d7f40a59794db093",
+        "manifest_sha256": "4c0ca4517134a7a4d099f1bedf01e6de371e7fc956d048ddef3fd585837e809f",
         "npz_sha256": "9db9278c0cf216490988b18f0652da2d34cde456c8f519f9793ea44b6e115171",
         "original_stage3_identity": {
           "fields": {
@@ -8211,7 +8211,7 @@
           },
           "sha256": "81704394c7007b7263449ef320ee373c92f3472227e8d157284585035223c714"
         },
-        "relative_path": "turing-c50a7896b6a14f73-georgios-vourvachakis-82K2.npz",
+        "relative_path": "turing-c50a7896b6a14f73-laptop-cpu-amd-ryzen-7-5800h.npz",
         "sample_position": 1,
         "state_identity": {
           "fields": {

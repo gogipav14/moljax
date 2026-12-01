@@ -275,13 +275,12 @@ def _generate_fingerprint_states(
     return [sample.state for sample in samples]
 
 
-def _regenerate_source_states(repository: Path, output_dir: Path) -> Path:
+def _regenerate_source_states(repository: Path, output_dir: Path, host_label: str) -> Path:
     """Write new host-labelled 64-square states without replacing Stage-3 identities."""
     if output_dir.exists():
         raise FileExistsError(f"regeneration output already exists: {output_dir}")
     output_dir.mkdir(parents=True)
-    host = platform.node() or "unknown-host"
-    host_label = "".join(character if character.isalnum() else "-" for character in host)
+    filename_label = "".join(character if character.isalnum() else "-" for character in host_label)
     grouped: dict[str, list[tuple[StateSpec, dict[str, Any]]]] = {}
     fingerprints: dict[str, dict[str, Any]] = {}
     for spec in CPU_STATE_SPECS:
@@ -298,7 +297,7 @@ def _regenerate_source_states(repository: Path, output_dir: Path) -> Path:
         states = _generate_fingerprint_states(fingerprint)
         identities = [_state_identity(state) for state in states]
         regime_name = str(fingerprint["regime"]["name"])
-        relative = Path(f"{regime_name}-{key}-{host_label}.npz")
+        relative = Path(f"{regime_name}-{key}-{filename_label}.npz")
         array_path = output_dir / relative
         _atomic_write_states(array_path, states)
         trajectories[key] = {
@@ -333,7 +332,7 @@ def _regenerate_source_states(repository: Path, output_dir: Path) -> Path:
         {
             "schema": REGENERATED_SOURCE_SCHEMA,
             "identity_scope": "host-labelled regenerated realisations; not Stage-3 identities",
-            "host_label": host,
+            "host_label": host_label,
             "provenance": {
                 "python": platform.python_version(),
                 "jax": jax.__version__,
@@ -984,6 +983,9 @@ def main() -> None:
         metavar="DIR",
         help="regenerate the ten tracked 64-square states with new host-labelled identities",
     )
+    parser.add_argument(
+        "--host-label", help="explicit label required for source-state regeneration"
+    )
     arguments = parser.parse_args()
 
     if arguments.list_plan:
@@ -992,10 +994,12 @@ def main() -> None:
     script = Path(__file__).resolve()
     repository = script.parents[1]
     if arguments.regenerate_source_states:
+        if not (arguments.host_label or "").strip():
+            parser.error("--regenerate-source-states requires --host-label")
         if not jax.config.x64_enabled:
             raise RuntimeError("source-state regeneration requires JAX x64")
         manifest = _regenerate_source_states(
-            repository, Path(arguments.regenerate_source_states).resolve()
+            repository, Path(arguments.regenerate_source_states).resolve(), arguments.host_label
         )
         print(manifest)
         return

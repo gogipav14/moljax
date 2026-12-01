@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import jax.numpy as jnp
@@ -76,7 +77,21 @@ def test_regenerated_loader_keeps_a_distinct_host_identity(tmp_path: Path) -> No
 def test_regeneration_refuses_to_overwrite_an_existing_directory(tmp_path: Path) -> None:
     repository = Path(__file__).resolve().parents[1]
     with pytest.raises(FileExistsError, match="already exists"):
-        sweep._regenerate_source_states(repository, tmp_path)
+        sweep._regenerate_source_states(repository, tmp_path, "test-cpu")
+
+
+def test_regeneration_cli_requires_a_host_label(monkeypatch, capsys, tmp_path: Path) -> None:
+    output = tmp_path / "states"
+    monkeypatch.setattr(
+        sys, "argv", ["brusselator_dt_sweep.py", "--regenerate-source-states", str(output)]
+    )
+
+    with pytest.raises(SystemExit) as exc:
+        sweep.main()
+
+    assert exc.value.code == 2
+    assert "--regenerate-source-states requires --host-label" in capsys.readouterr().err
+    assert not output.exists()
 
 
 def test_cpu_replication_report_is_current_and_reproduces_the_decision() -> None:

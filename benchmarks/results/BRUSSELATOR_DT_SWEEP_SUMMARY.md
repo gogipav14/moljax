@@ -277,7 +277,8 @@ The CPU replication entry points are:
 ```bash
 JAX_PLATFORMS=cpu JAX_ENABLE_X64=true PYTHONPATH="$PWD" \
 .venv/bin/python benchmarks/brusselator_dt_sweep.py \
-  --regenerate-source-states benchmarks/results/brusselator_dt_sweep_cpu_states
+  --regenerate-source-states benchmarks/results/brusselator_dt_sweep_cpu_states \
+  --host-label laptop-cpu-amd-ryzen-7-5800h
 
 JAX_PLATFORMS=cpu JAX_ENABLE_X64=true PYTHONPATH="$PWD" \
 .venv/bin/python benchmarks/brusselator_dt_sweep_cpu_replication.py \

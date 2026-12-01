@@ -1,5 +1,5 @@
 {
-  "host_label": "georgios-vourvachakis-82K2",
+  "host_label": "laptop-cpu-amd-ryzen-7-5800h",
   "identity_scope": "host-labelled regenerated realisations; not Stage-3 identities",
   "provenance": {
     "backend": "cpu",
@@ -79,7 +79,7 @@
         }
       },
       "regenerated": {
-        "relative_path": "hopf-189229f1eaae9326-georgios-vourvachakis-82K2.npz",
+        "relative_path": "hopf-189229f1eaae9326-laptop-cpu-amd-ryzen-7-5800h.npz",
         "sample_position": 0,
         "source_state_identity": {
           "fields": {
@@ -171,7 +171,7 @@
         }
       },
       "regenerated": {
-        "relative_path": "hopf-189229f1eaae9326-georgios-vourvachakis-82K2.npz",
+        "relative_path": "hopf-189229f1eaae9326-laptop-cpu-amd-ryzen-7-5800h.npz",
         "sample_position": 1,
         "source_state_identity": {
           "fields": {
@@ -263,7 +263,7 @@
         }
       },
       "regenerated": {
-        "relative_path": "hopf-189229f1eaae9326-georgios-vourvachakis-82K2.npz",
+        "relative_path": "hopf-189229f1eaae9326-laptop-cpu-amd-ryzen-7-5800h.npz",
         "sample_position": 2,
         "source_state_identity": {
           "fields": {
@@ -355,7 +355,7 @@
         }
       },
       "regenerated": {
-        "relative_path": "turing-5adcb64342f0d404-georgios-vourvachakis-82K2.npz",
+        "relative_path": "turing-5adcb64342f0d404-laptop-cpu-amd-ryzen-7-5800h.npz",
         "sample_position": 1,
         "source_state_identity": {
           "fields": {
@@ -447,7 +447,7 @@
         }
       },
       "regenerated": {
-        "relative_path": "turing-5adcb64342f0d404-georgios-vourvachakis-82K2.npz",
+        "relative_path": "turing-5adcb64342f0d404-laptop-cpu-amd-ryzen-7-5800h.npz",
         "sample_position": 2,
         "source_state_identity": {
           "fields": {
@@ -539,7 +539,7 @@
         }
       },
       "regenerated": {
-        "relative_path": "turing-5adcb64342f0d404-georgios-vourvachakis-82K2.npz",
+        "relative_path": "turing-5adcb64342f0d404-laptop-cpu-amd-ryzen-7-5800h.npz",
         "sample_position": 0,
         "source_state_identity": {
           "fields": {
@@ -630,7 +630,7 @@
         }
       },
       "regenerated": {
-        "relative_path": "hopf-44b4c6b42988d682-georgios-vourvachakis-82K2.npz",
+        "relative_path": "hopf-44b4c6b42988d682-laptop-cpu-amd-ryzen-7-5800h.npz",
         "sample_position": 0,
         "source_state_identity": {
           "fields": {
@@ -721,7 +721,7 @@
         }
       },
       "regenerated": {
-        "relative_path": "hopf-44b4c6b42988d682-georgios-vourvachakis-82K2.npz",
+        "relative_path": "hopf-44b4c6b42988d682-laptop-cpu-amd-ryzen-7-5800h.npz",
         "sample_position": 1,
         "source_state_identity": {
           "fields": {
@@ -812,7 +812,7 @@
         }
       },
       "regenerated": {
-        "relative_path": "turing-c50a7896b6a14f73-georgios-vourvachakis-82K2.npz",
+        "relative_path": "turing-c50a7896b6a14f73-laptop-cpu-amd-ryzen-7-5800h.npz",
         "sample_position": 0,
         "source_state_identity": {
           "fields": {
@@ -903,7 +903,7 @@
         }
       },
       "regenerated": {
-        "relative_path": "turing-c50a7896b6a14f73-georgios-vourvachakis-82K2.npz",
+        "relative_path": "turing-c50a7896b6a14f73-laptop-cpu-amd-ryzen-7-5800h.npz",
         "sample_position": 1,
         "source_state_identity": {
           "fields": {
@@ -1035,7 +1035,7 @@
           "sha256": "ba23750f93758b36642972a8b8aa890a77c430b8ed236651486b5bffc8b7cf2a"
         }
       ],
-      "relative_path": "hopf-189229f1eaae9326-georgios-vourvachakis-82K2.npz"
+      "relative_path": "hopf-189229f1eaae9326-laptop-cpu-amd-ryzen-7-5800h.npz"
     },
     "44b4c6b42988d682": {
       "generation_fingerprint": {
@@ -1121,7 +1121,7 @@
           "sha256": "ba0e461d34b1460eda4b23418582070b9fd7f1e748ec29e6978e41c86b1b7ff5"
         }
       ],
-      "relative_path": "hopf-44b4c6b42988d682-georgios-vourvachakis-82K2.npz"
+      "relative_path": "hopf-44b4c6b42988d682-laptop-cpu-amd-ryzen-7-5800h.npz"
     },
     "5adcb64342f0d404": {
       "generation_fingerprint": {
@@ -1227,7 +1227,7 @@
           "sha256": "31b75af35cae86713c43076293807a2a4d58a3ab5fe04f6c77f22a290ca379fd"
         }
       ],
-      "relative_path": "turing-5adcb64342f0d404-georgios-vourvachakis-82K2.npz"
+      "relative_path": "turing-5adcb64342f0d404-laptop-cpu-amd-ryzen-7-5800h.npz"
     },
     "c50a7896b6a14f73": {
       "generation_fingerprint": {
@@ -1313,7 +1313,7 @@
           "sha256": "fa571f810254baaa5429a0ce86fefeb5451d98dfe78545a5b606a2a6fe42e0a6"
         }
       ],
-      "relative_path": "turing-c50a7896b6a14f73-georgios-vourvachakis-82K2.npz"
+      "relative_path": "turing-c50a7896b6a14f73-laptop-cpu-amd-ryzen-7-5800h.npz"
     }
   }
 }
