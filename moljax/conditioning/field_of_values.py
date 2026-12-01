@@ -130,9 +130,11 @@ def _complex_action(action: Matvec, value: jax.Array) -> jax.Array:
     return real + 1j * imag
 
 
-def _rotated_hermitian_action(matvec: Matvec, matvec_adjoint: Matvec, theta: float) -> Matvec:
+def _rotated_hermitian_action(
+    matvec: Matvec, matvec_adjoint: Matvec, theta: float | jax.Array
+) -> Matvec:
     """Return the Johnson rotated Hermitian-part action for one direction."""
-    phase = jnp.exp(jnp.asarray(1j * theta, dtype=jnp.complex128))
+    phase = jnp.exp(jnp.asarray(1j, dtype=jnp.complex128) * theta)
 
     def action(value: jax.Array) -> jax.Array:
         forward = _complex_action(matvec, value)
@@ -248,14 +250,14 @@ def _build_support_kernel(
         restart: jax.Array,
         operator_key: jax.Array,
     ) -> tuple[jax.Array, jax.Array]:
-        phase = jnp.exp(jnp.asarray(1j, dtype=jnp.complex128) * theta)
-
-        def hermitian_action(value: jax.Array) -> jax.Array:
-            forward = _complex_action(matvec, value)
-            adjoint = _complex_action(matvec_adjoint, value)
-            return 0.5 * (phase * forward + jnp.conj(phase) * adjoint)
-
+        hermitian_action = _rotated_hermitian_action(matvec, matvec_adjoint, theta)
         real_action = _realified_action(hermitian_action, n)
+        # Dividing by twice the spectral radius maps the spectrum of the rotated
+        # Hermitian part into [0.5, 1.5] whatever the operator's magnitude, so
+        # LOBPCG's convergence test, which is relative to the operator it is
+        # handed, behaves identically for A and for s * A.  The previous floor of
+        # 1.0 on the shift turned any operator of magnitude well below one into a
+        # perturbation of the identity that the solver accepted in one step.
         shift = 2.0 * spectral_scale
 
         def shifted_action(value: jax.Array) -> jax.Array:
@@ -270,6 +272,9 @@ def _build_support_kernel(
         probe_seed = jnp.bitwise_and(angle_seed + restart_seed, 0x7FFFFFFF)
         probe_key = jax.random.fold_in(operator_key, probe_seed)
         random_column = jax.random.normal(probe_key, (padded_dimension,), dtype=jnp.float64)
+        # Later attempts start from an entirely independent space, so a
+        # dominant eigenspace orthogonal to the first attempt's columns is not
+        # also orthogonal to these.
         restarted_columns = jax.random.normal(
             jax.random.fold_in(probe_key, 1),
             (padded_dimension, 2),
@@ -291,6 +296,9 @@ def _build_support_kernel(
         candidate = vectors[:, 0]
         real_vector = candidate[:real_dimension]
         real_vector = real_vector / jnp.linalg.norm(real_vector)
+        # Measured on the unshifted action.  The shifted operator has norm about
+        # one at every scale, so a residual taken there and floored at one shrank
+        # with the operator and hid every defect once the operator was small.
         action_value = real_action(real_vector)
         rayleigh = jnp.real(jnp.vdot(real_vector, action_value))
         residual = jnp.linalg.norm(action_value - rayleigh * real_vector)
@@ -304,8 +312,6 @@ def _largest_hermitian_eigenvector(
     action: Matvec,
     n: int,
     theta: float,
-    max_iters: int,
-    tolerance: float,
     restart: int,
     operator_key: jax.Array,
     support_kernel: SupportKernel,
@@ -496,8 +502,6 @@ def numerical_range(
                 hermitian,
                 n,
                 theta,
-                max_iters,
-                tolerance,
                 restart,
                 operator_key,
                 support_kernel,
