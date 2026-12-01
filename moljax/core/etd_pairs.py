@@ -57,6 +57,14 @@ class EmbeddedTableau:
 
 
 def _erk32zb() -> EmbeddedTableau:
+    """Build the ERK32ZB tableau.
+
+    ERK32ZB did not pass the pre-registered work-precision test of
+    benchmarks/d3_work_precision.py: its median NFE ratio against step-doubling
+    ETDRK4 was below 0.90 on the Gray–Scott and both Brusselator problems
+    (benchmarks/results/D3_SUMMARY.md). It is included because, unlike ERK43ZB,
+    it accepts a time-dependent right-hand side.
+    """
     f = Fraction
     p = _term
     a10 = _scale(p(1, 1, f(1, 2)), f(1, 2))

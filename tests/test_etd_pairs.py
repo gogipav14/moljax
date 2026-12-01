@@ -423,8 +423,11 @@ def test_adaptive_smoke_and_cache(method):
     assert len(fi._ETD_ADAPTIVE_DRIVERS) == 1
     np.testing.assert_array_equal(np.asarray(first.y_final["u"]), np.asarray(second.y_final["u"]))
     if method == "erk43zb":
-        with pytest.raises(ValueError, match="tick clock"):
+        with pytest.raises(ValueError, match="rhs_uses_time=False.*'erk32zb'.*'etdrk4'"):
             fi.etd_integrate_adaptive(*args, **(kwargs | {"rhs_uses_time": True}))
+        default_kwargs = {key: value for key, value in kwargs.items() if key != "rhs_uses_time"}
+        with pytest.raises(ValueError, match="rhs_uses_time=False"):
+            fi.etd_integrate_adaptive(*args, **default_kwargs)
 
 
 def test_compiled_cache_separates_embedded_methods():

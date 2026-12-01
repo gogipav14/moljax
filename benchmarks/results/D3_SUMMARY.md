@@ -13,6 +13,7 @@ The H1 threshold and matched accuracy targets were fixed before comparison. The 
 | P5 | Schnakenberg | u, v | 1 | 1 | u=1, v=40 | 64², 128² | False | — |
 
 Source: `benchmarks/d3_work_precision.py`, `PROBLEM_SETTINGS`, `CASES`, `setup()`; periodic FD `DiffusionOperator` on every case.
+CSV: [d3_problems.csv](d3_problems.csv).
 
 | Configuration | Meaning | NFE per attempt |
 | --- | --- | ---: |
@@ -24,6 +25,7 @@ Source: `benchmarks/d3_work_precision.py`, `PROBLEM_SETTINGS`, `CASES`, `setup()
 | F_g | Graded fixed ETDRK4 on P5 | 4 per fixed step (`benchmarks/d3_work_precision.py:fixed_cell`) |
 
 Source: `d3_work_precision.json`, `/settings/NFE_per_attempt`; `benchmarks/d3_work_precision.py`, `fixed_cell`.
+CSV: [d3_configurations.csv](d3_configurations.csv).
 
 The error metric is max fieldwise relative infinity error (`/settings/error_metric`). The validity rule is error_inf >= 100*est_err -> valid; 10*est_err <= error_inf < 100*est_err -> valid, reference-limited; error_inf < 10*est_err -> indeterminate (`/validity_rule`): it compares absolute error with the reference's `est_err`. A record is usable only if it succeeded, is not indeterminate, has `NFE`, and has relative error in (0, 1e-2] (`benchmarks/d3_work_precision_analysis.py:usable`); only usable records enter the Pareto fronts. Q is S0 NFE divided by pair NFE at matched error; R uses F or F_g NFE as the numerator. Both use log–log interpolation on valid Pareto fronts without extrapolation.
 
@@ -47,6 +49,7 @@ Frozen targets: 1e-3, 1e-4, 1e-5, 1e-6 (`/settings/targets`).
 | P5_128 | 5.549e-07 (`/reference_confirmation/P5_128/epsilon_conf`) | endpoint distance plus bounded self-error |
 
 Source: `d3_work_precision.json`, `/settings`, `/reference_confirmation`, `/validity_rule`.
+CSV: [d3_reference_confirmation.csv](d3_reference_confirmation.csv).
 
 All 357 records were assembled (`/records`); every adaptive run succeeded. The 15 unsuccessful records are coarse fixed-step F rungs that became non-finite (`/stage_a/failures`). Separately, records excluded from the Pareto fronts for indeterminate reference error or relative error above the ceiling are split by case and configuration:
 
@@ -78,6 +81,7 @@ All 357 records were assembled (`/records`); every adaptive run succeeded. The 1
 | Total | 8 | 50 |
 
 Source: `d3_work_precision.json`, `/records/*/validity`, `/records/*/error_inf_relative`, `/stage_a/excluded_counts`; split computed as in `benchmarks/d3_work_precision_analysis.py:status`.
+CSV: [d3_exclusions.csv](d3_exclusions.csv).
 
 ## H1: embedded pairs against step doubling
 
@@ -94,6 +98,7 @@ Source: `d3_work_precision.json`, `/records/*/validity`, `/records/*/error_inf_r
 | E0b | P5 | 3.349 (`/hypotheses/H1/E0b/by_problem/P5/median_Q`) | True | False |
 
 Source: `d3_work_precision.json`, `/hypotheses/H1/*/by_problem/*/median_Q`.
+CSV: [d3_h1_by_problem.csv](d3_h1_by_problem.csv).
 
 E0a: 2 (`/hypotheses/H1/E0a/positive_problem_count`) of 5 (`/hypotheses/H1/E0a/eligible_problem_count`) eligible problems meet the positive threshold; any below the loss threshold: True (`/hypotheses/H1/E0a/any_problem_below_0p90`); supported: False (`/hypotheses/H1/E0a/supported`).
 E0b: 4 (`/hypotheses/H1/E0b/positive_problem_count`) of 4 (`/hypotheses/H1/E0b/eligible_problem_count`) eligible problems meet the positive threshold; any below the loss threshold: False (`/hypotheses/H1/E0b/any_problem_below_0p90`); supported: True (`/hypotheses/H1/E0b/supported`).
@@ -157,6 +162,7 @@ The primary Q uses nominal NFE. Lean NFE and CPU-time ratios are reported as sec
 | P5/128/E0b | 1e-6 | unattainable | unattainable | False |
 
 Source: `d3_work_precision.json`, `/matched_targets/*/*/Q_vs_S0_NFE`, `/matched_targets/*/*/Q_vs_S0_lean_NFE`, `/matched_targets/*/*/confirmed`.
+CSV: [d3_matched_accuracy.csv](d3_matched_accuracy.csv).
 
 ## H3: fixed-step anchors (descriptive)
 
@@ -190,6 +196,7 @@ Source: `d3_work_precision.json`, `/matched_targets/*/*/Q_vs_S0_NFE`, `/matched_
 | P5/128/S0/F_g | 0.6258 |
 
 Source: `d3_work_precision.json`, `/hypotheses/H3/*/median_R`.
+CSV: [d3_h3.csv](d3_h3.csv).
 
 ## Estimator power and tolerance proportionality
 
@@ -257,6 +264,7 @@ Source: `d3_work_precision.json`, `/hypotheses/H3/*/median_R`.
 | P5/128 | E0b | 0.95 | 2.145 | 4 |
 
 Source: `d3_work_precision.json`, `/estimator_power/*/entries/*/median_slope_k_ge_2`.
+CSV: [d3_estimator_power.csv](d3_estimator_power.csv).
 
 | Case / method | Tolerance slope | Valid records |
 | --- | ---: | ---: |
@@ -289,6 +297,7 @@ Source: `d3_work_precision.json`, `/estimator_power/*/entries/*/median_slope_k_g
 | P5/128/sensitivity | 0.433 | 10 |
 
 Source: `d3_work_precision.json`, `/tolerance_proportionality/*/slope`, `/tolerance_proportionality/*/n`.
+CSV: [d3_tolerance_slopes.csv](d3_tolerance_slopes.csv).
 
 ## CPU timing ratios
 
@@ -311,6 +320,7 @@ Source: `d3_work_precision.json`, `/tolerance_proportionality/*/slope`, `/tolera
 | P5/128/E0b | 2.853 | 2.562 to 3.163 |
 
 Source: `d3_work_precision.json`, `/timing/ratios/*/Q_time_vs_S0`, `/timing/ratios/*/bootstrap_95pct`.
+CSV: [d3_timing_ratios.csv](d3_timing_ratios.csv).
 
 ## Timing protocol and between-session check
 
@@ -324,6 +334,7 @@ Each timed record was warmed up and checked against its endpoint hash (`benchmar
 | P5/128/F | target outside valid Pareto error range |
 
 Source: `d3_work_precision.json`, `/timing_plan/no_bracket/*/reason`.
+CSV: [d3_timing_no_bracket.csv](d3_timing_no_bracket.csv).
 
 | Case / pair | Study Q [interval] | This run Q [interval] | Overlap |
 | --- | --- | --- | --- |
@@ -344,6 +355,7 @@ Source: `d3_work_precision.json`, `/timing_plan/no_bracket/*/reason`.
 | P5/128/E0b | 3.115 (`/timing/ratios/P5~1128~1E0b/Q_time_vs_S0`) [3.085 (`/timing/ratios/P5~1128~1E0b/bootstrap_95pct/0`), 3.155 (`/timing/ratios/P5~1128~1E0b/bootstrap_95pct/1`)] | 2.853 (`/timing/ratios/P5~1128~1E0b/Q_time_vs_S0`) [2.562 (`/timing/ratios/P5~1128~1E0b/bootstrap_95pct/0`), 3.163 (`/timing/ratios/P5~1128~1E0b/bootstrap_95pct/1`)] | True |
 
 Source: study `d3_timing_study_session.json` and this run `d3_work_precision.json`, `/timing/ratios/*`.
+CSV: [d3_timing_sessions.csv](d3_timing_sessions.csv).
 
 | Timed record ID | Study IQR/median | This run IQR/median |
 | --- | ---: | ---: |
@@ -397,6 +409,7 @@ Source: study `d3_timing_study_session.json` and this run `d3_work_precision.jso
 | P5_128_S0_3e-08 | 0.05 | 0.247 |
 
 Source: study `d3_timing_study_session.json` and this run `d3_work_precision.json`, `/timing/records/*/IQR_seconds`, `/timing/records/*/median_seconds`.
+CSV: [d3_timing_spread.csv](d3_timing_spread.csv).
 
 Within-session intervals do not cover between-session differences on this laptop; CPU-time ratios are not evidence for H1. The NFE records are bitwise reproducible.
 

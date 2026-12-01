@@ -216,6 +216,7 @@ Z32's FSAL NFE is hypothetical; the as-run stepper makes four calls per step. A 
 | P5/128 level 4 | Z43_g | 73728 | 368640 | — | 3.99517e-08 | 0.344 | indeterminate |
 
 Source: `d3b_fixed_pairs.json`, `/ladders` (every row).
+CSV: [d3b_ladders.csv](d3b_ladders.csv).
 
 ## Decomposition at matched accuracy
 
@@ -244,6 +245,7 @@ Source: `d3b_fixed_pairs.json`, `/ladders` (every row).
 | P5/128 | E0b | F | 1e-03 | 0.66319 | 0.93649 | 5.4022 | 3.3551 | 3.3551 | -4.4e-16 |
 
 Source: `d3b_fixed_pairs.json`, `/decomposition` (every row).
+CSV: [d3b_decomposition.csv](d3b_decomposition.csv).
 
 ## Graded two-factor view on P5 (exploratory, post hoc)
 
@@ -255,6 +257,7 @@ On P5 the uniform-baseline factors above mix two effects. With uniform steps bot
 | P5/128 | 1e-05 | 3.0 | 0.96 | 2.8 | confirmed |
 
 Source: `d3b_graded_decomposition.json`, `/ladders` and `/decomposition`.
+CSV: [d3b_graded_decomposition.csv](d3b_graded_decomposition.csv).
 
 On the fully valid graded levels the same-mesh error ratio F_g/Z43_g is 28–29×; including reference-limited levels gives 26–44×. Reading: on P5, adaptive ERK43ZB's advantage over the graded ETDRK4 oracle comes from the method. Once the layer is graded, fixed-step ERK43ZB is about 3.0–3.5× cheaper than ETDRK4 at 1e-5, and adaptive ERK43ZB is about as efficient as its own graded oracle. Why ETDRK4 is weaker here is not established. This view changes no D3 verdict.
 Source: `d3b_graded_decomposition.json`, `/ladders` and `/decomposition`.
@@ -304,3 +307,4 @@ Source: `d3b_graded_decomposition.json`, `/ladders` and `/decomposition`.
 | P5/128 | E0b | F_g | 1e-06 | S0: outside usable Pareto error range [3.06598e-05, 0.00450607]; Z43_g: outside usable Pareto error range [1.46224e-06, 1.05261e-05]; E0b: outside usable Pareto error range [1.43514e-06, 0.00440873] |
 
 Source: `d3b_fixed_pairs.json`, `/missing` (every row).
+CSV: [d3b_missing.csv](d3b_missing.csv).

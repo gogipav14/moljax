@@ -1380,6 +1380,12 @@ def etd_integrate_adaptive(
         linear_ops: Dict mapping field name to FFTLinearOperator
         nonlinear_rhs: Function computing N(u, t)
         method: 'etd1', 'etdrk4', 'erk32zb', or 'erk43zb'
+            ERK32ZB did not pass the pre-registered work-precision test of
+            benchmarks/d3_work_precision.py: its median NFE ratio against
+            step-doubling ETDRK4 was below 0.90 on the Gray–Scott and both
+            Brusselator problems (benchmarks/results/D3_SUMMARY.md). It is
+            included because, unlike ERK43ZB, it accepts a time-dependent
+            right-hand side.
         pid_params: Controller parameters, tolerances and dt limits
             (default PIDParams())
         max_steps: Maximum number of accepted steps. It also sets the size
@@ -1465,8 +1471,10 @@ def etd_integrate_adaptive(
         raise ValueError(f"Unknown method: {method}. Use one of {sorted(_ETD_ADAPTIVE_ORDER)}")
     if method == "erk43zb" and rhs_uses_time:
         raise ValueError(
-            "ERK43ZB has a 1/6 stage outside the tick clock's one-rounding "
-            "guarantee; use rhs_uses_time=False only for an autonomous RHS"
+            "method='erk43zb' requires rhs_uses_time=False. Its stage at c = 1/6 is "
+            "off the tick lattice, so the adaptive clock cannot guarantee its stage "
+            "time for a right-hand side that reads t. For a time-dependent "
+            "right-hand side, use 'erk32zb' or 'etdrk4'."
         )
     if save_every < 1:
         raise ValueError(f"save_every must be at least 1, got {save_every}")

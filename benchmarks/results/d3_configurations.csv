@@ -1,0 +1,7 @@
+configuration,meaning,NFE_per_attempt,NFE_per_fixed_step
+S0,ETDRK4 step doubling with the default controller,12,
+sensitivity,S0 with atol = rtol,12,
+E0a,ERK32ZB embedded pair,4,
+E0b,ERK43ZB embedded pair,5,
+F,Uniform fixed ETDRK4,,4
+F_g,Graded fixed ETDRK4 on P5,,4
