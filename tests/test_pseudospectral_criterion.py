@@ -100,6 +100,30 @@ def test_contour_sigma_floor_holds_between_samples() -> None:
     assert floor <= true_minimum
 
 
+@pytest.mark.parametrize("scale", [-1.0, 0.0, float("inf"), float("nan")])
+def test_contour_modulus_bound_requires_finite_positive_scale(scale: float) -> None:
+    starts = np.array([-1.0 - 1.0j, 1.0 - 1.0j, 1.0 + 1.0j, -1.0 + 1.0j])
+    with pytest.raises(ValueError, match="scale must be finite and positive"):
+        _contour_modulus_bound(starts, np.roll(starts, -1), ((0.5, 0.0),), scale)
+
+
+def test_origin_derivative_bound_encloses_subnormal_terms() -> None:
+    subnormal = np.nextafter(0.0, 1.0)
+    coefficients = tuple((float((-1) ** k * 6 * subnormal), 0.0) for k in range(1, 13))
+    for radius, scale in ((0.5, 1.0), (0.8, 1.0), (1.0182, 1.0), (1.5, 1.0), (2.0, 1.0), (1.6, 1.25)):
+        starts = np.array([radius, 1j * radius, -radius, -1j * radius])
+        _, upper = _contour_modulus_bound(
+            starts, np.roll(starts, -1), coefficients, scale, basis="origin"
+        )
+        exact_scale = Fraction(scale)
+        normalized_radius = Fraction(radius) / exact_scale
+        exact = sum(
+            k * abs(Fraction(real)) * normalized_radius ** (k - 1) / exact_scale
+            for k, (real, _) in enumerate(coefficients, 1)
+        )
+        assert Fraction(float(upper)) >= exact, (radius, scale)
+
+
 def test_contour_modulus_bound_covers_points_between_samples() -> None:
     """A polynomial that vanishes at its samples still gets a nonzero bound.
 

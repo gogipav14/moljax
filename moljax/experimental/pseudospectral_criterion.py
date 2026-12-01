@@ -405,14 +405,18 @@ def _contour_modulus_bound(
     have separate upward allowances.  Rounded contour samples lie within
     ``16u (R_abs + |c|)`` of their intended locations; the Lipschitz remainder
     includes that displacement.  Both derivative enclosures, the edge length,
-    and the final sum are inflated for their arithmetic rounding.  The sample
-    positions are those of the origin-only algorithm.  Taking the pointwise
+    and the final sum are inflated for their arithmetic rounding.  The origin
+    derivative sum also includes an absolute allowance for gradual underflow.
+    The scale must be finite and positive. The sample positions are those of
+    the origin-only algorithm. Taking the pointwise
     minimum of the two valid sample bounds and the smaller derivative bound
     cannot exceed the origin-only contour bound with the same allowances.
     The private ``absolute_sum`` mode uses the former basis-selection rule
     with the current allowances, for comparisons of the two effects.
     Non-finite intermediate bounds fail closed to infinity.
     """
+    if not np.isfinite(scale) or scale <= 0.0:
+        raise ValueError("scale must be finite and positive")
     if basis not in ("min", "origin", "absolute_sum"):
         raise ValueError("basis must be 'min', 'origin' or 'absolute_sum'")
     complex_coefficients = np.array([real + 1j * imag for real, imag in coefficients])
@@ -437,8 +441,23 @@ def _contour_modulus_bound(
     # The enlarged radius covers rounded sample positions; gamma_{2n+8}
     # covers the nonnegative power/product/sum and division operations.
     radius = np.nextafter((radius_abs + point_allowance) / scale, np.inf)
+    weights = orders * np.abs(complex_coefficients)
+    powers = radius ** (orders - 1)
+    subnormal = np.nextafter(0.0, 1.0)
+    # Count n moduli, n powers, 2n products and one division. With at most
+    # half a subnormal of absolute error per basic operation (one subnormal
+    # for pow), allow two for each modulus before weighting. Addition loses
+    # no bits to underflow. The maxima bound propagation through the product.
+    power_error = np.nextafter(subnormal * np.max(powers, initial=1.0), np.inf)
+    weight_error = np.nextafter(subnormal * np.max(weights, initial=1.0), np.inf)
+    # (2n+2) covers the rounded modulus and its multiplication by k;
+    # the two unweighted subnormals cover the final product and cross term.
+    weighted_error = np.nextafter((2 * degree + 2) * power_error, np.inf)
+    term_error = np.nextafter(fsum((weighted_error, weight_error, 2 * subnormal)), np.inf)
+    sum_error = np.nextafter(degree * term_error, np.inf)
+    underflow_error = np.nextafter(sum_error / scale, np.inf) + subnormal
     origin_lipschitz = np.nextafter(
-        float(np.sum(orders * np.abs(complex_coefficients) * radius ** (orders - 1)) / scale)
+        (float(np.sum(weights * powers) / scale) + underflow_error)
         * np.nextafter(1.0 + _roundoff_gamma(2 * degree + 8), np.inf),
         np.inf,
     )

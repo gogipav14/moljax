@@ -13,6 +13,8 @@ All notable changes to moljax are documented here.
   At each sample the origin and centred enclosures are combined by their
   pointwise minimum. Centred translation and differentiation fail closed
   when a nonzero product, quotient or power falls below the normal-range guard.
+  The origin derivative bound also encloses gradual underflow, and the
+  contour bound requires a finite positive scale.
 
 ## [1.3.1] - 2026-11-18
 
