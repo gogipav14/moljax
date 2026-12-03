@@ -1,6 +1,7 @@
 """Run the sealed D3 GPU protocol. From the checkout, set PYTHONPATH=.
 
-Use smoke, run, validate, or model-check with --work-dir DIRECTORY.
+Use smoke, run, summarize, validate, or model-check with --work-dir DIRECTORY.
+Use summarize --allow-incomplete to report an interrupted run without any device work.
 """
 
 from __future__ import annotations
@@ -87,16 +88,47 @@ def put(path, data):
     temporary.replace(path)
 
 
+def jsonl_entries(path):
+    if not path.parent.is_dir():
+        raise FileNotFoundError("work directory lost")
+    if not path.exists():
+        return [], None
+    lines = path.read_bytes().splitlines(keepends=True)
+    parsed = []
+    offset = 0
+    for i, line in enumerate(lines):
+        try:
+            row = json.loads(line)
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            if i != len(lines) - 1 or line.endswith(b"\n"):
+                raise
+            print(f"Warning: skipping a truncated final line in {path.name}", flush=True)
+            return parsed, offset
+        parsed.append(row)
+        offset += len(line)
+    return parsed, None
+
+
 def rows(work, phase):
-    path = work / f"{phase}.jsonl"
-    return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+    return jsonl_entries(work / f"{phase}.jsonl")[0]
 
 
 def append(work, phase, row):
     if identifiers(row):
         raise ValueError(f"disallowed identifier in {phase}")
-    with (work / f"{phase}.jsonl").open("a") as handle:
-        handle.write(json.dumps(row, allow_nan=False) + "\n")
+    path = work / f"{phase}.jsonl"
+    with path.open("a+b") as handle:
+        end = handle.tell()
+        separator = b""
+        if end:
+            handle.seek(-1, os.SEEK_END)
+            if handle.read() != b"\n":
+                _, truncated_at = jsonl_entries(path)
+                if truncated_at is not None:
+                    handle.truncate(truncated_at)
+                else:
+                    separator = b"\n"
+        handle.write(separator + (json.dumps(row, allow_nan=False) + "\n").encode())
         handle.flush()
         os.fsync(handle.fileno())
 
@@ -649,9 +681,6 @@ def count_cell(work, selected, budget):
 
 def timing_cell(work, selected, session, plan, deadline):
     counts = {r["id"]: r for r in rows(work, "counts")}
-    existing = {
-        (r["id"], r["block"], r["rep"]) for r in rows(work, "timing") if r["session"] == session
-    }
     selected = [r for r in selected if "skip" not in counts[r["id"]] and counts[r["id"]]["success"]]
     if not selected:
         return
@@ -660,8 +689,6 @@ def timing_cell(work, selected, session, plan, deadline):
         [(r["id"], block, rep) for r in selected for rep in range(plan["runs"][r["id"]])]
         for block in range(plan["blocks"])
     ]
-    if all(unit in existing for schedule in schedules for unit in schedule):
-        return
     callables = {}
     for row in selected:
         key = row["id"]
@@ -672,12 +699,10 @@ def timing_cell(work, selected, session, plan, deadline):
         callables[key] = analysis.timing_callable(row)
         ready(callables[key]())
     for block, schedule in enumerate(schedules):
-        if all(unit in existing for unit in schedule):
-            continue
+        if time.monotonic() >= deadline:
+            return
         random.Random(SEEDS[session] + 1000 * n + 100 * block + ord(name[1])).shuffle(schedule)
         for key, block, rep in schedule:
-            if (key, block, rep) in existing:
-                continue
             state, seconds = clock(callables[key])
             append(
                 work,
@@ -758,13 +783,17 @@ def selected_records(mode, confirmation):
     return {key: confirmation[key] for key in ids}
 
 
-def checked_seal(work):
+def checked_seal(work, *, allow_missing=False):
     path = work / "predictions.json"
-    seal = read(work / "seal.json")
+    seal_path = work / "seal.json"
+    timing = rows(work, "timing") + rows(work, "timing.discarded")
+    if allow_missing and not path.exists() and not seal_path.exists() and not timing:
+        return None
+    seal = read(seal_path)
     if seal["predictions_sha256"] != sha(path):
         raise ValueError("predictions checksum mismatch")
     sealed = datetime.fromisoformat(seal["sealed_utc"])
-    if any(datetime.fromisoformat(r["utc"]) <= sealed for r in rows(work, "timing")):
+    if any(datetime.fromisoformat(r["utc"]) <= sealed for r in timing):
         raise ValueError("timing rows do not follow the prediction seal")
     return read(path)
 
@@ -778,6 +807,29 @@ def timing_units(plan, counts):
         for block in range(plan["blocks"])
         for rep in range(plan["runs"][r["id"]])
     }
+
+
+def timing_key(row):
+    return row["id"], row["session"], row["block"], row["rep"]
+
+
+def case_timing(rows_, session, ids):
+    return [r for r in rows_ if r["session"] == session and r["id"] in ids]
+
+
+def split_partial_timing(work, timing, partial):
+    """Retain the old rows before replacing the active JSONL."""
+    archived = rows(work, "timing.discarded")
+    old = set(map(json.dumps, archived))
+    for row in partial:
+        if json.dumps(row) not in old:
+            append(work, "timing.discarded", row)
+    keys = {timing_key(r) for r in partial}
+    temporary = work / "timing.writing"
+    temporary.write_text(
+        "".join(json.dumps(r, allow_nan=False) + "\n" for r in timing if timing_key(r) not in keys)
+    )
+    temporary.replace(work / "timing.jsonl")
 
 
 def scale_ids():
@@ -802,82 +854,263 @@ def valid_samples(row, expected):
     )
 
 
-def summary(work, sealed):
-    mode = sealed["mode"]
+def unit_check(actual, expected):
+    ids = {r["id"] for r in actual}
+    if len(actual) != len(ids) or not ids <= set(expected):
+        return False
+    return True if ids == set(expected) else "incomplete"
+
+
+def timing_coverage(selected, count, timing, plan):
+    observed = {timing_key(row) for row in timing}
+    if plan is None:
+        return [], set(), "incomplete" if not timing else False
+    # Until a count result exists, keep that record in the planned schedule.
+    by_id = {r["id"]: r for r in count}
+    expected = timing_units(
+        plan, [by_id.get(key, {"id": key, "success": True}) for key in selected]
+    )
+    check = (
+        False
+        if not observed <= expected or len(observed) != len(timing)
+        else True
+        if observed == expected
+        else "incomplete"
+    )
+    coverage = defaultdict(lambda: defaultdict(lambda: [0, 0]))
+    for unit in expected:
+        key, session, _, _ = unit
+        p, n = case_key(selected[key])
+        counts = coverage[session, p, n][key]
+        counts[0] += unit in observed
+        counts[1] += 1
+    partial = []
+    for (session, p, n), per_id in sorted(coverage.items()):
+        if any(a < b for a, b in per_id.values()):
+            partial.append(
+                {
+                    "phase": "timing",
+                    "session": session,
+                    "case": f"{p}/{n}",
+                    "n_present": sum(a for a, _ in per_id.values()),
+                    "n_planned": sum(b for _, b in per_id.values()),
+                    "records": {
+                        key: {
+                            "n_present": a,
+                            "n_planned": b,
+                            "status": f"partial ({a} of {b})" if a < b else "complete",
+                        }
+                        for key, (a, b) in sorted(per_id.items())
+                    },
+                }
+            )
+    return partial, expected, check
+
+
+def mark_partial_timing(timing_info, expected):
+    for session, value in timing_info.items():
+        by_id = defaultdict(int)
+        for key, timing_session, _, _ in expected:
+            if session in (timing_session, "pooled"):
+                by_id[key] += 1
+        for key, row in value["records"].items():
+            row["n_planned"] = by_id[key]
+            if row["n_runs"] < by_id[key]:
+                row["status"] = f"partial ({row['n_runs']} of {by_id[key]})"
+        for key, ratio in value["ratios"].items():
+            case = key.rsplit("/", 1)[0]
+            sizes = [
+                (value["records"].get(name, {}).get("n_runs", 0), n)
+                for name, n in by_id.items()
+                if name.startswith(case.replace("/", "_") + "_")
+            ]
+            missing = sorted(
+                {(present, planned) for present, planned in sizes if present < planned}
+            )
+            if missing:
+                labels = ", ".join(f"{present} of {planned}" for present, planned in missing)
+                ratio["status"] = f"partial ({labels})"
+                ratio["n_present"] = sum(present for present, _ in sizes)
+                ratio["n_planned"] = sum(planned for _, planned in sizes)
+
+
+def model_diagnostics(timing_info, pred, total):
+    ratios = {
+        session: {
+            key: {m: row["median_seconds"] / pred["records"][key][m] for m in ("M1", "M2")}
+            for key, row in values["records"].items()
+            if key in pred["records"]
+        }
+        for session, values in timing_info.items()
+    }
+    diagnostics = {}
+    for session, entries in ratios.items():
+        values = [r["M2"] for r in entries.values()]
+        coverage = model_gate(values, total)
+        diagnostics[session] = {
+            "measured": len(values),
+            "inside": coverage["inside"],
+            "total": total,
+            "min": min(values, default=None),
+            "median": float(np.median(values)) if values else None,
+            "max": max(values, default=None),
+            "outside": [
+                key for key, r in entries.items() if not MODEL_BAND[0] <= r["M2"] <= MODEL_BAND[1]
+            ],
+        }
+    return ratios, diagnostics
+
+
+def summary(work, sealed, *, allow_incomplete=False):
+    mode = sealed["mode"] if sealed else "run"
     confirmation = source_rows()
     selected = selected_records(mode, confirmation)
-    (env,) = rows(work, "env")
-    plan, status = (read(work / name) for name in ("plan.json", "status.json"))
-    micro, count, timing, scale = (
-        rows(work, p) for p in ("microbench", "counts", "timing", "scale")
+    env_rows = rows(work, "env")
+    if len(env_rows) > 1:
+        raise ValueError("duplicate environment unit")
+    env = env_rows[0] if env_rows else None
+    plan = read(work / "plan.json") if (work / "plan.json").is_file() else None
+    status = (
+        read(work / "status.json") if (work / "status.json").is_file() else {"status": "incomplete"}
     )
-    timing_info = timing_summary(selected, timing, count)
-    pred = sealed["predictions"]
-    for row in count:
-        if "skip" not in row:
-            row["gate"] = count_gate(selected[row["id"]], row)
-    model = {
-        key: {m: row["median_seconds"] / pred["records"][key][m] for m in ("M1", "M2")}
-        for key, row in timing_info["pooled"]["records"].items()
-    }
-    memory = [
-        r.get("peak_bytes_in_use") for r in [*micro, *count, *timing, *scale] if "skip" not in r
-    ]
-    headline = {
-        key: {s: timing_info[s]["ratios"].get(key, {}).get("bootstrap_95pct") for s in SEEDS}
-        for key in HEADLINE
-    }
-    rehearsal = mode == "smoke"
-    assessments = {
-        "G-env": env["backend"] == "gpu" and env["x64"],
-        "G-mem": bool(memory) and all(v is not None and 0 <= v <= MEM_GB * 1e9 for v in memory),
-        "G-count": len(count) == len(selected)
-        and all(r.get("gate", {}).get("pass") for r in count),
-        "G-model": model_gate([r["M2"] for r in model.values()], len(selected))["pass"],
-        "G-headline": all(
-            ci is not None and ci[0] > 1 for v in headline.values() for ci in v.values()
-        ),
-    }
-    gates = {key: "PASS" if ok else "FAIL" for key, ok in assessments.items()}
-    if rehearsal:
-        for key in ("G-env", "G-mem", "G-model", "G-headline"):
-            gates[key] = "N/A (CPU rehearsal)" if env["backend"] == "cpu" else "N/A (smoke)"
-    elif env["backend"] == "cpu":
-        gates["G-env"] = "N/A (allow-cpu test)"
-        gates["G-mem"] = "N/A (allow-cpu test)"
-    plan_match = plan_cap(
-        {key: value["M2"] for key, value in pred["records"].items()},
-        pred["scale_seconds"],
-        plan["priced_cap_seconds"],
-        rehearsal,
+    micro, count, timing, scale, phases = (
+        rows(work, p) for p in ("microbench", "counts", "timing", "scale", "phases")
     )
-    timing_keys = [(r["id"], r["session"], r["block"], r["rep"]) for r in timing]
+    pred = sealed["predictions"] if sealed else {"records": {}, "Q_pred": {}, "Q_proj": {}}
     expected_micro = {
         micro_key(name, n, config, steps)
         for (name, n), tasks in micro_tasks(confirmation, mode).items()
         for config, steps, _, _ in tasks
     }
+    rehearsal = mode == "smoke"
+    expected_scale = set() if rehearsal else scale_ids()
+    partial, expected_timing, timing_check = timing_coverage(selected, count, timing, plan)
+    missing = [
+        {"phase": name}
+        for name, present in (
+            ("env", env),
+            ("predictions and seal", sealed),
+            ("plan", plan),
+        )
+        if present is None
+    ]
+    for phase, actual, expected in (
+        ("microbench", micro, expected_micro),
+        ("counts", count, selected),
+        ("scale", scale, expected_scale),
+    ):
+        absent = sorted(set(expected) - {r["id"] for r in actual})
+        if absent:
+            missing.append(
+                {
+                    "phase": phase,
+                    "n_present": len(expected) - len(absent),
+                    "n_planned": len(expected),
+                    "missing_ids": absent,
+                }
+            )
+    missing.extend(partial)
+    original_summary = any(r["phase"] == "summary" for r in phases)
+    if not original_summary:
+        missing.append({"phase": "summary"})
+
+    timing_info = timing_summary(selected, timing, count)
+    mark_partial_timing(timing_info, expected_timing)
+    for row in count:
+        if "skip" not in row:
+            row["gate"] = count_gate(selected[row["id"]], row)
+    model, diagnostics = model_diagnostics(timing_info, pred, len(selected))
+    pooled = model_gate([r["M2"] for r in model["pooled"].values()], len(selected))
+    memory = [
+        r.get("peak_bytes_in_use") for r in [*micro, *count, *timing, *scale] if "skip" not in r
+    ]
+    memory_peaks = {
+        phase: max(
+            (r["peak_bytes_in_use"] for r in units if r.get("peak_bytes_in_use") is not None),
+            default=None,
+        )
+        for phase, units in (
+            ("microbench", micro),
+            ("counts", count),
+            ("timing", timing),
+            ("scale", scale),
+        )
+    }
+    headline = {
+        key: {s: timing_info[s]["ratios"].get(key, {}).get("bootstrap_95pct") for s in SEEDS}
+        for key in HEADLINE
+    }
+    headline_cases = {key.rsplit("/", 1)[0] for key in HEADLINE}
+    evaluations = {
+        "G-env": bool(env and env["backend"] == "gpu" and env["x64"]),
+        "G-mem": bool(memory) and all(v is not None and 0 <= v <= MEM_GB * 1e9 for v in memory),
+        "G-count": len(count) == len(selected)
+        and all(r.get("gate", {}).get("pass") for r in count),
+        "G-model": pooled["pass"],
+        "G-headline": all(
+            ci is not None and ci[0] > 1 for v in headline.values() for ci in v.values()
+        ),
+    }
+    missing_phases = {unit["phase"] for unit in missing}
+    needed = {
+        "G-env": {"env"},
+        "G-mem": {"env", "microbench", "counts", "plan", "timing", "scale"},
+        "G-count": {"counts"},
+        "G-model": {"predictions and seal", "microbench", "counts", "plan", "timing"},
+        "G-headline": {"counts", "plan"},
+    }
+    gates = {key: "PASS" if value else "FAIL" for key, value in evaluations.items()}
+    reasons = {key: sorted(missing_phases & phases_) for key, phases_ in needed.items()}
+    reasons["G-headline"].extend(
+        f"timing session {r['session']} {r['case']}" for r in partial if r["case"] in headline_cases
+    )
+    for key, unavailable in reasons.items():
+        if unavailable:
+            gates[key] = "incomplete"
+    if rehearsal:
+        for key in ("G-env", "G-mem", "G-model", "G-headline"):
+            gates[key] = "N/A (CPU rehearsal)" if env and env["backend"] == "cpu" else "N/A (smoke)"
+    elif env and env["backend"] == "cpu":
+        gates["G-env"] = "N/A (allow-cpu test)"
+        gates["G-mem"] = "N/A (allow-cpu test)"
+
+    plan_match = (
+        plan_cap(
+            {key: value["M2"] for key, value in pred["records"].items()},
+            pred["scale_seconds"],
+            plan["priced_cap_seconds"],
+            rehearsal,
+        )
+        if plan and sealed
+        else None
+    )
+    micro_check = unit_check(micro, expected_micro)
+    scale_check = unit_check(scale, expected_scale)
     integrity = {
-        "plan": all(plan[k] == value for k, value in plan_match.items()),
-        "microbenchmark units": matched_ids(micro, expected_micro)
-        and all(valid_samples(r, MICRO_RUNS) and 1 <= r["K"] <= MICRO_MAX_K for r in micro),
-        "count units": matched_ids(count, selected),
-        "timing units": len(timing_keys) == len(set(timing_keys))
-        and set(timing_keys) == timing_units(plan, count)
-        and all(math.isfinite(r["seconds"]) and r["seconds"] > 0 for r in timing),
-        "scale units": not scale
-        if rehearsal
-        else matched_ids(scale, scale_ids())
-        and all(
+        "plan": all(plan[k] == value for k, value in plan_match.items())
+        if plan_match
+        else "incomplete",
+        "microbenchmark units": micro_check
+        if all(valid_samples(r, MICRO_RUNS) and 1 <= r["K"] <= MICRO_MAX_K for r in micro)
+        else False,
+        "count units": unit_check(count, selected),
+        "timing units": timing_check
+        if all(math.isfinite(r["seconds"]) and r["seconds"] > 0 for r in timing)
+        else False,
+        "scale units": scale_check
+        if all(
             valid_samples(r, SCALE_RUNS) if r.get("success") else not r.get("seconds")
             for r in scale
-        ),
+        )
+        else False,
         "predictions reproduced": sealed["predictions"]
-        == predictions(selected, micro, mode, confirmation),
-        "status": status["status"] == "complete",
+        == predictions(selected, micro, mode, confirmation)
+        if sealed and micro_check is True
+        else "incomplete",
+        "status": True if status["status"] == "complete" and original_summary else "incomplete",
     }
     times = defaultdict(float)
-    for row in rows(work, "phases"):
+    for row in phases:
         times[row["phase"]] += row["seconds"]
     data = read(SOURCE)
     study = read(RESULTS / "d3_timing_study_session.json")
@@ -885,8 +1118,10 @@ def summary(work, sealed):
         "mode": mode,
         "status": status,
         "provenance": env,
+        "allow_incomplete": allow_incomplete,
+        "missing_units": missing,
         "plan": plan,
-        "seal": read(work / "seal.json"),
+        "seal": read(work / "seal.json") if sealed else None,
         "predictions": pred,
         "records": list(selected.values()),
         "counts": count,
@@ -894,16 +1129,22 @@ def summary(work, sealed):
         "timing": timing_info,
         "scale": scale,
         "cpu_context": cpu_context(confirmation, data, study),
-        "model_ratios": model,
-        "model_coverage": model_gate([r["M2"] for r in model.values()], len(selected)),
+        "model_ratios": model["pooled"],
+        "model_ratios_by_session": model,
+        "model_diagnostics": diagnostics,
+        "model_coverage": pooled if gates["G-model"] != "incomplete" else {**pooled, "pass": None},
+        "peak_bytes_by_phase": memory_peaks,
         "headline_intervals": headline,
         "gates": gates,
+        "gate_reasons": {
+            key: ", ".join(reasons[key]) for key, value in gates.items() if value == "incomplete"
+        },
         "integrity": integrity,
         "runtime_by_phase_seconds": dict(times),
         "no_cpu_bracket": [r for r in data["timing_plan"]["no_bracket"] if r["config"] in CONFIGS],
         "work_sha256": {
             name: sha(work / name)
-            for name in (*FILES, *(f"{p}.jsonl" for p in RAW))
+            for name in (*FILES, *(f"{p}.jsonl" for p in RAW), "timing.discarded.jsonl")
             if (work / name).is_file()
         },
     }
@@ -930,7 +1171,10 @@ def csv_tables(data):
         "Q_proj": keyed(
             {k: {"Q_proj": v} for k, v in data["predictions"]["Q_proj"].items()}, "case"
         ),
-        "gates": [{"gate": key, "status": v} for key, v in data["gates"].items()],
+        "gates": [
+            {"gate": key, "status": v, "reason": data["gate_reasons"].get(key, "")}
+            for key, v in data["gates"].items()
+        ],
     }
 
 
@@ -998,7 +1242,7 @@ def print_checks(checks):
         print(f"{key} | {'PASS' if ok is True else 'FAIL' if ok is False else ok}", flush=True)
 
 
-def validate(work):
+def validate(work, *, allow_incomplete=False):
     checks = {}
     try:
         final = work / "final"
@@ -1008,37 +1252,73 @@ def validate(work):
         raw = {name: sha(work / name) for name in stored["work_sha256"]}
         checks["raw SHA-256"] = raw == stored["work_sha256"]
         checks["identifier scan"] = not identifiers(
-            [stored, *(rows(work, p) for p in RAW), *(read(work / f) for f in FILES)]
+            [
+                stored,
+                *(rows(work, p) for p in (*RAW, "timing.discarded")),
+                *(read(work / f) for f in FILES if (work / f).is_file()),
+            ]
         )
-        sealed = checked_seal(work)
-        checks["prediction seal precedes timing"] = True
-        fresh = summary(work, sealed)
-        checks["summaries and CSV files"] = fresh == stored and all(
-            (final / name).read_bytes() == value for name, value in rendered(fresh).items()
+        sealed = checked_seal(work, allow_missing=stored["allow_incomplete"])
+        checks["prediction seal precedes timing"] = True if sealed else "incomplete"
+        fresh = summary(work, sealed, allow_incomplete=stored["allow_incomplete"])
+        expected_files = rendered(fresh)
+        checks["summaries and CSV files"] = (
+            fresh == stored
+            and set(expected_files) == {path.name for path in files}
+            and all((final / name).read_bytes() == value for name, value in expected_files.items())
         )
         checks.update(fresh["integrity"])
         checks.update(fresh["gates"])
+        allow_incomplete = allow_incomplete or stored["allow_incomplete"]
     except (OSError, KeyError, TypeError, ValueError, ZeroDivisionError) as exc:
         # Keep paths and raw input values out of the report.
         checks["could not verify inputs (" + type(exc).__name__ + ")"] = False
     print_checks(checks)
-    return (
-        0
-        if all(
-            value is True or value == "PASS" or str(value).startswith("N/A")
+    return int(
+        not all(
+            value is True
+            or value == "PASS"
+            or str(value).startswith("N/A")
+            or (allow_incomplete and value == "incomplete")
             for value in checks.values()
         )
-        else 1
     )
 
 
+def summarize(work, *, allow_incomplete=False):
+    sealed = checked_seal(work, allow_missing=allow_incomplete)
+    data = summary(work, sealed, allow_incomplete=allow_incomplete)
+    if not allow_incomplete and data["missing_units"]:
+        raise RuntimeError("work directory is incomplete; use summarize --allow-incomplete")
+    if any(value is False for value in data["integrity"].values()):
+        raise RuntimeError("raw units do not agree with the sealed plan")
+    write_final(work, data)
+    report(data)
+    return 0
+
+
 def report(data):
-    print_checks(data["gates"])
+    print_checks(
+        {
+            key: f"{v} ({data['gate_reasons'][key]} missing)" if key in data["gate_reasons"] else v
+            for key, v in data["gates"].items()
+        }
+    )
+    for unit in data["missing_units"]:
+        print("Missing unit " + json.dumps(unit), flush=True)
     print("Comparison | A | B | pooled | Q_pred | CPU rerun", flush=True)
     for key, value in data["cpu_context"].items():
-        qs = [data["timing"][s]["ratios"].get(key, {}).get("Q_time") for s in ("A", "B", "pooled")]
-        qs += [data["predictions"]["Q_pred"].get(key), (value["rerun"] or {}).get("Q_time_vs_S0")]
-        print(" | ".join([key, *(f"{v:.4g}" if v is not None else "—" for v in qs)]), flush=True)
+        entries = [data["timing"][s]["ratios"].get(key, {}) for s in ("A", "B", "pooled")]
+        cells = [
+            (f"{r['Q_time']:.4g}" + (f" {r['status']}" if "status" in r else "")) if r else "—"
+            for r in entries
+        ]
+        for number in (
+            data["predictions"]["Q_pred"].get(key),
+            (value["rerun"] or {}).get("Q_time_vs_S0"),
+        ):
+            cells.append(f"{number:.4g}" if number is not None else "—")
+        print(" | ".join([key, *cells]), flush=True)
     print("Phase seconds " + json.dumps(data["runtime_by_phase_seconds"]), flush=True)
 
 
@@ -1089,8 +1369,10 @@ def cli_child(task, work, payload):
 
 
 def child(task, work, **payload):
+    if not work.is_dir():
+        raise FileNotFoundError("work directory lost")
     start = time.perf_counter()
-    code = subprocess.run(
+    process = subprocess.run(
         [
             sys.executable,
             str(Path(__file__).resolve()),
@@ -1101,20 +1383,68 @@ def child(task, work, **payload):
         ],
         cwd=ROOT,
         check=False,
-    ).returncode
+        text=True,
+        stderr=subprocess.PIPE,
+    )
+    if not work.is_dir():
+        raise FileNotFoundError("work directory lost")
+    if process.stderr:
+        print(process.stderr.rstrip(), file=sys.stderr, flush=True)
     phase = f"timing {payload['session']}" if task == "timing" else task
-    append(work, "phases", {"phase": phase, "seconds": time.perf_counter() - start, "exit": code})
-    if code:
-        raise RuntimeError(f"{task} child failed (exit {code})")
+    append(
+        work,
+        "phases",
+        {"phase": phase, "seconds": time.perf_counter() - start, "exit": process.returncode},
+    )
+    if process.returncode:
+        raise RuntimeError(f"{task} child failed (exit {process.returncode})")
 
 
 def run(args):
-    work, mode = args.work_dir.resolve(), args.mode
+    work = args.work_dir.resolve()
     work.mkdir(parents=True, exist_ok=True)
+    progress = ["no completed unit"]
+    try:
+        return run_units(args, work, progress)
+    except FileNotFoundError:
+        if work.is_dir():
+            raise
+        flags = f"--max-hours {args.max_hours:g} --memory-budget-gb {args.memory_budget_gb:g}"
+        if args.allow_cpu:
+            flags += " --allow-cpu"
+        print(
+            f"Work directory lost. Last completed unit: {progress[0]}. Restore WORK_DIR, then resume: "
+            f'PYTHONPATH=. python benchmarks/d3_gpu_confirmation.py {args.mode} --work-dir "$WORK_DIR" {flags}',
+            flush=True,
+        )
+        return 1
+
+
+def resume_timing(work, records, session, plan, expected, deadline, launch):
+    ids = {r["id"] for r in records}
+    wanted = {k for k in expected if k[0] in ids and k[1] == session}
+    timing = rows(work, "timing")
+    active = case_timing(timing, session, ids)
+    done = {timing_key(row) for row in active}
+    if not done <= wanted or len(done) != len(active):
+        raise RuntimeError("timing rows do not agree with the planned unit")
+    if done == wanted:
+        return True
+    if time.monotonic() >= deadline:
+        return False
+    if active:
+        split_partial_timing(work, timing, active)
+    launch("timing", work, records=records, session=session, plan=plan, deadline=deadline)
+    return {timing_key(r) for r in case_timing(rows(work, "timing"), session, ids)} == wanted
+
+
+def run_units(args, work, progress):
+    mode = args.mode
     start = time.monotonic()
     cap, budget = args.max_hours * 3600, args.memory_budget_gb * 1e9
     deadline = start + cap
     child("env", work, mode=mode, allow_cpu=args.allow_cpu)
+    progress[0] = "env"
     confirmation = source_rows()
     selected = selected_records(mode, confirmation)
     for case, tasks in micro_tasks(confirmation, mode).items():
@@ -1126,6 +1456,7 @@ def run(args):
             tasks = [t for t in tasks if micro_key(*case, t[0], t[1]) in wanted]
         if any(micro_key(*case, config, steps) not in done for config, steps, _, _ in tasks):
             child("microbench", work, case=case, tasks=tasks)
+            progress[0] = f"microbench {case[0]}/{case[1]}"
     if mode == "model-check":
         record_model_check(work, confirmation)
         return 0
@@ -1136,12 +1467,13 @@ def run(args):
         "memory_budget_gb": args.memory_budget_gb,
         "predictions": predictions(selected, rows(work, "microbench"), mode, confirmation),
     }
+    started_timing = bool(rows(work, "timing") or rows(work, "timing.discarded"))
     if (work / "predictions.json").exists():
         sealed = checked_seal(work)
         if sealed != base:
             raise RuntimeError("existing predictions or frozen options differ")
     else:
-        if rows(work, "timing"):
+        if started_timing:
             raise RuntimeError("existing timing rows have no prediction seal")
         with (work / "predictions.json").open("x") as handle:
             handle.write(json.dumps(base, indent=2, allow_nan=False) + "\n")
@@ -1152,7 +1484,7 @@ def run(args):
         sealed = base
     pred = sealed["predictions"]
     times = {key: r["M2"] for key, r in pred["records"].items()}
-    if rows(work, "timing"):
+    if started_timing:
         plan = read(work / "plan.json")
     else:
         plan = {
@@ -1165,21 +1497,24 @@ def run(args):
         "phases",
         {"phase": "predictions and plan", "seconds": time.perf_counter() - phase_start},
     )
+    progress[0] = "predictions and plan"
     by_case = defaultdict(list)
     for row in selected.values():
         by_case[case_key(row)].append(row)
     done = {r["id"] for r in rows(work, "counts")}
-    for records in by_case.values():
+    for (p, n), records in by_case.items():
         if any(r["id"] not in done for r in records):
             child("counts", work, records=records, budget=budget)
+            progress[0] = f"counts {p}/{n}"
 
     def finish(status, **extra):
         put(work / "status.json", {"status": status, **extra})
         phase_start = time.perf_counter()
         summary(work, sealed)
         append(work, "phases", {"phase": "summary", "seconds": time.perf_counter() - phase_start})
-        data = summary(work, sealed)
+        data = summary(work, sealed, allow_incomplete=status != "complete")
         write_final(work, data)
+        progress[0] = "summary"
         if status == "complete" and mode == "run" and data["provenance"]["backend"] == "gpu":
             slug = data["provenance"]["device_slug"]
             shutil.copytree(work / "final", RESULTS / "d3_gpu" / slug, dirs_exist_ok=True)
@@ -1190,20 +1525,15 @@ def run(args):
         report(data)
         return result
 
-    if plan["predicted_seconds"] > cap and not rows(work, "timing"):
+    if plan["predicted_seconds"] > cap and not started_timing:
         return finish("over runtime cap", needed_hours=plan["needed_hours"])
     counts = rows(work, "counts")
     expected = timing_units(plan, counts)
     for session in SEEDS:
-        for records in by_case.values():
-            ids = {r["id"] for r in records}
-            done = {(r["id"], r["session"], r["block"], r["rep"]) for r in rows(work, "timing")}
-            if any(k[0] in ids and k[1] == session for k in expected - done):
-                if time.monotonic() >= deadline:
-                    return finish("stopped at cap")
-                child(
-                    "timing", work, records=records, session=session, plan=plan, deadline=deadline
-                )
+        for (p, n), records in by_case.items():
+            if not resume_timing(work, records, session, plan, expected, deadline, child):
+                return finish("stopped at cap")
+            progress[0] = f"timing {session} {p}/{n}"
     if mode == "run":
         for case in SCALE:
             name, n = case
@@ -1212,6 +1542,10 @@ def run(args):
                 if time.monotonic() >= deadline:
                     return finish("stopped at cap")
                 child("scale", work, case=case, budget=budget, deadline=deadline)
+                done = {r["id"] for r in rows(work, "scale")}
+                if any(key.startswith(f"{name}_{n}_") for key in scale_ids() - done):
+                    return finish("stopped at cap")
+            progress[0] = f"scale {name}/{n}"
         if not matched_ids(rows(work, "scale"), scale_ids()):
             return finish("stopped at cap")
     return finish("complete")
@@ -1279,23 +1613,31 @@ def main():
         task, work, payload = sys.argv[2:]
         try:
             cli_child(task, Path(work), json.loads(payload))
-        except RuntimeError as err:
+        except (RuntimeError, FileNotFoundError) as err:
             print(f"Stopped: {err}", file=sys.stderr, flush=True)
             return 1
         return 0
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("smoke", "run", "validate", "model-check"))
+    parser.add_argument("mode", choices=("smoke", "run", "summarize", "validate", "model-check"))
     parser.add_argument("--work-dir", required=True, type=Path)
     parser.add_argument("--allow-cpu", action="store_true")
+    parser.add_argument("--allow-incomplete", action="store_true")
     parser.add_argument("--max-hours", type=float, default=MAX_HOURS)
     parser.add_argument("--memory-budget-gb", type=float, default=MEM_GB)
     args = parser.parse_args()
     if not all(math.isfinite(v) and v > 0 for v in (args.max_hours, args.memory_budget_gb)):
         parser.error("time and memory limits must be finite and positive")
     try:
-        return validate(args.work_dir) if args.mode == "validate" else run(args)
-    except RuntimeError as err:
-        print(f"Stopped: {err}", flush=True)
+        if args.mode == "validate":
+            return validate(args.work_dir, allow_incomplete=args.allow_incomplete)
+        if args.mode == "summarize":
+            return summarize(args.work_dir, allow_incomplete=args.allow_incomplete)
+        return run(args)
+    except (RuntimeError, FileNotFoundError, ValueError) as err:
+        reason = (
+            "a required input file is missing" if isinstance(err, FileNotFoundError) else str(err)
+        )
+        print(f"Stopped: {reason}", flush=True)
         return 1
 
 

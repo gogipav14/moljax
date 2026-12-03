@@ -1,10 +1,13 @@
 """CPU checks for the study's planning, sealing and device kernels."""
 
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -228,8 +231,158 @@ def test_validate_fails_if_prediction_is_tampered(work):
                 "utc": "2026-12-02T00:00:01+00:00",
             },
         )
+    gpu.append(work, "phases", {"phase": "summary", "seconds": 0.01})
     gpu.write_final(work, gpu.summary(work, sealed))
     assert gpu.validate(work) == 0
+
+    timing = work / "timing.jsonl"
+    timing.write_bytes(b"".join(timing.read_bytes().splitlines(keepends=True)[:-1]))
+    with pytest.raises(RuntimeError, match="use summarize --allow-incomplete"):
+        gpu.summarize(work)
+    assert gpu.summarize(work, allow_incomplete=True) == 0
+    partial = gpu.read(work / "final/d3_gpu_confirmation.json")
+    assert partial["integrity"]["timing units"] == "incomplete"
+    assert partial["gates"]["G-count"] == "PASS"
+    assert any(r["n_present"] == 1 and r["n_planned"] == 2 for r in partial["missing_units"])
+    assert gpu.validate(work) == 0
+
     sealed["predictions"]["scale_seconds"] = 1
     gpu.put(work / "predictions.json", sealed)
     assert gpu.validate(work) != 0
+
+
+def test_truncated_last_row_is_redone(work, capsys):
+    path = work / "counts.jsonl"
+    path.write_bytes(b'{"id":"done"}\n{"id":"to')
+    assert gpu.rows(work, "counts") == [{"id": "done"}]
+    assert "Warning: skipping a truncated final line in counts.jsonl" in capsys.readouterr().out
+    gpu.append(work, "counts", {"id": "todo"})
+    assert gpu.rows(work, "counts") == [{"id": "done"}, {"id": "todo"}]
+    path.write_bytes(b'{"id":\n{"id":"done"}\n')
+    with pytest.raises(gpu.json.JSONDecodeError):
+        gpu.rows(work, "counts")
+
+
+def test_lost_work_dir_after_env_stops_once(work, monkeypatch, capsys):
+    def env(task, directory, **payload):
+        assert task == "env" and directory == work
+        gpu.append(work, "env", {"backend": "cpu"})
+
+    def gone():
+        shutil.rmtree(work)
+        return original()
+
+    original = gpu.source_rows
+    monkeypatch.setattr(gpu, "child", env)
+    monkeypatch.setattr(gpu, "source_rows", gone)
+    args = SimpleNamespace(
+        work_dir=work, mode="smoke", max_hours=3.0, memory_budget_gb=4.5, allow_cpu=False
+    )
+    assert gpu.run(args) == 1
+    out = capsys.readouterr()
+    assert not out.err
+    (line,) = out.out.splitlines()
+    assert "Last completed unit: env." in line and 'smoke --work-dir "$WORK_DIR"' in line
+
+
+def test_partial_timing_unit_is_archived_and_restarted(work, monkeypatch):
+    identifier = gpu.SMOKE_IDS[0]
+    record = gpu.source_rows()[identifier]
+    count = {"id": identifier, "success": True}
+    gpu.append(work, "counts", count)
+    plan = {"blocks": 2, "runs": {identifier: 2}}
+    expected = gpu.timing_units(plan, [count])
+    partial = {"id": identifier, "session": "B", "block": 0, "rep": 0, "seconds": 9.0}
+    gpu.append(work, "timing", partial)
+    sentinel = {**partial, "session": "A"}
+    gpu.append(work, "timing", sentinel)
+    monkeypatch.setattr(gpu.analysis, "timing_callable", lambda row: lambda: {})
+    monkeypatch.setattr(gpu, "ready", lambda out: out)
+    monkeypatch.setattr(gpu, "clock", lambda call: (call(), 0.5))
+    monkeypatch.setattr(gpu, "device_memory", lambda key: None)
+
+    def launch(task, directory, **payload):
+        assert task == "timing" and directory == work
+        assert gpu.rows(work, "timing") == [sentinel]
+        gpu.cli_child(task, directory, payload)
+
+    deadline = time.monotonic() + 30
+    assert gpu.resume_timing(work, [record], "B", plan, expected, deadline, launch)
+    assert gpu.rows(work, "timing.discarded") == [partial]
+    active = gpu.rows(work, "timing")
+    assert active[0] == sentinel
+    order = []
+    for block in range(2):
+        reps = [0, 1]
+        gpu.random.Random(gpu.SEEDS["B"] + 1000 * 64 + 100 * block + ord("1")).shuffle(reps)
+        order.extend((block, rep) for rep in reps)
+    assert [(r["block"], r["rep"]) for r in active[1:]] == order
+    assert all(r["seconds"] == 0.5 for r in active[1:])
+    assert gpu.resume_timing(work, [record], "B", plan, expected, deadline, launch)
+
+
+def test_partial_ratio_label_keeps_per_record_sizes():
+    ids = ("P5_128_S0_a", "P5_128_E0b_b")
+    expected = {(key, "B", 0, rep) for key in ids for rep in range(50)}
+    ratio = {"Q_time": 2.908}
+    data = {
+        "B": {
+            "records": {ids[0]: {"n_runs": 32}, ids[1]: {"n_runs": 35}},
+            "ratios": {"P5/128/E0b": ratio},
+        }
+    }
+    gpu.mark_partial_timing(data, expected)
+    assert ratio == {
+        "Q_time": 2.908,
+        "status": "partial (32 of 50, 35 of 50)",
+        "n_present": 67,
+        "n_planned": 100,
+    }
+
+
+def test_scale_child_and_projection_table(work):
+    script = """
+import sys
+import time
+from pathlib import Path
+from benchmarks import d3_gpu_confirmation as gpu
+gpu.SCALE = {("P2", 64): {"E0b": (3e-4,)}}
+gpu.SCALE_RUNS = 2
+gpu.cli_child("scale", Path(sys.argv[1]), {
+    "case": ("P2", 64), "budget": 4.5e9, "deadline": time.monotonic() + 30,
+})
+"""
+    out = subprocess.run(
+        [sys.executable, "-c", script, str(work)],
+        cwd=gpu.ROOT,
+        env={**os.environ, "PYTHONPATH": ".", "JAX_PLATFORMS": "cpu"},
+        text=True,
+        capture_output=True,
+        timeout=40,
+        check=False,
+    )
+    assert out.returncode == 0, out.stderr
+    (row,) = gpu.rows(work, "scale")
+    assert row["id"] == "P2_64_E0b_0.0003"
+    assert row["success"] and row["status"] == gpu.d3.StatusCode.SUCCESS
+    assert row["attempts"] > 0 and gpu.valid_samples(row, 2)
+    assert row["peak_bytes_in_use"] is None
+    assert {"max_steps", "save_every", "atol", "rhs_uses_time"} <= row.keys()
+    records, micro = model_inputs()
+    micro.extend(
+        {"id": f"P2/64/{name}", "median_seconds": cost}
+        for name, cost in (("S0", 0.3), ("E0b", 0.1))
+    )
+    projection = gpu.predictions(records, micro, "model-check")
+    data = {
+        "records": [],
+        "counts": [],
+        "timing": {},
+        "microbenchmarks": [],
+        "scale": [row],
+        "predictions": projection,
+        "gates": {},
+    }
+    table = gpu.csv_tables(data)
+    assert table["scale"] == [row]
+    assert {r["case"]: r["Q_proj"] for r in table["Q_proj"]}["P2/64"] == pytest.approx(3)

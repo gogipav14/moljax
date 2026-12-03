@@ -90,7 +90,8 @@ Each prediction is computed from the CPU counts of the committed records and fro
 
 ## Change log
 
-- (none yet)
+- 2026-12-03. Rehearsal on a Colab Tesla T4 (JAX 0.11.2, Python 3.13.16) at commit 8c327ad. It completed env, microbenchmarks, counts and timing session A, and session B except P5/128 (32–35 of 50 runs). The free Colab session ended before the scale tier and summary. Python 3.13 needed no code change.
+- 2026-12-03. Hardening after the rehearsal: a summarize mode for incomplete runs; tolerance of truncated JSONL lines; a clean stop when the work dir is lost; partial timing units rerun on resume; a CPU test of the scale phase. No gate, band, seed, record list, tolerance or prediction formula changed.
 
 ## Table 1. Confirmation records
 
