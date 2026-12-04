@@ -2,10 +2,28 @@ import hashlib
 import json
 import sys
 
+import pytest
+
 from benchmarks import d3_reproduction as reproduction
 from benchmarks import d3_work_precision as d3
 from benchmarks import d3_work_precision_analysis as analysis
 from benchmarks import make_d3_summaries
+
+
+@pytest.mark.parametrize(
+    ("steps", "message"),
+    [
+        ([4, 4], "current data contain duplicate"),
+        ([4], r"missing=\[.+\]; extra=\[\]"),
+        ([4, 8, 16], r"missing=\[\]; extra=\[.+\]"),
+    ],
+)
+def test_compare_requires_exact_unique_keys(steps, message):
+    row = {"problem": "P1", "N": 8, "config": "F"}
+    source = [dict(row, steps=value) for value in (4, 8)]
+    current = [dict(row, steps=value) for value in steps]
+    with pytest.raises(RuntimeError, match=message):
+        reproduction.compare(source, current, ())
 
 
 def test_fresh_all_then_reproduction(tmp_path, monkeypatch):

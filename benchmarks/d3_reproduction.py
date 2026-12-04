@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "benchmarks/results"
 STUDY_COMMIT = "f3a05c93a07a2cf3684660f94f410b989bd119e6"
 RUNNER_BLOB_COMMIT = "deb96e7de9fc54d0e67549babfdb6392061dbeda"
+D3_CONFIGS = {"S0", "sensitivity", "E0a", "E0b", "F", "F_g"}
 D3_FIELDS = (
     "accepted",
     "rejected",
@@ -64,12 +65,17 @@ def compare(source, current, fields):
     baseline = {key(row): row for row in source}
     if len(baseline) != len(source):
         raise RuntimeError("study contains duplicate row keys")
-    identical = 0
-    for row in current:
-        old = baseline[key(row)]
-        if all(row.get(field) == old.get(field) for field in fields):
-            identical += 1
-    return identical
+    observed = {key(row): row for row in current}
+    if len(observed) != len(current):
+        raise RuntimeError("current data contain duplicate row keys")
+    if baseline.keys() != observed.keys():
+        missing = sorted(baseline.keys() - observed.keys(), key=repr)
+        extra = sorted(observed.keys() - baseline.keys(), key=repr)
+        raise RuntimeError(f"row key sets differ: missing={missing}; extra={extra}")
+    return sum(
+        all(row.get(field) == baseline[row_key].get(field) for field in fields)
+        for row_key, row in observed.items()
+    )
 
 
 def runner_refactor(measured_path):
@@ -136,10 +142,12 @@ def main(study_path, study_d3b_path, measured_path=None):
     study_d3b = json.loads(study_d3b_path.read_text())
     here = json.loads((RESULTS / "d3_work_precision.json").read_text())
     here_d3b = json.loads((RESULTS / "d3b_fixed_pairs.json").read_text())
-    d3_count = compare(study["records"], here["records"], D3_FIELDS)
+    study_rows = [row for row in study["records"] if row["config"] in D3_CONFIGS]
+    d3_count = compare(study_rows, here["records"], D3_FIELDS)
     d3b_count = compare(study_d3b["ladders"], here_d3b["ladders"], D3B_FIELDS)
     measured = [row for row in here_d3b["ladders"] if row["config"] not in ("F", "F_g")]
-    measured_identical = compare(study_d3b["ladders"], measured, D3B_FIELDS)
+    study_measured = [row for row in study_d3b["ladders"] if row["config"] not in ("F", "F_g")]
+    measured_identical = compare(study_measured, measured, D3B_FIELDS)
     output = {
         "study_commit": STUDY_COMMIT,
         "study_json_sha256": hashlib.sha256(study_path.read_bytes()).hexdigest(),
