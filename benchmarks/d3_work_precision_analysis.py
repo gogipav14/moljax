@@ -116,7 +116,7 @@ def record_id(row):
 
 
 def read_rows(work_dir):
-    return [json.loads(line) for line in (work_dir / "stage_a.jsonl").read_text().splitlines()]
+    return d3.read_stage_a(work_dir / "stage_a.jsonl")
 
 
 def matched_tables(rows, confirmation):
@@ -609,7 +609,7 @@ def complete_study(work_dir, strict=False):
     expected = len(list(d3._tasks()))
     if len(rows) != expected or len({d3._row_key(row) for row in rows}) != expected:
         raise RuntimeError(f"incomplete D3 sweep: {len(rows)} of {expected} unique records")
-    if any(row.get("status") in ("worker failed", "not run (time)") for row in rows):
+    if any(row.get("status") in d3.RETRY_STATUSES for row in rows):
         raise RuntimeError("D3 sweep has failed workers or time-limited cells")
     manifest = json.loads(d3.REF_MANIFEST.read_text())
     confirmation = manifest["confirmation"]

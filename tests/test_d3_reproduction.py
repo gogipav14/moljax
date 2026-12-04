@@ -1,6 +1,7 @@
 import hashlib
 import json
 import sys
+from subprocess import CompletedProcess
 
 import pytest
 
@@ -8,6 +9,42 @@ from benchmarks import d3_reproduction as reproduction
 from benchmarks import d3_work_precision as d3
 from benchmarks import d3_work_precision_analysis as analysis
 from benchmarks import make_d3_summaries
+
+
+def test_stage_a_retries_failures_without_erasing_the_log(tmp_path, monkeypatch):
+    tasks = [("P1", 8, "S0", value) for value in (0.1, 0.01, 0.001)]
+    earlier = [
+        {"problem": name, "N": n, "config": config, "rtol": rtol, "status": status}
+        for (name, n, config, rtol), status in zip(
+            tasks, ("worker failed", "not run (time)", "non-finite"), strict=True
+        )
+    ]
+    log = tmp_path / "stage_a.jsonl"
+    for row in earlier:
+        d3.append(log, row)
+    original = log.read_bytes()
+    calls = []
+
+    def worker(mode, name, n, config, value, strict):
+        calls.append((name, n, config, value))
+        output = {"problem": name, "N": n, "config": config, "status": "finite"}
+        return CompletedProcess([], 0, stdout=json.dumps(output))
+
+    monkeypatch.setattr(d3, "WORK_DIR", tmp_path)
+    monkeypatch.setattr(d3, "_tasks", lambda: iter(tasks))
+    monkeypatch.setattr(d3, "_worker", worker)
+    monkeypatch.setattr(d3, "verify_references", lambda: None)
+    monkeypatch.setattr(d3, "check_environment", lambda strict: {})
+    d3.stage_a()
+    assert calls == tasks[:2]
+    assert log.read_bytes().startswith(original)
+    assert [row["status"] for row in analysis.read_rows(tmp_path)] == [
+        "finite",
+        "finite",
+        "non-finite",
+    ]
+    d3.stage_a()
+    assert calls == tasks[:2]
 
 
 @pytest.mark.parametrize(

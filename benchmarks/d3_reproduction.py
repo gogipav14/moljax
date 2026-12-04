@@ -162,11 +162,11 @@ def main(study_path, study_d3b_path, measured_path=None):
         },
         "d3b": {
             "fields_compared": D3B_FIELDS,
-            "NFE_comparison": "Study Z32 rows recounted at three evaluations per advancing step.",
             "measured_rows_compared": len(measured),
             "measured_rows_identical": measured_identical,
             "all_rows_compared": len(here_d3b["ladders"]),
             "all_rows_identical": d3b_count,
+            "NFE_comparison": "Study Z32 rows recounted at three evaluations per advancing step.",
         },
     }
     if (d3_count, measured_identical, d3b_count) != (
@@ -176,12 +176,12 @@ def main(study_path, study_d3b_path, measured_path=None):
     ):
         raise RuntimeError("study and branch records differ")
     report_path = RESULTS / "d3_reproduction.json"
+    if measured_path is not None:
+        output["runner_refactor"] = runner_refactor(measured_path)
     if report_path.exists():
         archived = json.loads(report_path.read_text()).get("r4_neutrality")
         if archived is not None:
             output["r4_neutrality"] = archived
-    if measured_path is not None:
-        output["runner_refactor"] = runner_refactor(measured_path)
     report_path.write_text(json.dumps(output, indent=2) + "\n")
 
 

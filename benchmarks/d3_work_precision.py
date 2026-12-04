@@ -508,6 +508,19 @@ def _row_key(row):
     return row["problem"], row["N"], row["config"], value
 
 
+RETRY_STATUSES = {"worker failed", "not run (time)"}
+
+
+def read_stage_a(raw):
+    """Return the latest row per cell, retaining all attempts in the log."""
+    latest = {}
+    with raw.open() as stream:
+        for line in stream:
+            row = json.loads(line)
+            latest[_row_key(row)] = row
+    return list(latest.values())
+
+
 def _worker(mode, name, n, config=None, value=None, strict=False):
     args = [sys.executable, str(Path(__file__)), mode, name, str(n)]
     if config is not None:
@@ -522,11 +535,11 @@ def _worker(mode, name, n, config=None, value=None, strict=False):
 def stage_a(strict=False):
     verify_references()
     raw = WORK_DIR / "stage_a.jsonl"
-    done = (
-        {_row_key(json.loads(line)) for line in raw.read_text().splitlines()}
-        if raw.exists()
-        else set()
-    )
+    done = {
+        _row_key(row)
+        for row in (read_stage_a(raw) if raw.exists() else ())
+        if row.get("status") not in RETRY_STATUSES
+    }
     print(
         json.dumps(
             {"environment": check_environment(strict), "remaining": len(list(_tasks())) - len(done)}
@@ -579,7 +592,7 @@ def stage_a(strict=False):
             ),
             flush=True,
         )
-        if row.get("status") in ("worker failed", "not run (time)"):
+        if row.get("status") in RETRY_STATUSES:
             raise RuntimeError(f"D3 cell failed: {name}/{n}/{config}/{value}: {row.get('reason')}")
 
 

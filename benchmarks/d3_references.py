@@ -120,7 +120,7 @@ def d0b_expected(record):
     if expected is None or expected["branch"] != record["branch"]:
         raise RuntimeError("D0b B1 reference branch differs from the stored distances")
     old = (
-        record["d3"] / (2**expected["p32"] - 1)
+        record["d3"] / (2 ** expected["p32"] - 1)
         if expected["branch"] == "fallback"
         else expected["est_err"]
     )

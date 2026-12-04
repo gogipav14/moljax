@@ -70,7 +70,9 @@ def solve_fixed(name, n, config, steps, graded=False):
             def body(state, item):
                 t, h = item
                 stage_times = tuple(t + float(c) * h for c in tableau.c)
-                high = d3.pair_step_at(state, stage_times, h, ops, rhs, tableau, advancing_only=True)
+                high = d3.pair_step_at(
+                    state, stage_times, h, ops, rhs, tableau, advancing_only=True
+                )
                 return high, None
 
             return jax.lax.scan(body, y0, (times, sizes))[0]
@@ -84,7 +86,9 @@ def solve_fixed(name, n, config, steps, graded=False):
         def solve():
             def body(state, t):
                 stage_times = tuple(t + float(c) * h for c in tableau.c)
-                high = d3.pair_step_at(state, stage_times, h, ops, rhs, tableau, advancing_only=True)
+                high = d3.pair_step_at(
+                    state, stage_times, h, ops, rhs, tableau, advancing_only=True
+                )
                 return high, None
 
             return jax.lax.scan(body, y0, times)[0]
