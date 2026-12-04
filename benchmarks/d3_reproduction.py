@@ -12,6 +12,7 @@ Run ``JAX_PLATFORMS=cpu JAX_ENABLE_X64=true PYTHONPATH=. python benchmarks/d3_re
 import hashlib
 import importlib.util
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -71,7 +72,7 @@ def compare(source, current, fields):
     return identical
 
 
-def runner_refactor(measured_path, measurement):
+def runner_refactor(measured_path):
     """Compare all setup inputs from the recorded runner with the current one."""
     import jax
     import numpy as np
@@ -79,6 +80,13 @@ def runner_refactor(measured_path, measurement):
     from benchmarks import d3_work_precision as current
 
     current.check_environment()
+    historical = json.loads(
+        subprocess.check_output(
+            ["git", "show", f"{RUNNER_BLOB_COMMIT}:benchmarks/results/d3_work_precision.json"],
+            cwd=ROOT,
+        )
+    )["provenance"]
+    measurement = historical.get("measurement", historical)
     measured_hash = hashlib.sha256(measured_path.read_bytes()).hexdigest()
     if measured_hash != measurement["script_sha256"]:
         raise RuntimeError("measurement-time runner checksum differs from the D3 record")
@@ -156,9 +164,7 @@ def main(study_path, study_d3b_path, measured_path=None):
     ):
         raise RuntimeError("study and branch records differ")
     if measured_path is not None:
-        output["runner_refactor"] = runner_refactor(
-            measured_path, here["provenance"]["measurement"]
-        )
+        output["runner_refactor"] = runner_refactor(measured_path)
     (RESULTS / "d3_reproduction.json").write_text(json.dumps(output, indent=2) + "\n")
 
 
