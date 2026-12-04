@@ -27,14 +27,7 @@ from moljax.core.utils import StatusCode
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "benchmarks/results/d3_references.npz"
 MANIFEST = ROOT / "benchmarks/results/d3_references.json"
-D0B_EST_ERR = {
-    "P2_128": 6.68671919946478e-12,
-    "P2_256": 6.098554387694976e-12,
-    "P3_64": 1.062314379302776e-06,
-    "P4_64": 8.218991363928938e-08,
-    "P5_64": 1.4326020483655173e-07,
-    "P5_128": 2.986317503545861e-07,
-}
+D0B_B1 = ROOT / "benchmarks/results/d3_d0b_b1.json"
 # Relative confirmation levels from the D3 v3.2 reference audit, retained with
 # their provenance because the independent cross-check endpoints are not inputs.
 D3_CONFIRMATION = {
@@ -98,8 +91,46 @@ def _refined_endpoint(source, m: int) -> dict[str, np.ndarray]:
     return {key: np.asarray(value) for key, value in endpoint.items()}
 
 
-def estimate_error(name: str, n: int) -> tuple[float, dict[str, np.ndarray]]:
-    """D0b B1: three refinements, observed order, then d2/(2**p - 1)."""
+def reference_estimate(d1, d2, d3=None):
+    """Estimate the error of the returned 16-substep endpoint."""
+    p = math.log2(d1 / d2) if d1 > 0 and d2 > 0 else None
+    detail = {"d1": d1, "d2": d2, "p": p}
+    if p is not None and 2 <= p <= 6:
+        return {**detail, "branch": "primary", "est_err": d2 / (2**p - 1)}
+    if d3 is None:
+        return None
+    p32 = math.log2(d2 / d3) if d2 > 0 and d3 > 0 else None
+    if p32 is None or not 2 <= p32 <= 6:
+        raise ValueError(f"D0b B1 order outside [2, 6] after m=32: {p32}")
+    scale = 2**p32
+    # Richardson's denominator estimates ref32's error; the returned ref16
+    # has the larger error by 2**p32.
+    return {
+        **detail,
+        "branch": "fallback",
+        "d3": d3,
+        "p32": p32,
+        "est_err": d3 * scale / (scale - 1),
+    }
+
+
+def d0b_expected(record):
+    """Check the archived D0b estimate before correcting any fallback."""
+    expected = reference_estimate(record["d1"], record["d2"], record.get("d3"))
+    if expected is None or expected["branch"] != record["branch"]:
+        raise RuntimeError("D0b B1 reference branch differs from the stored distances")
+    old = (
+        record["d3"] / (2**expected["p32"] - 1)
+        if expected["branch"] == "fallback"
+        else expected["est_err"]
+    )
+    if old != record["est_err"]:
+        raise RuntimeError("D0b B1 stored estimate does not reproduce bitwise")
+    return expected
+
+
+def estimate_error(name: str, n: int):
+    """Measure observed order while keeping the 16-substep endpoint."""
     source = _accepted_steps(name, n)
     endpoints = {m: _refined_endpoint(source, m) for m in (4, 8, 16)}
 
@@ -109,20 +140,15 @@ def estimate_error(name: str, n: int) -> tuple[float, dict[str, np.ndarray]]:
         return float(np.max(np.abs(left - right)))
 
     d1, d2 = distance(4, 8), distance(8, 16)
-    p_obs = math.log2(d1 / d2) if d1 > 0 and d2 > 0 else None
-    if p_obs is not None and 2 <= p_obs <= 6:
-        est_err = d2 / (2**p_obs - 1)
-    else:
+    detail = reference_estimate(d1, d2)
+    if detail is None:
         endpoints[32] = _refined_endpoint(source, 32)
-        d3 = distance(16, 32)
-        p32 = math.log2(d2 / d3) if d2 > 0 and d3 > 0 else None
-        if p32 is None or not 2 <= p32 <= 6:
-            raise RuntimeError(f"D0b B1 order outside [2, 6] after m=32: {name}/{n}: {p32}")
-        est_err = d3 / (2**p32 - 1)
+        detail = reference_estimate(d1, d2, distance(16, 32))
     case = f"{name}_{n}"
-    if est_err != D0B_EST_ERR[case]:
-        raise RuntimeError(f"D0b B1 estimate differs: {case}: {est_err} != {D0B_EST_ERR[case]}")
-    return est_err, endpoints[16]
+    expected = d0b_expected(json.loads(D0B_B1.read_text())[case])
+    if detail != expected:
+        raise RuntimeError(f"D0b B1 distances or estimate differ: {case}: {detail} != {expected}")
+    return detail, endpoints[16]
 
 
 def generate_case(name: str, n: int) -> dict[str, np.ndarray]:
@@ -137,7 +163,15 @@ def main() -> None:
     manifest = {
         "recipe": "D0b ETDRK4 rtol=atol=1e-8 accepted steps; each divided into 16 traced ETDRK4 substeps",
         "host_specific": True,
-        "est_err_recipe": "D0b B1: for each accepted ETDRK4 step at rtol=atol=1e-8, split it into 4, 8 and 16 traced substeps; d1=||ref4-ref8||_inf, d2=||ref8-ref16||_inf, p=log2(d1/d2), est_err=d2/(2**p-1) when 2<=p<=6; otherwise repeat with 32 and use d3=||ref16-ref32||_inf, p32=log2(d2/d3); matches D0b B1 bitwise",
+        "est_err_recipe": (
+            "D0b B1: split each accepted step into 4, 8 and 16 traced substeps; "
+            "d1=||ref4-ref8||_inf, d2=||ref8-ref16||_inf, p=log2(d1/d2). "
+            "Primary (2<=p<=6): d2/(2**p-1), bitwise equal to the stored D0b estimate. "
+            "Otherwise repeat with 32 substeps; d3=||ref16-ref32||_inf, p32=log2(d2/d3). "
+            "Fallback (2<=p32<=6): d3*2**p32/(2**p32-1), the error of the returned ref16 "
+            "rather than ref32. Check against the corrected stored D0b B1 distances "
+            "in d3_d0b_b1.json."
+        ),
         "confirmation_source": "D3 v3.2 reference audit on experiment/etd-embedded-pairs",
         "confirmation": {
             case: {"epsilon_conf": value, "method": method}
@@ -148,9 +182,9 @@ def main() -> None:
     for name, n in CASES:
         if name == "P1":
             continue
-        est_err, endpoint = estimate_error(name, n)
+        estimate, endpoint = estimate_error(name, n)
         case = f"{name}_{n}"
-        manifest["cases"][case] = {"est_err": est_err, "arrays": {}}
+        manifest["cases"][case] = {**estimate, "arrays": {}}
         for key, value in endpoint.items():
             arrays[f"{case}_{key}"] = value
             manifest["cases"][case]["arrays"][key] = hashlib.sha256(value.tobytes()).hexdigest()
