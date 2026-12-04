@@ -143,5 +143,119 @@
     "all_identical": true,
     "jax": "0.11.2",
     "numpy": "2.5.4"
+  },
+  "r4_neutrality": {
+    "head_at_run": "39d4f82b7a8c7661ae7685746e73bf8598b20754",
+    "changes_later_committed_as": "1c72a127a679eeab64650fd4cd000f294dc1bbfd",
+    "provenance_note": "Rerun logs predate the r4 commit. The fixed-step NFE is the original nominal count from those logs.",
+    "cases": [
+      {
+        "cell": {
+          "problem": "P1",
+          "N": 64,
+          "config": "S0",
+          "rtol": 0.001
+        },
+        "fields_compared": [
+          "accepted",
+          "rejected",
+          "attempts",
+          "NFE",
+          "endpoint_sha256"
+        ],
+        "observed": {
+          "accepted": 10,
+          "rejected": 0,
+          "attempts": 10,
+          "NFE": 120,
+          "endpoint_sha256": "22599ff0fdeed680cc0962baaf6e7be9db84628e12a6df55cc962330cb79acb3"
+        },
+        "all_identical": true
+      },
+      {
+        "cell": {
+          "problem": "P1",
+          "N": 64,
+          "config": "E0a",
+          "rtol": 0.001
+        },
+        "fields_compared": [
+          "accepted",
+          "rejected",
+          "attempts",
+          "NFE",
+          "endpoint_sha256"
+        ],
+        "observed": {
+          "accepted": 16,
+          "rejected": 1,
+          "attempts": 17,
+          "NFE": 68,
+          "endpoint_sha256": "a851e875746170423f844ea66a1a1a0a651d7dc0c6e85199a9597d16acf76aa7"
+        },
+        "all_identical": true
+      },
+      {
+        "cell": {
+          "problem": "P4",
+          "N": 64,
+          "config": "E0b",
+          "rtol": 0.001
+        },
+        "fields_compared": [
+          "accepted",
+          "rejected",
+          "attempts",
+          "NFE",
+          "endpoint_sha256"
+        ],
+        "observed": {
+          "accepted": 81,
+          "rejected": 9,
+          "attempts": 90,
+          "NFE": 450,
+          "endpoint_sha256": "664d9dc8e19fb324b71d9cbee1e7814ac7b4b695a5e3bdd3cd5941ac22c0833d"
+        },
+        "all_identical": true
+      },
+      {
+        "cell": {
+          "problem": "P1",
+          "N": 64,
+          "config": "Z32",
+          "steps": 4
+        },
+        "fields_compared": [
+          "steps",
+          "NFE",
+          "endpoint_sha256"
+        ],
+        "observed": {
+          "steps": 4,
+          "NFE": 16,
+          "endpoint_sha256": "0514ee6c31b8558bd1a9c36b099a0580aaf44b3098df790108af5e9e74245781"
+        },
+        "all_identical": true
+      },
+      {
+        "cell": {
+          "problem": "P2",
+          "N": 128,
+          "config": "Z43",
+          "steps": 16
+        },
+        "fields_compared": [
+          "steps",
+          "NFE",
+          "endpoint_sha256"
+        ],
+        "observed": {
+          "steps": 16,
+          "NFE": 80,
+          "endpoint_sha256": "a001cf37009bb48c3c4e2a48875e9ae2d25496ab0d64dfe0f0719e5eb12e53a6"
+        },
+        "all_identical": true
+      }
+    ]
   }
 }

@@ -171,9 +171,14 @@ def main(study_path, study_d3b_path, measured_path=None):
         len(here_d3b["ladders"]),
     ):
         raise RuntimeError("study and branch records differ")
+    report_path = RESULTS / "d3_reproduction.json"
+    if report_path.exists():
+        archived = json.loads(report_path.read_text()).get("r4_neutrality")
+        if archived is not None:
+            output["r4_neutrality"] = archived
     if measured_path is not None:
         output["runner_refactor"] = runner_refactor(measured_path)
-    (RESULTS / "d3_reproduction.json").write_text(json.dumps(output, indent=2) + "\n")
+    report_path.write_text(json.dumps(output, indent=2) + "\n")
 
 
 if __name__ == "__main__":
