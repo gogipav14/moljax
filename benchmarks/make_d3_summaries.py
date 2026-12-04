@@ -251,28 +251,33 @@ def render(payload, exports=None):
         "",
         "## H1: embedded pairs against step doubling",
         "",
-        f"| Pair | Problem | Median Q | ≥ {payload['settings']['H1_thresholds']['support_Q']:.3g} | "
+        f"| Pair | Problem | Matched targets | Median Q | ≥ {payload['settings']['H1_thresholds']['support_Q']:.3g} | "
         f"< {payload['settings']['H1_thresholds']['loss_Q']:.3g} |",
-        "| --- | --- | ---: | --- | --- |",
+        "| --- | --- | ---: | ---: | --- | --- |",
     ]
     h1_rows = []
     for method, result in payload["hypotheses"]["H1"].items():
         for problem, cell in result["by_problem"].items():
-            ptr = f"/hypotheses/H1/{method}/by_problem/{problem}/median_Q"
+            ptr = f"/hypotheses/H1/{method}/by_problem/{problem}"
             median = cell["median_Q"]
+            n_targets = len(cell["per_target"])
             supports = (
                 median is not None and median >= payload["settings"]["H1_thresholds"]["support_Q"]
             )
             loses = median is not None and median < payload["settings"]["H1_thresholds"]["loss_Q"]
-            h1_rows.append((method, problem, median, supports, loses))
-            lines.append(f"| {method} | {problem} | {_fmt(median, ptr)} | {supports} | {loses} |")
+            h1_rows.append((method, problem, n_targets, median, supports, loses))
+            lines.append(
+                f"| {method} | {problem} | {_fmt(n_targets, ptr + '/per_target')} | "
+                f"{_fmt(median, ptr + '/median_Q')} | {supports} | {loses} |"
+            )
     lines += [
         "",
-        "Source: `d3_work_precision.json`, `/hypotheses/H1/*/by_problem/*/median_Q`.",
+        "Source: `d3_work_precision.json`, `/hypotheses/H1/*/by_problem/*/median_Q` "
+        "and the length of `/hypotheses/H1/*/by_problem/*/per_target`.",
         _csv_link(
             exports,
             "d3_h1_by_problem.csv",
-            "pair problem median_Q at_least_1_15 below_0_90",
+            "pair problem matched_targets median_Q at_least_1_15 below_0_90",
             h1_rows,
         ),
         "",

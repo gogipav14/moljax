@@ -147,9 +147,10 @@ def test_d3_csv_values_use_full_precision_sources():
             dict(
                 pair=pair,
                 problem=problem,
+                matched_targets=len(cell["per_target"]),
                 median_Q=q,
-                at_least_1_15=q >= thresholds["support_Q"],
-                below_0_90=q < thresholds["loss_Q"],
+                at_least_1_15=q is not None and q >= thresholds["support_Q"],
+                below_0_90=q is not None and q < thresholds["loss_Q"],
             )
             for pair, result in d3["hypotheses"]["H1"].items()
             for problem, cell in result["by_problem"].items()

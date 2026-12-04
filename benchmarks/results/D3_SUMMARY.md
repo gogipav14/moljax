@@ -85,19 +85,19 @@ CSV: [d3_exclusions.csv](d3_exclusions.csv).
 
 ## H1: embedded pairs against step doubling
 
-| Pair | Problem | Median Q | ≥ 1.15 | < 0.9 |
-| --- | --- | ---: | --- | --- |
-| E0a | P1 | 1.151 (`/hypotheses/H1/E0a/by_problem/P1/median_Q`) | True | False |
-| E0a | P2 | 0.7416 (`/hypotheses/H1/E0a/by_problem/P2/median_Q`) | False | True |
-| E0a | P3 | 0.7304 (`/hypotheses/H1/E0a/by_problem/P3/median_Q`) | False | True |
-| E0a | P4 | 0.386 (`/hypotheses/H1/E0a/by_problem/P4/median_Q`) | False | True |
-| E0a | P5 | 1.351 (`/hypotheses/H1/E0a/by_problem/P5/median_Q`) | True | False |
-| E0b | P2 | 1.865 (`/hypotheses/H1/E0b/by_problem/P2/median_Q`) | True | False |
-| E0b | P3 | 2.377 (`/hypotheses/H1/E0b/by_problem/P3/median_Q`) | True | False |
-| E0b | P4 | 1.206 (`/hypotheses/H1/E0b/by_problem/P4/median_Q`) | True | False |
-| E0b | P5 | 3.349 (`/hypotheses/H1/E0b/by_problem/P5/median_Q`) | True | False |
+| Pair | Problem | Matched targets | Median Q | ≥ 1.15 | < 0.9 |
+| --- | --- | ---: | ---: | --- | --- |
+| E0a | P1 | 3 (`/hypotheses/H1/E0a/by_problem/P1/per_target`) | 1.151 (`/hypotheses/H1/E0a/by_problem/P1/median_Q`) | True | False |
+| E0a | P2 | 6 (`/hypotheses/H1/E0a/by_problem/P2/per_target`) | 0.7416 (`/hypotheses/H1/E0a/by_problem/P2/median_Q`) | False | True |
+| E0a | P3 | 1 (`/hypotheses/H1/E0a/by_problem/P3/per_target`) | 0.7304 (`/hypotheses/H1/E0a/by_problem/P3/median_Q`) | False | True |
+| E0a | P4 | 2 (`/hypotheses/H1/E0a/by_problem/P4/per_target`) | 0.386 (`/hypotheses/H1/E0a/by_problem/P4/median_Q`) | False | True |
+| E0a | P5 | 4 (`/hypotheses/H1/E0a/by_problem/P5/per_target`) | 1.351 (`/hypotheses/H1/E0a/by_problem/P5/median_Q`) | True | False |
+| E0b | P2 | 6 (`/hypotheses/H1/E0b/by_problem/P2/per_target`) | 1.865 (`/hypotheses/H1/E0b/by_problem/P2/median_Q`) | True | False |
+| E0b | P3 | 1 (`/hypotheses/H1/E0b/by_problem/P3/per_target`) | 2.377 (`/hypotheses/H1/E0b/by_problem/P3/median_Q`) | True | False |
+| E0b | P4 | 2 (`/hypotheses/H1/E0b/by_problem/P4/per_target`) | 1.206 (`/hypotheses/H1/E0b/by_problem/P4/median_Q`) | True | False |
+| E0b | P5 | 4 (`/hypotheses/H1/E0b/by_problem/P5/per_target`) | 3.349 (`/hypotheses/H1/E0b/by_problem/P5/median_Q`) | True | False |
 
-Source: `d3_work_precision.json`, `/hypotheses/H1/*/by_problem/*/median_Q`.
+Source: `d3_work_precision.json`, `/hypotheses/H1/*/by_problem/*/median_Q` and the length of `/hypotheses/H1/*/by_problem/*/per_target`.
 CSV: [d3_h1_by_problem.csv](d3_h1_by_problem.csv).
 
 E0a: 2 (`/hypotheses/H1/E0a/positive_problem_count`) of 5 (`/hypotheses/H1/E0a/eligible_problem_count`) eligible problems meet the positive threshold; any below the loss threshold: True (`/hypotheses/H1/E0a/any_problem_below_0p90`); supported: False (`/hypotheses/H1/E0a/supported`).
