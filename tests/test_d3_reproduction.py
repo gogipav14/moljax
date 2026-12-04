@@ -5,9 +5,12 @@ from subprocess import CompletedProcess
 
 import pytest
 
+from benchmarks import d3_references as references
 from benchmarks import d3_reproduction as reproduction
 from benchmarks import d3_work_precision as d3
 from benchmarks import d3_work_precision_analysis as analysis
+from benchmarks import d3b_fixed_pairs as fixed
+from benchmarks import d3b_graded_decomposition as graded
 from benchmarks import make_d3_summaries
 
 
@@ -63,7 +66,7 @@ def test_compare_requires_exact_unique_keys(steps, message):
         reproduction.compare(source, current, ())
 
 
-def test_fresh_all_then_reproduction(tmp_path, monkeypatch):
+def test_documented_regeneration_from_empty_work_directory(tmp_path, monkeypatch):
     results = tmp_path / "benchmarks/results"
     results.mkdir(parents=True)
     work = tmp_path / "work"
@@ -79,7 +82,12 @@ def test_fresh_all_then_reproduction(tmp_path, monkeypatch):
         "error_inf_relative": 0.001,
     }
     manifest = results / "d3_references.json"
-    manifest.write_text(json.dumps({"confirmation": {"P1_8": {"epsilon_conf": 1e-12}}}))
+    archive = results / "d3_references.npz"
+    monkeypatch.setattr(references, "CASES", (("P1", 8),))
+    monkeypatch.setattr(references, "D3_CONFIRMATION", {"P1_8": (1e-12, "exact")})
+    monkeypatch.setattr(references, "MANIFEST", manifest)
+    monkeypatch.setattr(references, "OUTPUT", archive)
+    references.main()
     runner = tmp_path / "runner_measured.py"
     runner.write_text("from benchmarks.d3_work_precision import setup\n")
     historical = {
@@ -94,9 +102,9 @@ def test_fresh_all_then_reproduction(tmp_path, monkeypatch):
 
     monkeypatch.setattr(d3, "ROOT", tmp_path)
     monkeypatch.setattr(d3, "WORK_DIR", None)
+    monkeypatch.setattr(d3, "REFS", archive)
     monkeypatch.setattr(d3, "REF_MANIFEST", manifest)
     monkeypatch.setattr(d3, "CASES", (("P1", 8),))
-    monkeypatch.setattr(d3, "verify_references", lambda: None)
     monkeypatch.setattr(d3, "check_environment", lambda strict=False: fresh)
     monkeypatch.setattr(d3, "_tasks", lambda: iter([("P1", 8, "S0", 0.001)]))
     monkeypatch.setattr(d3, "stage_a", stage_a)
@@ -105,17 +113,45 @@ def test_fresh_all_then_reproduction(tmp_path, monkeypatch):
     monkeypatch.setattr(analysis, "determinism", lambda *args: {})
     monkeypatch.setattr(analysis, "run_timing", lambda *args: None)
     monkeypatch.setattr(analysis, "timed_summary", lambda *args: {})
-    monkeypatch.setattr(make_d3_summaries, "render", lambda payload: "")
+    monkeypatch.setattr(make_d3_summaries, "RESULTS", results)
+    monkeypatch.setattr(make_d3_summaries, "REPORT", results / "D3B_SUMMARY.md")
+    monkeypatch.setattr(make_d3_summaries, "render", lambda payload, exports=None: "D3 fixture\n")
+    monkeypatch.setattr(make_d3_summaries, "render_d3b_base", lambda payload: "D3b fixture\n")
+    monkeypatch.setattr(make_d3_summaries, "render_full", lambda exports=None: "D3b fixture\n")
     monkeypatch.setattr(sys, "argv", ["d3_work_precision.py", "all", "--work-dir", str(work)])
     d3.main()
 
     payload = json.loads((results / "d3_work_precision.json").read_text())
     assert payload["provenance"]["script_sha256"] == fresh["script_sha256"]
+    monkeypatch.setattr(fixed, "D3_JSON", results / "d3_work_precision.json")
+    monkeypatch.setattr(fixed, "OUTPUT", results / "d3b_fixed_pairs.json")
+    monkeypatch.setattr(fixed, "REPORT", results / "D3B_SUMMARY.md")
+    monkeypatch.setattr(fixed, "SCRATCH", None)
+    monkeypatch.setattr(fixed, "RAW", None)
+    monkeypatch.setattr(fixed, "nfe_check", lambda: {})
+    monkeypatch.setattr(fixed, "spot_check", lambda _: [])
+
+    def run_ladders(_):
+        fixed.RAW.write_text("")
+        return []
+
+    monkeypatch.setattr(fixed, "run_ladders", run_ladders)
+    monkeypatch.setattr(graded, "OUTPUT", results / "d3b_graded_decomposition.json")
+    monkeypatch.setattr(graded, "REPORT", results / "D3B_SUMMARY.md")
+    monkeypatch.setattr(graded, "render", lambda: {"decomposition": [], "ladders": []})
+    monkeypatch.setattr(
+        sys, "argv", ["d3b_fixed_pairs.py", "all", "--work-dir", str(tmp_path / "fixed")]
+    )
+    fixed.main()
+    graded.main()
+    monkeypatch.setattr(sys, "argv", ["make_d3_summaries.py"])
+    make_d3_summaries.main()
+    assert (results / "D3_SUMMARY.md").read_text() == "D3 fixture\n"
+    assert (results / "D3B_SUMMARY.md").read_text() == "D3b fixture\n"
     study = tmp_path / "study.json"
     study.write_text(json.dumps({"records": [row]}))
     study_d3b = tmp_path / "study_d3b.json"
     study_d3b.write_text('{"ladders": []}')
-    (results / "d3b_fixed_pairs.json").write_bytes(study_d3b.read_bytes())
     monkeypatch.setattr(reproduction, "RESULTS", results)
 
     def historical_blob(args, cwd):
