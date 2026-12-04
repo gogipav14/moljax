@@ -138,15 +138,18 @@ def runner_refactor(measured_path):
 
 
 def main(study_path, study_d3b_path, measured_path=None):
+    from benchmarks.d3b_fixed_pairs import recount_ladders
+
     study = json.loads(study_path.read_text())
     study_d3b = json.loads(study_d3b_path.read_text())
     here = json.loads((RESULTS / "d3_work_precision.json").read_text())
     here_d3b = json.loads((RESULTS / "d3b_fixed_pairs.json").read_text())
     study_rows = [row for row in study["records"] if row["config"] in D3_CONFIGS]
     d3_count = compare(study_rows, here["records"], D3_FIELDS)
-    d3b_count = compare(study_d3b["ladders"], here_d3b["ladders"], D3B_FIELDS)
+    study_ladders = recount_ladders(study_d3b["ladders"])
+    d3b_count = compare(study_ladders, here_d3b["ladders"], D3B_FIELDS)
     measured = [row for row in here_d3b["ladders"] if row["config"] not in ("F", "F_g")]
-    study_measured = [row for row in study_d3b["ladders"] if row["config"] not in ("F", "F_g")]
+    study_measured = [row for row in study_ladders if row["config"] not in ("F", "F_g")]
     measured_identical = compare(study_measured, measured, D3B_FIELDS)
     output = {
         "study_commit": STUDY_COMMIT,
@@ -159,6 +162,7 @@ def main(study_path, study_d3b_path, measured_path=None):
         },
         "d3b": {
             "fields_compared": D3B_FIELDS,
+            "NFE_comparison": "Study Z32 rows recounted at three evaluations per advancing step.",
             "measured_rows_compared": len(measured),
             "measured_rows_identical": measured_identical,
             "all_rows_compared": len(here_d3b["ladders"]),

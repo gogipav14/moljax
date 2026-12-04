@@ -34,7 +34,8 @@
     "measured_rows_compared": 135,
     "measured_rows_identical": 135,
     "all_rows_compared": 195,
-    "all_rows_identical": 195
+    "all_rows_identical": 195,
+    "NFE_comparison": "Study Z32 rows recounted at three evaluations per advancing step."
   },
   "runner_refactor": {
     "measurement_head_commit": "e0c9353f60e2a541a186e4288eabbf97a75b610b",

@@ -2,8 +2,8 @@
   "provenance": {
     "label": "exploratory, post hoc",
     "input_sha256": {
-      "d3_work_precision.json": "3b37a09d83200b4dffc1fd01fa7f9776f9d6502f724670a788a9bd2aebe61982",
-      "d3b_fixed_pairs.json": "3fc8066bbac38e64d96a61584b058d09304a4cb6ada1d496aa3167727886d2e6"
+      "d3_work_precision.json": "5d8f61ce63811bb064f292edae12f30401bd1d6f662116d34b50a3ca2e1e531c",
+      "d3b_fixed_pairs.json": "10879ff43fe4b46915e6467c85ea85fa211b95cf7f87802d430ff72d9b1fe2c1"
     },
     "base_commit": "deb96e7de9fc54d0e67549babfdb6392061dbeda",
     "script_sha256": "e3254e5168561bd85d93e3c67f8f4a51030e6355005aeceb6f2686155bb01ddc",

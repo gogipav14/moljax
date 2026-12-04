@@ -591,7 +591,7 @@ def render_d3b_base(payload, exports=None):
         f"as committed in `deb96e7` (SHA-256 `{payload['provenance']['d3_json_sha256']}`).",
         "Source: `d3b_fixed_pairs.json`, `/provenance/script_sha256`, `/provenance/d3_json_sha256`.",
         "",
-        f"- As-run NFE per Z43/Z32 step: "
+        f"- Full-pair RHS calls per Z43/Z32 step: "
         f"{payload['nfe_check']['Z43']['as_run_calls_per_step']}/"
         f"{payload['nfe_check']['Z32']['as_run_calls_per_step']}; "
         f"bitwise D3 spot checks: {sum(x['bitwise_match'] for x in payload['spot_checks'])}/"
@@ -600,11 +600,18 @@ def render_d3b_base(payload, exports=None):
         "",
         "## Fixed-step ladders",
         "",
-        "Z32's FSAL NFE is hypothetical; the as-run stepper makes four calls per step. "
+        "The fixed-step factors use advancing-only NFE (Z43: "
+        f"{payload['settings']['fixed_pair_NFE_per_step']['Z43']}, Z32: "
+        f"{payload['settings']['fixed_pair_NFE_per_step']['Z32']}). "
+        "For Z32, the last stage is the advancing solution and its RHS is needed only "
+        "for the embedded output. No evaluation is reused across fixed steps. "
+        "Archived endpoints, errors and timings were not rerun. "
         "A dash for order means the adjacent error ratio was unavailable.",
         "",
-        "| Case | Ladder | Steps | NFE | FSAL NFE | Relative error | Order | Validity/status |",
-        "| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |",
+        "Source: `d3b_fixed_pairs.json`, `/settings/fixed_pair_NFE_per_step`.",
+        "",
+        "| Case | Ladder | Steps | NFE | Relative error | Order | Validity/status |",
+        "| --- | --- | ---: | ---: | ---: | ---: | --- |",
     ]
     for row in payload["ladders"]:
         case = f"{row['problem']}/{row['N']}"
@@ -612,11 +619,9 @@ def render_d3b_base(payload, exports=None):
             case += f" level {row['level']}"
         lines.append(
             f"| {case} | {row['config']} | {row['steps']} | {row.get('NFE') or '—'} | "
-            f"{row.get('NFE_with_FSAL') or '—'} | "
             f"{row['error_inf_relative']:.6g} | "
             if row.get("error_inf_relative") is not None
-            else f"| {case} | {row['config']} | {row['steps']} | {row.get('NFE') or '—'} | "
-            f"{row.get('NFE_with_FSAL') or '—'} | — | "
+            else f"| {case} | {row['config']} | {row['steps']} | {row.get('NFE') or '—'} | — | "
         )
         lines[-1] += f"{row['observed_order']:.3g}" if row["observed_order"] is not None else "—"
         lines[-1] += f" | {row.get('validity') or row['status']} |"
@@ -626,7 +631,7 @@ def render_d3b_base(payload, exports=None):
         _csv_link(
             exports,
             "d3b_ladders.csv",
-            "problem N config level steps NFE NFE_with_FSAL error_inf_relative observed_order validity status",
+            "problem N config level steps NFE error_inf_relative observed_order validity status",
             (
                 (
                     row["problem"],
@@ -635,7 +640,6 @@ def render_d3b_base(payload, exports=None):
                     row.get("level"),
                     row["steps"],
                     row.get("NFE"),
-                    row.get("NFE_with_FSAL"),
                     row.get("error_inf_relative"),
                     row["observed_order"],
                     row.get("validity"),

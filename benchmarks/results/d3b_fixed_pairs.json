@@ -7,19 +7,19 @@
         "E0a": 85.27188958683168,
         "F": 31.607845006240346,
         "S0": 121.13153504672795,
-        "Z32": 52.14392251265762
+        "Z32": 39.107941884493236
       },
       "candidate": "E0a",
       "factors": {
         "adaptivity": 3.8323250137050757,
-        "control": 0.6115019001608951,
-        "method": 0.6061654644137624
+        "control": 0.45862642512067164,
+        "method": 0.8082206192183494
       },
       "fixed_baseline": "F",
       "fixed_pair": "Z32",
       "problem": "P1",
-      "product": 1.4205330224725543,
-      "product_minus_D3_Q": -2.220446049250313e-16,
+      "product": 1.4205330224725545,
+      "product_minus_D3_Q": 0.0,
       "target": 0.0001
     },
     {
@@ -29,19 +29,19 @@
         "E0a": 141.52863667524835,
         "F": 54.303870794348,
         "S0": 162.85043989730343,
-        "Z32": 108.91926763595735
+        "Z32": 81.68945072696803
       },
       "candidate": "E0a",
       "factors": {
         "adaptivity": 2.9988735151869332,
-        "control": 0.7695917250010932,
-        "method": 0.49856992222761465
+        "control": 0.57719379375082,
+        "method": 0.664759896303486
       },
       "fixed_baseline": "F",
       "fixed_pair": "Z32",
       "problem": "P1",
-      "product": 1.1506536325293666,
-      "product_minus_D3_Q": 2.220446049250313e-16,
+      "product": 1.1506536325293664,
+      "product_minus_D3_Q": 0.0,
       "target": 1e-05
     },
     {
@@ -51,19 +51,19 @@
         "E0a": 276.06380114064643,
         "F": 94.48796301364058,
         "S0": 233.19066458616558,
-        "Z32": 230.70094235155187
+        "Z32": 173.02570676366392
       },
       "candidate": "E0a",
       "factors": {
         "adaptivity": 2.467940435465853,
-        "control": 0.8356798008226239,
-        "method": 0.40956903795241467
+        "control": 0.626759850616968,
+        "method": 0.5460920506032195
       },
       "fixed_baseline": "F",
       "fixed_pair": "Z32",
       "problem": "P1",
-      "product": 0.8446984487740271,
-      "product_minus_D3_Q": -1.1102230246251565e-16,
+      "product": 0.8446984487740272,
+      "product_minus_D3_Q": 0.0,
       "target": 1e-06
     },
     {
@@ -73,19 +73,19 @@
         "E0a": 498.36724284893836,
         "F": 397.4722342375432,
         "S0": 478.4903292820586,
-        "Z32": 328.94457733014633
+        "Z32": 246.70843299760978
       },
       "candidate": "E0a",
       "factors": {
         "adaptivity": 1.203833344988058,
-        "control": 0.6600445395442127,
-        "method": 1.2083258446258527
+        "control": 0.49503340465815954,
+        "method": 1.6111011261678034
       },
       "fixed_baseline": "F",
       "fixed_pair": "Z32",
       "problem": "P2",
-      "product": 0.9601159308680632,
-      "product_minus_D3_Q": 0.0,
+      "product": 0.9601159308680631,
+      "product_minus_D3_Q": -1.1102230246251565e-16,
       "target": 0.0001
     },
     {
@@ -95,19 +95,19 @@
         "E0a": 979.2572705378677,
         "F": 695.6786278047542,
         "S0": 727.3627148599676,
-        "Z32": 717.9082660100935
+        "Z32": 538.4311995075702
       },
       "candidate": "E0a",
       "factors": {
         "adaptivity": 1.0455441432133599,
-        "control": 0.733115073647372,
-        "method": 0.9690355449883805
+        "control": 0.5498363052355292,
+        "method": 1.2920473933178405
       },
       "fixed_baseline": "F",
       "fixed_pair": "Z32",
       "problem": "P2",
-      "product": 0.7427697876171556,
-      "product_minus_D3_Q": -1.1102230246251565e-16,
+      "product": 0.7427697876171557,
+      "product_minus_D3_Q": 0.0,
       "target": 1e-05
     },
     {
@@ -161,19 +161,19 @@
         "E0a": 517.3814045866753,
         "F": 399.39577794213955,
         "S0": 497.20627769054556,
-        "Z32": 354.89113188795255
+        "Z32": 266.1683489159645
       },
       "candidate": "E0a",
       "factors": {
         "adaptivity": 1.2448961785534343,
-        "control": 0.685937161138343,
-        "method": 1.1254036577849404
+        "control": 0.5144528708537573,
+        "method": 1.5005382103799203
       },
       "fixed_baseline": "F",
       "fixed_pair": "Z32",
       "problem": "P2",
-      "product": 0.9610053111355108,
-      "product_minus_D3_Q": -1.1102230246251565e-16,
+      "product": 0.9610053111355107,
+      "product_minus_D3_Q": -2.220446049250313e-16,
       "target": 0.0001
     },
     {
@@ -183,19 +183,19 @@
         "E0a": 1035.0964700547672,
         "F": 685.1808146941191,
         "S0": 766.4008254674393,
-        "Z32": 709.675467630008
+        "Z32": 532.256600722506
       },
       "candidate": "E0a",
       "factors": {
         "adaptivity": 1.118538069122059,
-        "control": 0.6856128758631154,
-        "method": 0.9654847123042173
+        "control": 0.5142096568973366,
+        "method": 1.2873129497389562
       },
       "fixed_baseline": "F",
       "fixed_pair": "Z32",
       "problem": "P2",
-      "product": 0.7404148769118003,
-      "product_minus_D3_Q": 1.1102230246251565e-16,
+      "product": 0.7404148769118001,
+      "product_minus_D3_Q": -1.1102230246251565e-16,
       "target": 1e-05
     },
     {
@@ -249,13 +249,13 @@
         "E0a": 9397.691398494027,
         "F": 2185.3795791892962,
         "S0": 6864.531646472196,
-        "Z32": 2010.3989384554297
+        "Z32": 1507.7992038415725
       },
       "candidate": "E0a",
       "factors": {
         "adaptivity": 3.1411164046013056,
-        "control": 0.21392476654187587,
-        "method": 1.0870377701593408
+        "control": 0.16044357490640693,
+        "method": 1.4493836935457876
       },
       "fixed_baseline": "F",
       "fixed_pair": "Z32",
@@ -293,19 +293,19 @@
         "E0a": 4675.863491019713,
         "F": 691.448873055149,
         "S0": 1998.9169692985188,
-        "Z32": 863.242397220576
+        "Z32": 647.4317979154321
       },
       "candidate": "E0a",
       "factors": {
         "adaptivity": 2.8909107342475746,
-        "control": 0.1846166807218574,
-        "method": 0.8009904000098245
+        "control": 0.13846251054139308,
+        "method": 1.0679872000130992
       },
       "fixed_baseline": "F",
       "fixed_pair": "Z32",
       "problem": "P4",
-      "product": 0.42749686194594066,
-      "product_minus_D3_Q": -5.551115123125783e-17,
+      "product": 0.4274968619459408,
+      "product_minus_D3_Q": 5.551115123125783e-17,
       "target": 0.001
     },
     {
@@ -315,13 +315,13 @@
         "E0a": 10018.231758323656,
         "F": 1084.355916980157,
         "S0": 3450.4119809547624,
-        "Z32": 1899.2361181952056
+        "Z32": 1424.4270886464044
       },
       "candidate": "E0a",
       "factors": {
         "adaptivity": 3.1819921180158994,
-        "control": 0.18957797783198851,
-        "method": 0.5709431842579911
+        "control": 0.14218348337399142,
+        "method": 0.7612575790106546
       },
       "fixed_baseline": "F",
       "fixed_pair": "Z32",
@@ -381,19 +381,19 @@
         "E0a": 9238.62026101107,
         "F": 19261.51938391541,
         "S0": 17067.25442242137,
-        "Z32": 28187.349951900807
+        "Z32": 21140.512463925625
       },
       "candidate": "E0a",
       "factors": {
         "adaptivity": 0.8860803803812908,
-        "control": 3.0510345869347373,
-        "method": 0.6833391367682123
+        "control": 2.2882759402010553,
+        "method": 0.9111188490242823
       },
       "fixed_baseline": "F",
       "fixed_pair": "Z32",
       "problem": "P5",
-      "product": 1.8473813123858753,
-      "product_minus_D3_Q": -2.220446049250313e-16,
+      "product": 1.8473813123858756,
+      "product_minus_D3_Q": 0.0,
       "target": 0.001
     },
     {
@@ -425,13 +425,13 @@
         "E0a": 10921.526278741325,
         "F": 25493.022870193352,
         "S0": 16906.68095724764,
-        "Z32": 37339.341864150636
+        "Z32": 28004.506398113008
       },
       "candidate": "E0a",
       "factors": {
         "adaptivity": 0.6631885533282548,
-        "control": 3.418875797317029,
-        "method": 0.6827389449697052
+        "control": 2.5641568479877748,
+        "method": 0.9103185932929393
       },
       "fixed_baseline": "F",
       "fixed_pair": "Z32",
@@ -1805,8 +1805,7 @@
     },
     {
       "N": 64,
-      "NFE": 16,
-      "NFE_with_FSAL": 13,
+      "NFE": 12,
       "config": "Z32",
       "endpoint_sha256": "0514ee6c31b8558bd1a9c36b099a0580aaf44b3098df790108af5e9e74245781",
       "error_inf_absolute": 0.0033010469601769676,
@@ -1829,8 +1828,7 @@
     },
     {
       "N": 64,
-      "NFE": 32,
-      "NFE_with_FSAL": 25,
+      "NFE": 24,
       "config": "Z32",
       "endpoint_sha256": "ddbc2c003e54e6ba64ac1f0a0f238481d3be8987d39a7d2dfb279feddfda778a",
       "error_inf_absolute": 0.000373016888855493,
@@ -1853,8 +1851,7 @@
     },
     {
       "N": 64,
-      "NFE": 64,
-      "NFE_with_FSAL": 49,
+      "NFE": 48,
       "config": "Z32",
       "endpoint_sha256": "b3898fb8c03edd930b9c62a2596139670bb0ac90d875650dd6328d6e05c588cb",
       "error_inf_absolute": 4.133143507101256e-05,
@@ -1877,8 +1874,7 @@
     },
     {
       "N": 64,
-      "NFE": 128,
-      "NFE_with_FSAL": 97,
+      "NFE": 96,
       "config": "Z32",
       "endpoint_sha256": "0d7a70e3ae1e0d8f49cc7fda4dcb18ec605c4fd3ed10403a7a90b42410f8d187",
       "error_inf_absolute": 4.795498543597176e-06,
@@ -1901,8 +1897,7 @@
     },
     {
       "N": 64,
-      "NFE": 256,
-      "NFE_with_FSAL": 193,
+      "NFE": 192,
       "config": "Z32",
       "endpoint_sha256": "5394412389d983fe51253bbcc1ca95cd94daaba32e2f304ed04fe9e460529a67",
       "error_inf_absolute": 5.761410541982315e-07,
@@ -1925,8 +1920,7 @@
     },
     {
       "N": 64,
-      "NFE": 512,
-      "NFE_with_FSAL": 385,
+      "NFE": 384,
       "config": "Z32",
       "endpoint_sha256": "8c4598ed5dbc772c09231441292c66c2feadb9b2531abc6b657f5011a7ee9d06",
       "error_inf_absolute": 7.05729820138501e-08,
@@ -1950,7 +1944,6 @@
     {
       "N": 128,
       "NFE": 20,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "486cd0e67b12ed75239d795871e34bb9745d733502e81f06ef07a86395f5653f",
       "level": null,
@@ -1965,7 +1958,6 @@
     {
       "N": 128,
       "NFE": 40,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "9d0a89dc46b8098d588c95d53017b2691e7b4ba760db5c76fd5efed8d49dbba1",
       "level": null,
@@ -1980,7 +1972,6 @@
     {
       "N": 128,
       "NFE": 80,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "a001cf37009bb48c3c4e2a48875e9ae2d25496ab0d64dfe0f0719e5eb12e53a6",
       "error_inf_absolute": 0.003771565515760522,
@@ -2006,7 +1997,6 @@
     {
       "N": 128,
       "NFE": 160,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "b88531ac46c2bc81539f2e871b2cbe78de85ff1a3e394a51ba2ad257168964e5",
       "error_inf_absolute": 0.00031973710980492953,
@@ -2032,7 +2022,6 @@
     {
       "N": 128,
       "NFE": 320,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "94332eed33cf3efe508b9180a09f56fd65532724274ab8582250526cb24dd6de",
       "error_inf_absolute": 9.78601226742093e-06,
@@ -2058,7 +2047,6 @@
     {
       "N": 128,
       "NFE": 640,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "d2b45bea94da960237ec6402fdc11dd8bc66e7bd32af7898ceb6d17c93a046ed",
       "error_inf_absolute": 4.844282828209145e-07,
@@ -2084,7 +2072,6 @@
     {
       "N": 128,
       "NFE": 1280,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "986dd0b7daaf36581536c51c9e81ffeba76defd6257c786eb626bf5adbaa7778",
       "error_inf_absolute": 2.714089097910488e-08,
@@ -2109,8 +2096,7 @@
     },
     {
       "N": 128,
-      "NFE": 16,
-      "NFE_with_FSAL": 13,
+      "NFE": 12,
       "config": "Z32",
       "endpoint_sha256": "486cd0e67b12ed75239d795871e34bb9745d733502e81f06ef07a86395f5653f",
       "level": null,
@@ -2124,8 +2110,7 @@
     },
     {
       "N": 128,
-      "NFE": 32,
-      "NFE_with_FSAL": 25,
+      "NFE": 24,
       "config": "Z32",
       "endpoint_sha256": "9d0a89dc46b8098d588c95d53017b2691e7b4ba760db5c76fd5efed8d49dbba1",
       "level": null,
@@ -2139,8 +2124,7 @@
     },
     {
       "N": 128,
-      "NFE": 64,
-      "NFE_with_FSAL": 49,
+      "NFE": 48,
       "config": "Z32",
       "endpoint_sha256": "ffd204657ce4190b1fdac027369a21ab65aa64e8526eb08fbcbacb1e7d6a99d7",
       "error_inf_absolute": 0.028986014673838878,
@@ -2165,8 +2149,7 @@
     },
     {
       "N": 128,
-      "NFE": 128,
-      "NFE_with_FSAL": 97,
+      "NFE": 96,
       "config": "Z32",
       "endpoint_sha256": "2b07baf67569f5d5dbd58b573484af25be9ce1b41d4c4879607a7147c4a278e5",
       "error_inf_absolute": 0.00045569017796232014,
@@ -2191,8 +2174,7 @@
     },
     {
       "N": 128,
-      "NFE": 256,
-      "NFE_with_FSAL": 193,
+      "NFE": 192,
       "config": "Z32",
       "endpoint_sha256": "9e32803e81164c9fa82b73c191e63682a9b26447acbd92e713a150488963c682",
       "error_inf_absolute": 2.3084548230967172e-05,
@@ -2217,8 +2199,7 @@
     },
     {
       "N": 128,
-      "NFE": 512,
-      "NFE_with_FSAL": 385,
+      "NFE": 384,
       "config": "Z32",
       "endpoint_sha256": "1ffe3cdf241caba72a1866c528d712073b4a87904d668acac5d3e16418b08cd4",
       "error_inf_absolute": 3.5203163654129455e-06,
@@ -2243,8 +2224,7 @@
     },
     {
       "N": 128,
-      "NFE": 1024,
-      "NFE_with_FSAL": 769,
+      "NFE": 768,
       "config": "Z32",
       "endpoint_sha256": "b808b576856645cd88df570b9510451c3e04676925fdd44bb8f57d77db976eb0",
       "error_inf_absolute": 5.139419625432851e-07,
@@ -2269,8 +2249,7 @@
     },
     {
       "N": 128,
-      "NFE": 2048,
-      "NFE_with_FSAL": 1537,
+      "NFE": 1536,
       "config": "Z32",
       "endpoint_sha256": "e5ca77f5f5388d8fef2aff856a57ace2541a24be7b909c9711dc3ad48c2146b6",
       "error_inf_absolute": 6.97420627915335e-08,
@@ -2296,7 +2275,6 @@
     {
       "N": 256,
       "NFE": 40,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "d7cb2c10d57eb8996418cb11fc84db5746e5f94069c328f91368e2dd13694bfa",
       "level": null,
@@ -2311,7 +2289,6 @@
     {
       "N": 256,
       "NFE": 80,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "d26274c96373827c3147274b6843c31e6a94bce91e0b99f4a27e8c7d0a9b8d04",
       "error_inf_absolute": 0.003468907283921796,
@@ -2337,7 +2314,6 @@
     {
       "N": 256,
       "NFE": 160,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "0621cbab6f65cd49b26959957d9b800088c2501508cee48372f3120d6b430e71",
       "error_inf_absolute": 0.00032096250767754686,
@@ -2363,7 +2339,6 @@
     {
       "N": 256,
       "NFE": 320,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "fb292b4dbf2c698aeef164ab0227f37eae3c3086c0f7373a4840a419fb3043e6",
       "error_inf_absolute": 1.0547354747258986e-05,
@@ -2389,7 +2364,6 @@
     {
       "N": 256,
       "NFE": 640,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "16d4c8ee8b5c1a8eb868f250b8f3652a6c0dbc972f7892f9464387e9ee78976b",
       "error_inf_absolute": 6.876457175897244e-07,
@@ -2415,7 +2389,6 @@
     {
       "N": 256,
       "NFE": 1280,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "203c64a58a2871d176d2618607658de6bed7551423e99f3ac1aee862441a9e4f",
       "error_inf_absolute": 5.1996281724697724e-08,
@@ -2441,7 +2414,6 @@
     {
       "N": 256,
       "NFE": 2560,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "db77eda5294a998e4e0182de5709dfe535cd0aac7cbc7de579c387dadc2c3e2d",
       "error_inf_absolute": 3.6454573804078905e-09,
@@ -2466,8 +2438,7 @@
     },
     {
       "N": 256,
-      "NFE": 32,
-      "NFE_with_FSAL": 25,
+      "NFE": 24,
       "config": "Z32",
       "endpoint_sha256": "d7cb2c10d57eb8996418cb11fc84db5746e5f94069c328f91368e2dd13694bfa",
       "level": null,
@@ -2481,8 +2452,7 @@
     },
     {
       "N": 256,
-      "NFE": 64,
-      "NFE_with_FSAL": 49,
+      "NFE": 48,
       "config": "Z32",
       "endpoint_sha256": "fa7b713f050fd010b1b186d8404c7d75a63419c34307027dd24d1d5881a41141",
       "error_inf_absolute": 0.02870041183499028,
@@ -2507,8 +2477,7 @@
     },
     {
       "N": 256,
-      "NFE": 128,
-      "NFE_with_FSAL": 97,
+      "NFE": 96,
       "config": "Z32",
       "endpoint_sha256": "51676823a99f815802677e49f7545142adc51d9dd2dfb276cb276a504f730a1d",
       "error_inf_absolute": 0.00044959324371762754,
@@ -2533,8 +2502,7 @@
     },
     {
       "N": 256,
-      "NFE": 256,
-      "NFE_with_FSAL": 193,
+      "NFE": 192,
       "config": "Z32",
       "endpoint_sha256": "7b9618cc33270662161aacd3bdfe390d308112e7bad3b95077cae878dbd3d37e",
       "error_inf_absolute": 2.0401676489534282e-05,
@@ -2559,8 +2527,7 @@
     },
     {
       "N": 256,
-      "NFE": 512,
-      "NFE_with_FSAL": 385,
+      "NFE": 384,
       "config": "Z32",
       "endpoint_sha256": "21a2d7ce202a7be71ca22058f03867d25c4ed9fa81059c9b071df89305aa837f",
       "error_inf_absolute": 3.009329227920965e-06,
@@ -2585,8 +2552,7 @@
     },
     {
       "N": 256,
-      "NFE": 1024,
-      "NFE_with_FSAL": 769,
+      "NFE": 768,
       "config": "Z32",
       "endpoint_sha256": "95c918fc6afb36ab3f5478bbc42ec529e7baf5d9b1898fda34996f8464c99dac",
       "error_inf_absolute": 4.313953853030128e-07,
@@ -2611,8 +2577,7 @@
     },
     {
       "N": 256,
-      "NFE": 2048,
-      "NFE_with_FSAL": 1537,
+      "NFE": 1536,
       "config": "Z32",
       "endpoint_sha256": "bc51d9624604f385b0525d6dfe060895fdbcb866ff6de73b46b23ccbd0051695",
       "error_inf_absolute": 5.8225437360448495e-08,
@@ -2638,7 +2603,6 @@
     {
       "N": 64,
       "NFE": 80,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "f000bb32fded9521958db3ccd5a2e22c05e6180288f45827a2023ddcc8165c39",
       "level": null,
@@ -2653,7 +2617,6 @@
     {
       "N": 64,
       "NFE": 160,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "4f434ed9501181cddc4cef29854034b35779657f40730b3dde1a1489f4dda365",
       "level": null,
@@ -2668,7 +2631,6 @@
     {
       "N": 64,
       "NFE": 320,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "4f434ed9501181cddc4cef29854034b35779657f40730b3dde1a1489f4dda365",
       "level": null,
@@ -2683,7 +2645,6 @@
     {
       "N": 64,
       "NFE": 640,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "ea484cd53e7e8984877f40e5e51e28f1fc1ceccb554b920f86ddfaad0a92061c",
       "level": null,
@@ -2698,7 +2659,6 @@
     {
       "N": 64,
       "NFE": 1280,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "54d53f5e6da06b431c4fd65d7eb377adee94dd1f89e2a1f570b940b6b5e60cec",
       "error_inf_absolute": 0.013036673406245924,
@@ -2724,7 +2684,6 @@
     {
       "N": 64,
       "NFE": 2560,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "37e6aa6fc999316af277392ade25d3d0faedad63919c1bbac2f448c6929f0ca2",
       "error_inf_absolute": 0.0008653632590891469,
@@ -2750,7 +2709,6 @@
     {
       "N": 64,
       "NFE": 5120,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "1c6030a638be385fdcc4e9c8234220b48ecd718be775710fc3b0c696da43e7b1",
       "error_inf_absolute": 0.0001103014631924637,
@@ -2776,7 +2734,6 @@
     {
       "N": 64,
       "NFE": 10240,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "64bb5d848b6c74b77af3707db6d4bb4a8e309175e826fc38d1a20f372a9782ab",
       "error_inf_absolute": 2.638974124047344e-05,
@@ -2802,7 +2759,6 @@
     {
       "N": 64,
       "NFE": 20480,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "effdef2c727e61295c721b5a3c1ddfae773d3e82adb2fa4812e3f38a0b18255d",
       "error_inf_absolute": 4.569279039579044e-06,
@@ -2828,7 +2784,6 @@
     {
       "N": 64,
       "NFE": 40960,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "c805a2383d28001bd9739a1108919be7c54556a0e3600b6eb7a15a2401680bd1",
       "error_inf_absolute": 9.77465669738109e-07,
@@ -2853,8 +2808,7 @@
     },
     {
       "N": 64,
-      "NFE": 64,
-      "NFE_with_FSAL": 49,
+      "NFE": 48,
       "config": "Z32",
       "endpoint_sha256": "ea484cd53e7e8984877f40e5e51e28f1fc1ceccb554b920f86ddfaad0a92061c",
       "level": null,
@@ -2868,8 +2822,7 @@
     },
     {
       "N": 64,
-      "NFE": 128,
-      "NFE_with_FSAL": 97,
+      "NFE": 96,
       "config": "Z32",
       "endpoint_sha256": "7bb4e350ce8f8215721cf073abac8dbb74d53682a88b55237d47c81813452236",
       "level": null,
@@ -2883,8 +2836,7 @@
     },
     {
       "N": 64,
-      "NFE": 256,
-      "NFE_with_FSAL": 193,
+      "NFE": 192,
       "config": "Z32",
       "endpoint_sha256": "4f434ed9501181cddc4cef29854034b35779657f40730b3dde1a1489f4dda365",
       "level": null,
@@ -2898,8 +2850,7 @@
     },
     {
       "N": 64,
-      "NFE": 512,
-      "NFE_with_FSAL": 385,
+      "NFE": 384,
       "config": "Z32",
       "endpoint_sha256": "8fa4467d03ca6ab51a001bb4af795f9eed077eb59a176ca17bdd7aecc4ce304b",
       "error_inf_absolute": 0.10850081153849134,
@@ -2924,8 +2875,7 @@
     },
     {
       "N": 64,
-      "NFE": 1024,
-      "NFE_with_FSAL": 769,
+      "NFE": 768,
       "config": "Z32",
       "endpoint_sha256": "55fa1477d4bb88a674a4d7c456d2be72361703464e1e47b6637f47ece7f66bac",
       "error_inf_absolute": 0.015400768381367946,
@@ -2950,8 +2900,7 @@
     },
     {
       "N": 64,
-      "NFE": 2048,
-      "NFE_with_FSAL": 1537,
+      "NFE": 1536,
       "config": "Z32",
       "endpoint_sha256": "a8fab9aae1a95bd50b4f011a9b288a9cf3b116b66e81f94d7c4a819dd8c16dee",
       "error_inf_absolute": 0.0032047325770041546,
@@ -2976,8 +2925,7 @@
     },
     {
       "N": 64,
-      "NFE": 4096,
-      "NFE_with_FSAL": 3073,
+      "NFE": 3072,
       "config": "Z32",
       "endpoint_sha256": "464ba504f3b08391d0decc73fdaec498471e74b0321caec88022cc57f2c50a08",
       "error_inf_absolute": 0.0014561830235730877,
@@ -3002,8 +2950,7 @@
     },
     {
       "N": 64,
-      "NFE": 8192,
-      "NFE_with_FSAL": 6145,
+      "NFE": 6144,
       "config": "Z32",
       "endpoint_sha256": "290126896654a7b0b6220a890132d9693ca5c392f135416c6ed15d2fa65479f2",
       "error_inf_absolute": 0.0003576264296900611,
@@ -3028,8 +2975,7 @@
     },
     {
       "N": 64,
-      "NFE": 16384,
-      "NFE_with_FSAL": 12289,
+      "NFE": 12288,
       "config": "Z32",
       "endpoint_sha256": "60ce0d2a788de0f91270209ca50670622a2723cad1957dca9212f4007d1963c7",
       "error_inf_absolute": 6.162511381790914e-05,
@@ -3054,8 +3000,7 @@
     },
     {
       "N": 64,
-      "NFE": 32768,
-      "NFE_with_FSAL": 24577,
+      "NFE": 24576,
       "config": "Z32",
       "endpoint_sha256": "9063e949ccccfdad95d4fa09518aa4b064b1040c091f31e7f07ebdf2c50568e2",
       "error_inf_absolute": 8.803682899127807e-06,
@@ -3080,8 +3025,7 @@
     },
     {
       "N": 64,
-      "NFE": 65536,
-      "NFE_with_FSAL": 49153,
+      "NFE": 49152,
       "config": "Z32",
       "endpoint_sha256": "3371ab0764b74dfc58ed124426bc220d72b21bab6e95b28c868c699f2be19a4f",
       "error_inf_absolute": 1.2372558315654203e-06,
@@ -3107,7 +3051,6 @@
     {
       "N": 64,
       "NFE": 80,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "f000bb32fded9521958db3ccd5a2e22c05e6180288f45827a2023ddcc8165c39",
       "level": null,
@@ -3122,7 +3065,6 @@
     {
       "N": 64,
       "NFE": 160,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "ea484cd53e7e8984877f40e5e51e28f1fc1ceccb554b920f86ddfaad0a92061c",
       "level": null,
@@ -3137,7 +3079,6 @@
     {
       "N": 64,
       "NFE": 320,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "4f434ed9501181cddc4cef29854034b35779657f40730b3dde1a1489f4dda365",
       "level": null,
@@ -3152,7 +3093,6 @@
     {
       "N": 64,
       "NFE": 640,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "6dc20da277afcfd8e0ca579853e9fa0543656a2f9846ff36aab51acb8274829e",
       "error_inf_absolute": 0.004044314585741393,
@@ -3178,7 +3118,6 @@
     {
       "N": 64,
       "NFE": 1280,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "d5fbe02d86db6eaa17330c42a87d0b691ae639c7871d9139273cd4fede5d3d36",
       "error_inf_absolute": 0.00014355096064377904,
@@ -3204,7 +3143,6 @@
     {
       "N": 64,
       "NFE": 2560,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "c28f3a3bdabdbe9e73a08025fc608ebbfe90679552a750d22c7bc6232fe5c401",
       "error_inf_absolute": 6.238358526644561e-06,
@@ -3230,7 +3168,6 @@
     {
       "N": 64,
       "NFE": 5120,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "c1ecf9faeb17fa3eac9f8f108225105f4825e5663f5ac7113cbc1bb3047aec6a",
       "error_inf_absolute": 3.139716735489628e-07,
@@ -3255,8 +3192,7 @@
     },
     {
       "N": 64,
-      "NFE": 64,
-      "NFE_with_FSAL": 49,
+      "NFE": 48,
       "config": "Z32",
       "endpoint_sha256": "7bb4e350ce8f8215721cf073abac8dbb74d53682a88b55237d47c81813452236",
       "level": null,
@@ -3270,8 +3206,7 @@
     },
     {
       "N": 64,
-      "NFE": 128,
-      "NFE_with_FSAL": 97,
+      "NFE": 96,
       "config": "Z32",
       "endpoint_sha256": "f000bb32fded9521958db3ccd5a2e22c05e6180288f45827a2023ddcc8165c39",
       "level": null,
@@ -3285,8 +3220,7 @@
     },
     {
       "N": 64,
-      "NFE": 256,
-      "NFE_with_FSAL": 193,
+      "NFE": 192,
       "config": "Z32",
       "endpoint_sha256": "f000bb32fded9521958db3ccd5a2e22c05e6180288f45827a2023ddcc8165c39",
       "level": null,
@@ -3300,8 +3234,7 @@
     },
     {
       "N": 64,
-      "NFE": 512,
-      "NFE_with_FSAL": 385,
+      "NFE": 384,
       "config": "Z32",
       "endpoint_sha256": "167063905f076e22bb82ace79d9cc1dec742fa7ec5c0b2f4e7542e6b802b19dd",
       "error_inf_absolute": 0.025177354916880113,
@@ -3326,8 +3259,7 @@
     },
     {
       "N": 64,
-      "NFE": 1024,
-      "NFE_with_FSAL": 769,
+      "NFE": 768,
       "config": "Z32",
       "endpoint_sha256": "9184c36253cf48e8ea3258fc42747c1702262d46126dac601858cba717377789",
       "error_inf_absolute": 0.0018256116000161526,
@@ -3352,8 +3284,7 @@
     },
     {
       "N": 64,
-      "NFE": 2048,
-      "NFE_with_FSAL": 1537,
+      "NFE": 1536,
       "config": "Z32",
       "endpoint_sha256": "e24354a45ffce5150bc845743893dedcbe8cc0fb1c7d016680f42dc23ae50243",
       "error_inf_absolute": 0.0002468641424533402,
@@ -3378,8 +3309,7 @@
     },
     {
       "N": 64,
-      "NFE": 4096,
-      "NFE_with_FSAL": 3073,
+      "NFE": 3072,
       "config": "Z32",
       "endpoint_sha256": "ae809d556e9d961d3633440e5eb56c6ae7ffb7024c9008c2c3d5fc0bff9d7bc8",
       "error_inf_absolute": 3.3364072009600676e-05,
@@ -3404,8 +3334,7 @@
     },
     {
       "N": 64,
-      "NFE": 8192,
-      "NFE_with_FSAL": 6145,
+      "NFE": 6144,
       "config": "Z32",
       "endpoint_sha256": "76f33cc8988c290ce1ab074c5b934b58863326629ff752145891eb195f9041f5",
       "error_inf_absolute": 4.361119935403224e-06,
@@ -3430,8 +3359,7 @@
     },
     {
       "N": 64,
-      "NFE": 16384,
-      "NFE_with_FSAL": 12289,
+      "NFE": 12288,
       "config": "Z32",
       "endpoint_sha256": "f3b04fcd3105562e22307a66bd2ab9708e54bf124fef0962e71cfd712ec0bacf",
       "error_inf_absolute": 5.701770486865598e-07,
@@ -3457,7 +3385,6 @@
     {
       "N": 64,
       "NFE": 640,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "ea484cd53e7e8984877f40e5e51e28f1fc1ceccb554b920f86ddfaad0a92061c",
       "level": null,
@@ -3472,7 +3399,6 @@
     {
       "N": 64,
       "NFE": 1280,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "4f434ed9501181cddc4cef29854034b35779657f40730b3dde1a1489f4dda365",
       "level": null,
@@ -3487,7 +3413,6 @@
     {
       "N": 64,
       "NFE": 2560,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "7bb4e350ce8f8215721cf073abac8dbb74d53682a88b55237d47c81813452236",
       "level": null,
@@ -3502,7 +3427,6 @@
     {
       "N": 64,
       "NFE": 5120,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "ea484cd53e7e8984877f40e5e51e28f1fc1ceccb554b920f86ddfaad0a92061c",
       "level": null,
@@ -3517,7 +3441,6 @@
     {
       "N": 64,
       "NFE": 10240,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "465b732caf3609f3cd698169a32fa8120b70789e087598b706232a1fb17f88b2",
       "error_inf_absolute": 0.01372033719159882,
@@ -3543,7 +3466,6 @@
     {
       "N": 64,
       "NFE": 20480,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "8b7643c721b7cab92724eab1813b563d7b71bd2526a0e8571d0eee4020451620",
       "error_inf_absolute": 0.004443494596638509,
@@ -3569,7 +3491,6 @@
     {
       "N": 64,
       "NFE": 40960,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "619a2169c11f213d8b4fc67549a2b94404ec022dbe4be6ccd833bfd746cf8eef",
       "error_inf_absolute": 0.0017033302457130084,
@@ -3595,7 +3516,6 @@
     {
       "N": 64,
       "NFE": 81920,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "b0018890bccff12a7a6c2642ca05b7826a92dcaa820821fcd1829b96da6f929d",
       "error_inf_absolute": 0.0007128821179818168,
@@ -3621,7 +3541,6 @@
     {
       "N": 64,
       "NFE": 163840,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "2d5e37f67c8902c967a2ebc93a9711fa621ac242dded16ab31b9283dae2a51c3",
       "error_inf_absolute": 0.00028890376411006,
@@ -3647,7 +3566,6 @@
     {
       "N": 64,
       "NFE": 327680,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "386a3f14c96ef3db398391357cc49f78144c2602dc99587f5babdc491547bb0d",
       "error_inf_absolute": 0.00010127390521352808,
@@ -3673,7 +3591,6 @@
     {
       "N": 64,
       "NFE": 655360,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "ba9d0c8291191884532aee46a6751f2eee1785e4cc0895a44fc06483745f22c4",
       "error_inf_absolute": 2.3910206112365273e-05,
@@ -3699,7 +3616,6 @@
     {
       "N": 64,
       "NFE": 1310720,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "da8d6c00296b2c9e89ebe05d2b4fb0f224a0ec2b0d02918a216bf49da7b04f5e",
       "error_inf_absolute": 3.20180912805057e-06,
@@ -3724,8 +3640,7 @@
     },
     {
       "N": 64,
-      "NFE": 512,
-      "NFE_with_FSAL": 385,
+      "NFE": 384,
       "config": "Z32",
       "endpoint_sha256": "ea484cd53e7e8984877f40e5e51e28f1fc1ceccb554b920f86ddfaad0a92061c",
       "level": null,
@@ -3739,8 +3654,7 @@
     },
     {
       "N": 64,
-      "NFE": 1024,
-      "NFE_with_FSAL": 769,
+      "NFE": 768,
       "config": "Z32",
       "endpoint_sha256": "f000bb32fded9521958db3ccd5a2e22c05e6180288f45827a2023ddcc8165c39",
       "level": null,
@@ -3754,8 +3668,7 @@
     },
     {
       "N": 64,
-      "NFE": 2048,
-      "NFE_with_FSAL": 1537,
+      "NFE": 1536,
       "config": "Z32",
       "endpoint_sha256": "7bb4e350ce8f8215721cf073abac8dbb74d53682a88b55237d47c81813452236",
       "level": null,
@@ -3769,8 +3682,7 @@
     },
     {
       "N": 64,
-      "NFE": 4096,
-      "NFE_with_FSAL": 3073,
+      "NFE": 3072,
       "config": "Z32",
       "endpoint_sha256": "625eeb30edddcd52a4d6dd3b3d87b612af5d1d45ce54fed2ea9ceaeaab865e14",
       "error_inf_absolute": 0.09137236740025223,
@@ -3795,8 +3707,7 @@
     },
     {
       "N": 64,
-      "NFE": 8192,
-      "NFE_with_FSAL": 6145,
+      "NFE": 6144,
       "config": "Z32",
       "endpoint_sha256": "5d3b9ec336540a2a8e19c8145452e4c199c560b8bd7850923728071ee7da0a8a",
       "error_inf_absolute": 0.029994017998606903,
@@ -3821,8 +3732,7 @@
     },
     {
       "N": 64,
-      "NFE": 16384,
-      "NFE_with_FSAL": 12289,
+      "NFE": 12288,
       "config": "Z32",
       "endpoint_sha256": "3c6750dbd7a59d04e53ec138cb56394d15ca3fb7d23942661a1f9dec27915986",
       "error_inf_absolute": 0.010384254583030827,
@@ -3847,8 +3757,7 @@
     },
     {
       "N": 64,
-      "NFE": 32768,
-      "NFE_with_FSAL": 24577,
+      "NFE": 24576,
       "config": "Z32",
       "endpoint_sha256": "2ae2774a630d1d74a834becdc3ee0f16597faf4e43493567074549be7346979f",
       "error_inf_absolute": 0.0034854549990321892,
@@ -3873,8 +3782,7 @@
     },
     {
       "N": 64,
-      "NFE": 65536,
-      "NFE_with_FSAL": 49153,
+      "NFE": 49152,
       "config": "Z32",
       "endpoint_sha256": "b39eadde7876ba5be4ed28c678d9fe7247bf4cea9b85f71532dd2f507d6c8ff0",
       "error_inf_absolute": 0.0012398259626742458,
@@ -3899,8 +3807,7 @@
     },
     {
       "N": 64,
-      "NFE": 131072,
-      "NFE_with_FSAL": 98305,
+      "NFE": 98304,
       "config": "Z32",
       "endpoint_sha256": "815ff2bd5cc0b28f494cff535a87c5f2961a674071624e5ca08be99de4ace184",
       "error_inf_absolute": 0.00046877190978511507,
@@ -3925,8 +3832,7 @@
     },
     {
       "N": 64,
-      "NFE": 262144,
-      "NFE_with_FSAL": 196609,
+      "NFE": 196608,
       "config": "Z32",
       "endpoint_sha256": "218121f3600ee0ff3bc6c2a3d5c4abd9e677e161ac23664df5b7de2b2ae18516",
       "error_inf_absolute": 0.00017117641515884685,
@@ -3951,8 +3857,7 @@
     },
     {
       "N": 64,
-      "NFE": 524288,
-      "NFE_with_FSAL": 393217,
+      "NFE": 393216,
       "config": "Z32",
       "endpoint_sha256": "d384b9f358ac7bf3ca4fdccba3dc681932de908859f4fbcb58cdf263be98fdec",
       "error_inf_absolute": 5.044695226352758e-05,
@@ -3977,8 +3882,7 @@
     },
     {
       "N": 64,
-      "NFE": 1048576,
-      "NFE_with_FSAL": 786433,
+      "NFE": 786432,
       "config": "Z32",
       "endpoint_sha256": "ab0dd8cc1a299300d5de4e64a2d740e9f60cf8263dad496b57a5e08bf2154d4e",
       "error_inf_absolute": 1.0279610855423726e-05,
@@ -4003,8 +3907,7 @@
     },
     {
       "N": 64,
-      "NFE": 2097152,
-      "NFE_with_FSAL": 1572865,
+      "NFE": 1572864,
       "config": "Z32",
       "endpoint_sha256": "18ac9b4402c7bd9837a0f32ae302c09ab4b351026bfe88dd89cd54cb5c58a881",
       "error_inf_absolute": 1.5708875222841812e-06,
@@ -4030,7 +3933,6 @@
     {
       "N": 64,
       "NFE": 23040,
-      "NFE_with_FSAL": null,
       "config": "Z43_g",
       "endpoint_sha256": "7d7f6a2849e68af5dec73d3c999ae3f0dad8c94afe6f949f9fc3abf0419da342",
       "error_inf_absolute": 4.8580288760202706e-05,
@@ -4056,7 +3958,6 @@
     {
       "N": 64,
       "NFE": 46080,
-      "NFE_with_FSAL": null,
       "config": "Z43_g",
       "endpoint_sha256": "f8cae4ff645c8036f61844e3f5179004b46d287a6ea7262e173934f75483913d",
       "error_inf_absolute": 1.2856613337053346e-05,
@@ -4082,7 +3983,6 @@
     {
       "N": 64,
       "NFE": 92160,
-      "NFE_with_FSAL": null,
       "config": "Z43_g",
       "endpoint_sha256": "ac8f19fc61119d618585e15803743098e17e6053a2241d189cd47e2bd127d7d1",
       "error_inf_absolute": 1.4960917598116907e-06,
@@ -4108,7 +4008,6 @@
     {
       "N": 64,
       "NFE": 184320,
-      "NFE_with_FSAL": null,
       "config": "Z43_g",
       "endpoint_sha256": "df38dbbb8c8447eea4b5a7893d08c8ae8a11a772bc07a2731dfc4c91c382bad5",
       "error_inf_absolute": 1.3442985524747542e-07,
@@ -4134,7 +4033,6 @@
     {
       "N": 64,
       "NFE": 368640,
-      "NFE_with_FSAL": null,
       "config": "Z43_g",
       "endpoint_sha256": "a74e2e3a2dc79916e50277cddf86683a994b20eb221e3ff3afd25c4987f11782",
       "error_inf_absolute": 6.720897793854874e-08,
@@ -4160,7 +4058,6 @@
     {
       "N": 128,
       "NFE": 640,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "669225464c921a69249680d7d20c8795fdb1d2173860b5abc7aa74da31a6c683",
       "level": null,
@@ -4175,7 +4072,6 @@
     {
       "N": 128,
       "NFE": 1280,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "486cd0e67b12ed75239d795871e34bb9745d733502e81f06ef07a86395f5653f",
       "level": null,
@@ -4190,7 +4086,6 @@
     {
       "N": 128,
       "NFE": 2560,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "669225464c921a69249680d7d20c8795fdb1d2173860b5abc7aa74da31a6c683",
       "level": null,
@@ -4205,7 +4100,6 @@
     {
       "N": 128,
       "NFE": 5120,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "486cd0e67b12ed75239d795871e34bb9745d733502e81f06ef07a86395f5653f",
       "level": null,
@@ -4220,7 +4114,6 @@
     {
       "N": 128,
       "NFE": 10240,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "b4277940a92f277b262b1a9a2a178ed9acb3fa0d3900c4f9f6fb636a00dfdc3a",
       "error_inf_absolute": 0.055255774353114795,
@@ -4246,7 +4139,6 @@
     {
       "N": 128,
       "NFE": 20480,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "c5b35d28267a170290d036e4e336888012df05e5ff30db80586846549c4271a2",
       "error_inf_absolute": 0.0072579779243726605,
@@ -4272,7 +4164,6 @@
     {
       "N": 128,
       "NFE": 40960,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "027723d3675b246c15b1ff95a5915cdbaaac9ee2ca26503999c6675e57fea0d9",
       "error_inf_absolute": 0.002173619716988817,
@@ -4298,7 +4189,6 @@
     {
       "N": 128,
       "NFE": 81920,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "81d4983055321996461a8a69d68218bcf23aa0305088606d6bd6b68a7e8218e4",
       "error_inf_absolute": 0.0012891509479495689,
@@ -4324,7 +4214,6 @@
     {
       "N": 128,
       "NFE": 163840,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "7a40242fd1127eb1aa2a22d1537aabe4b0b79b4d6f46e88220a0b113218ccdc1",
       "error_inf_absolute": 0.0007394034004688521,
@@ -4350,7 +4239,6 @@
     {
       "N": 128,
       "NFE": 327680,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "9453165c0833063c7e868b2658a22d89598c185397be74e4302e63717a370a58",
       "error_inf_absolute": 0.00035477715361764695,
@@ -4376,7 +4264,6 @@
     {
       "N": 128,
       "NFE": 655360,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "15508d03a327f34aa07526a8620aba246793b9097df3c751cb8268926b92ac49",
       "error_inf_absolute": 0.00014485749237191925,
@@ -4402,7 +4289,6 @@
     {
       "N": 128,
       "NFE": 1310720,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "5ffa1f0648f026f027116979b7685ad1862ffab64b65e251337ccd36dff60afd",
       "error_inf_absolute": 4.7117240151273165e-05,
@@ -4428,7 +4314,6 @@
     {
       "N": 128,
       "NFE": 2621440,
-      "NFE_with_FSAL": null,
       "config": "Z43",
       "endpoint_sha256": "6ba1c0c83e2e6cc814dea87b63106f0001758b1b00378929d798653dbfa30261",
       "error_inf_absolute": 1.0536714708742068e-05,
@@ -4463,8 +4348,7 @@
     },
     {
       "N": 128,
-      "NFE": 512,
-      "NFE_with_FSAL": 385,
+      "NFE": 384,
       "config": "Z32",
       "endpoint_sha256": "669225464c921a69249680d7d20c8795fdb1d2173860b5abc7aa74da31a6c683",
       "level": null,
@@ -4478,8 +4362,7 @@
     },
     {
       "N": 128,
-      "NFE": 1024,
-      "NFE_with_FSAL": 769,
+      "NFE": 768,
       "config": "Z32",
       "endpoint_sha256": "486cd0e67b12ed75239d795871e34bb9745d733502e81f06ef07a86395f5653f",
       "level": null,
@@ -4493,8 +4376,7 @@
     },
     {
       "N": 128,
-      "NFE": 2048,
-      "NFE_with_FSAL": 1537,
+      "NFE": 1536,
       "config": "Z32",
       "endpoint_sha256": "9d0a89dc46b8098d588c95d53017b2691e7b4ba760db5c76fd5efed8d49dbba1",
       "level": null,
@@ -4508,8 +4390,7 @@
     },
     {
       "N": 128,
-      "NFE": 4096,
-      "NFE_with_FSAL": 3073,
+      "NFE": 3072,
       "config": "Z32",
       "endpoint_sha256": "c0232779c2f6c615eea7b369c86a3918f39acd1f51e11786794b490d1f362629",
       "error_inf_absolute": 0.6020101367113528,
@@ -4534,8 +4415,7 @@
     },
     {
       "N": 128,
-      "NFE": 8192,
-      "NFE_with_FSAL": 6145,
+      "NFE": 6144,
       "config": "Z32",
       "endpoint_sha256": "8f0d8c627971ca16eaf0eadbbbc188c86d701017142ef29b5a23d8b1d7c423bb",
       "error_inf_absolute": 0.14268203959260672,
@@ -4560,8 +4440,7 @@
     },
     {
       "N": 128,
-      "NFE": 16384,
-      "NFE_with_FSAL": 12289,
+      "NFE": 12288,
       "config": "Z32",
       "endpoint_sha256": "ea2092094eced95c8841e9aad7c3b06aa3749c9628907f734fa3a4e36ebc743e",
       "error_inf_absolute": 0.026522616314340386,
@@ -4586,8 +4465,7 @@
     },
     {
       "N": 128,
-      "NFE": 32768,
-      "NFE_with_FSAL": 24577,
+      "NFE": 24576,
       "config": "Z32",
       "endpoint_sha256": "c7371993c286b593e65f6eb22941dd83c5e849e71f067a7f4aeb72ad62998411",
       "error_inf_absolute": 0.005371403918214668,
@@ -4612,8 +4490,7 @@
     },
     {
       "N": 128,
-      "NFE": 65536,
-      "NFE_with_FSAL": 49153,
+      "NFE": 49152,
       "config": "Z32",
       "endpoint_sha256": "d5c2c08e10c4d544c0579f28a479d2a08404e8c3d61e4c9b70ef43b46f2ab97d",
       "error_inf_absolute": 0.0019183061870688967,
@@ -4638,8 +4515,7 @@
     },
     {
       "N": 128,
-      "NFE": 131072,
-      "NFE_with_FSAL": 98305,
+      "NFE": 98304,
       "config": "Z32",
       "endpoint_sha256": "fe0ed5dc506dee916ef07205587a35640921162e930abfd610c1aebe85c4741e",
       "error_inf_absolute": 0.0009905867502069121,
@@ -4664,8 +4540,7 @@
     },
     {
       "N": 128,
-      "NFE": 262144,
-      "NFE_with_FSAL": 196609,
+      "NFE": 196608,
       "config": "Z32",
       "endpoint_sha256": "2dd1fd40f563f742ac244a0687615124206dba7fa25595624d71ae3328bedadc",
       "error_inf_absolute": 0.000494105163137526,
@@ -4690,8 +4565,7 @@
     },
     {
       "N": 128,
-      "NFE": 524288,
-      "NFE_with_FSAL": 393217,
+      "NFE": 393216,
       "config": "Z32",
       "endpoint_sha256": "67a30fbe59ad44da98e95f57e9bd10c98a84f99581d8d11f043d9d1c828613f8",
       "error_inf_absolute": 0.00021626279940711868,
@@ -4716,8 +4590,7 @@
     },
     {
       "N": 128,
-      "NFE": 1048576,
-      "NFE_with_FSAL": 786433,
+      "NFE": 786432,
       "config": "Z32",
       "endpoint_sha256": "00b2e2537ab81246b1329ccb2addda9ab2b767440cc0cb95bd176a1f3aa0b8df",
       "error_inf_absolute": 7.972516066967472e-05,
@@ -4742,8 +4615,7 @@
     },
     {
       "N": 128,
-      "NFE": 2097152,
-      "NFE_with_FSAL": 1572865,
+      "NFE": 1572864,
       "config": "Z32",
       "endpoint_sha256": "65937f1d252efa6979cd4a09822a4c78b0630958b054c2b926b9c718f2dfd85e",
       "error_inf_absolute": 2.2614435932322152e-05,
@@ -4781,7 +4653,6 @@
     {
       "N": 128,
       "NFE": 23040,
-      "NFE_with_FSAL": null,
       "config": "Z43_g",
       "endpoint_sha256": "9fb4535afd6f1c2379e91e28f81f02d04180c1bf51024bf40e90cfc0df3939b3",
       "error_inf_absolute": 4.656983444517593e-05,
@@ -4807,7 +4678,6 @@
     {
       "N": 128,
       "NFE": 46080,
-      "NFE_with_FSAL": null,
       "config": "Z43_g",
       "endpoint_sha256": "4250985591abe38fc038cb175ada868a7506663c47e2f2fd08929bc3f68a5557",
       "error_inf_absolute": 6.4692930870080545e-06,
@@ -4833,7 +4703,6 @@
     {
       "N": 128,
       "NFE": 92160,
-      "NFE_with_FSAL": null,
       "config": "Z43_g",
       "endpoint_sha256": "63c41a4b78a423651d8880ccb4e16317a3779f332bdb21e9fab76d54069a4598",
       "error_inf_absolute": 7.297508415327059e-07,
@@ -4859,7 +4728,6 @@
     {
       "N": 128,
       "NFE": 184320,
-      "NFE_with_FSAL": null,
       "config": "Z43_g",
       "endpoint_sha256": "c03f4af8e9da8372eb02330823ee504ff64e3c5bf85fb65730f473e099c42016",
       "error_inf_absolute": 2.244113326277386e-07,
@@ -4885,7 +4753,6 @@
     {
       "N": 128,
       "NFE": 368640,
-      "NFE_with_FSAL": null,
       "config": "Z43_g",
       "endpoint_sha256": "09f3298249dc1d8ac3d6f02e7685b8857ab2888d6f7421e9cc2bde90edfed39b",
       "error_inf_absolute": 1.7675538410699687e-07,
@@ -5633,6 +5500,10 @@
   "raw_jsonl_sha256": "7121e5794c895efe04fdc1a510933441967ca4676272ccf3dbe1a7c25d1d5362",
   "settings": {
     "extension_error_threshold": 1e-06,
+    "fixed_pair_NFE_per_step": {
+      "Z32": 3,
+      "Z43": 5
+    },
     "fixed_steps_source": "D0b B2, via D3 F rows",
     "graded_levels": [
       0,

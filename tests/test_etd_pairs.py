@@ -334,6 +334,17 @@ def test_stage_reuse_bitwise_matches_original(tableau, is_rfft):
             for name in state:
                 np.testing.assert_array_equal(actual_state[name], expected_state[name])
 
+        rhs_calls = []
+
+        def counted(state, t):
+            rhs_calls.append(t)
+            return rhs(state, t)
+
+        advancing = pair_step_at(state, times, h, ops, counted, tableau, advancing_only=True)
+        assert len(rhs_calls) == (3 if tableau is ERK32ZB else 5)
+        for name in state:
+            np.testing.assert_array_equal(advancing[name], actual[0][name])
+
 
 def test_reused_final_stage_requires_endpoint_abscissa():
     tableau = replace(ERK32ZB, c=ERK32ZB.c[:-1] + (Fraction(7, 8),))

@@ -64,6 +64,9 @@ def _erk32zb() -> EmbeddedTableau:
     ETDRK4 was below 0.90 on the Gray–Scott and both Brusselator problems
     (benchmarks/results/D3_SUMMARY.md). It is included because, unlike ERK43ZB,
     it accepts a time-dependent right-hand side.
+
+    The pair is FSAL, but the adaptive driver does not reuse the last RHS
+    evaluation across steps, so each adaptive attempt costs four evaluations.
     """
     f = Fraction
     p = _term
@@ -173,13 +176,15 @@ ERK32ZB = _erk32zb()
 ERK43ZB = _erk43zb()
 
 
-def pair_step_at(y, stage_times, h, linear_ops, nonlinear_rhs, tableau):
+def pair_step_at(y, stage_times, h, linear_ops, nonlinear_rhs, tableau, *, advancing_only=False):
     """Take one embedded ERK step and return (advancing, embedded) states.
 
     The Fourier layout follows the existing ETD stepper. Each distinct
     phi_k(argument * h * L) is built once per field and trial step.
     Reusing the final stage leaves 5/4 and 6/5 forward/inverse transforms
     per field for ERK32ZB and ERK43ZB, respectively.
+    With advancing_only, return only the advancing state and omit any RHS
+    evaluation used solely by the embedded result.
     """
     from moljax.core.fft_integrators import _fft_pair
 
@@ -195,7 +200,8 @@ def pair_step_at(y, stage_times, h, linear_ops, nonlinear_rhs, tableau):
             z = h * op.eigenvalues
         expressions = [expression for row in tableau.a for expression in row]
         expressions.extend(tableau.b)
-        expressions.extend(tableau.bhat)
+        if not advancing_only:
+            expressions.extend(tableau.bhat)
         keys = {(k, arg) for expression in expressions for _, k, arg in expression}
         phis = {(k, arg): phi_functions[k](float(arg) * z) for k, arg in keys}
 
@@ -216,11 +222,13 @@ def pair_step_at(y, stage_times, h, linear_ops, nonlinear_rhs, tableau):
                     weight(tableau.a[i][j]) * n_hat[j][name] for j in range(i) if tableau.a[i][j]
                 )
                 stage[name] = inverse(hat)
+        if advancing_only and i == len(tableau.c) - 1 and not tableau.b[-1]:
+            break
         n = nonlinear_rhs(stage, stage_times[i])
         n_hat.append({name: fields[name][0](n[name]) for name in fields})
 
     results = []
-    for weights in (tableau.b, tableau.bhat):
+    for weights in (tableau.b,) if advancing_only else (tableau.b, tableau.bhat):
         if weights[:-1] == tableau.a[-1] and not weights[-1]:
             if tableau.c[-1] != 1:
                 raise ValueError("reusing the final stage as an output requires c[-1] == 1")
@@ -233,4 +241,4 @@ def pair_step_at(y, stage_times, h, linear_ops, nonlinear_rhs, tableau):
             )
             result[name] = inverse(hat)
         results.append(result)
-    return results[0], results[1]
+    return results[0] if advancing_only else (results[0], results[1])

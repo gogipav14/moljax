@@ -33,7 +33,7 @@ OUTPUT = ROOT / "benchmarks/results/d3b_fixed_pairs.json"
 REPORT = ROOT / "benchmarks/results/D3B_SUMMARY.md"
 TARGETS = analysis.TARGETS
 PAIR = {"Z43": d3.ERK43ZB, "Z32": d3.ERK32ZB}
-NFE_STEP = {"Z43": 5, "Z32": 4}
+NFE_STEP = {"Z43": 5, "Z32": 3}
 TIME_LIMIT = 600.0
 
 
@@ -70,7 +70,7 @@ def solve_fixed(name, n, config, steps, graded=False):
             def body(state, item):
                 t, h = item
                 stage_times = tuple(t + float(c) * h for c in tableau.c)
-                high, _ = d3.pair_step_at(state, stage_times, h, ops, rhs, tableau)
+                high = d3.pair_step_at(state, stage_times, h, ops, rhs, tableau, advancing_only=True)
                 return high, None
 
             return jax.lax.scan(body, y0, (times, sizes))[0]
@@ -84,7 +84,7 @@ def solve_fixed(name, n, config, steps, graded=False):
         def solve():
             def body(state, t):
                 stage_times = tuple(t + float(c) * h for c in tableau.c)
-                high, _ = d3.pair_step_at(state, stage_times, h, ops, rhs, tableau)
+                high = d3.pair_step_at(state, stage_times, h, ops, rhs, tableau, advancing_only=True)
                 return high, None
 
             return jax.lax.scan(body, y0, times)[0]
@@ -133,7 +133,6 @@ def cell(name, n, config, steps, graded=False):
         "level": steps if graded else None,
         "steps": n_steps,
         "NFE": NFE_STEP[config] * n_steps,
-        "NFE_with_FSAL": 3 * n_steps + 1 if config == "Z32" else None,
         "status": "finite" if finite else "non-finite",
         "success": finite,
         "endpoint_sha256": d3.endpoint_sha(state),
@@ -161,10 +160,26 @@ def nfe_check():
                 y0, tuple(float(c) * h for c in tableau.c), h, ops, counted, tableau
             )
             jax.tree.map(jax.block_until_ready, (high, low))
-        if counter[0] != NFE_STEP[config]:
+        if counter[0] != len(tableau.c):
             raise RuntimeError(f"{config} NFE mismatch: {counter[0]}")
         results[config] = {"as_run_calls_per_step": counter[0], "stage_count": len(tableau.c)}
     return results
+
+
+def recount_ladders(rows):
+    """Translate archived nominal Z32 counts to advancing-only fixed-step NFE."""
+    out = []
+    for original in rows:
+        row = dict(original)
+        row.pop("NFE_with_FSAL", None)
+        if row["config"] == "Z32" and "NFE" in row:
+            steps = row["steps"]
+            advancing_nfe = NFE_STEP["Z32"] * steps
+            if row["NFE"] not in (4 * steps, advancing_nfe):
+                raise ValueError(f"Unexpected Z32 count {row['NFE']} for {steps} steps")
+            row["NFE"] = advancing_nfe
+        out.append(row)
+    return out
 
 
 def spot_check(d3_result):
@@ -445,6 +460,7 @@ def finalise(d3_result, nfe, spots, measured):
             "fixed_steps_source": "D0b B2, via D3 F rows",
             "graded_levels": list(range(5)),
             "metric": "max per-field relative infinity error",
+            "fixed_pair_NFE_per_step": NFE_STEP,
             "validity": "D0b absolute-error rule via D3 error_summary",
         },
         "nfe_check": nfe,
