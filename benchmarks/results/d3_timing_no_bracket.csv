@@ -1,0 +1,5 @@
+case,configuration,reason
+P1/64,E0b,method ineligible
+P3/64,S0,target outside valid Pareto error range
+P5/64,F,target outside valid Pareto error range
+P5/128,F,target outside valid Pareto error range

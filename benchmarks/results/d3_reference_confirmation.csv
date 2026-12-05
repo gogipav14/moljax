@@ -1,0 +1,8 @@
+case,epsilon_conf,method
+P1_64,0.0,exact
+P2_128,1.586128187889244e-09,self-convergence in D3 metric
+P2_256,1.7194977621261063e-09,self-convergence in D3 metric
+P3_64,5.523578644838155e-07,endpoint distance plus bounded self-error
+P4_64,2.8765795458517965e-08,endpoint distance plus bounded self-error
+P5_64,9.065371217057927e-06,endpoint distance plus bounded self-error
+P5_128,5.549261130598974e-07,endpoint distance plus bounded self-error

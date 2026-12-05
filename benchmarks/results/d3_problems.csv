@@ -1,0 +1,6 @@
+problem,model,fields,domain_length,final_time,diffusivities,grids,rhs_reads_time,regime
+P1,manufactured,u,1.0,2.0,u=0.01,64²,True,
+P2,Gray–Scott,"u, v",1.0,100.0,"u=2e-05, v=1e-05","128², 256²",False,
+P3,Turing Brusselator,"u, v",5.0,200.0,"u=0.01, v=0.1",64²,False,TURING_REGIME
+P4,Hopf Brusselator,"u, v",5.0,20.0,"u=0.01, v=0.02",64²,False,HOPF_REGIME
+P5,Schnakenberg,"u, v",1.0,1.0,"u=1.0, v=40.0","64², 128²",False,
