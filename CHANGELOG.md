@@ -4,6 +4,25 @@ All notable changes to moljax are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **An experimental PME DST τ-blend preconditioner.** It blends
+  constant-coefficient DST-I Helmholtz inverses with spatial weights for
+  the node-centred Dirichlet porous-medium Jacobian.
+- **An experimental PME inexact-Newton driver.** It uses Eisenstat–Walker
+  forcing for the inner GMRES tolerance and records linear work and
+  residuals for backward-Euler solves.
+- **An experimental dense pseudospectral criterion.** It checks for a
+  connected window that excludes the origin, then looks for a polynomial
+  with a proven contour bound below one.
+- **An experimental matrix-free pseudospectral estimator.** It tests paths
+  between spectral anchors with shifted smallest-singular-value estimates,
+  without materialising a dense matrix or providing a polynomial rate bound.
+- **Experimental τ-blend active-block diagnostics.** They extract the
+  active and inactive blocks, evaluate the block iteration bound and compare
+  measured GMRES counts under different residual stopping rules.
+- **τ-blend benchmark scripts and recorded results** under `benchmarks/`.
+
 ### Changed
 
 - **`numerical_range` compiles its support computation once per call.**
@@ -23,25 +42,6 @@ All notable changes to moljax are documented here.
   `tests/test_field_of_values.py` checks the compilations per call, a
   changed operator against a fresh object and the dense numerical radius,
   and two operators used in turn.
-
-### Added
-
-- **An experimental PME DST τ-blend preconditioner.** It blends
-  constant-coefficient DST-I Helmholtz inverses with spatial weights for
-  the node-centred Dirichlet porous-medium Jacobian.
-- **An experimental PME inexact-Newton driver.** It uses Eisenstat–Walker
-  forcing for the inner GMRES tolerance and records linear work and
-  residuals for backward-Euler solves.
-- **An experimental dense pseudospectral criterion.** It checks for a
-  connected window that excludes the origin, then looks for a polynomial
-  with a proven contour bound below one.
-- **An experimental matrix-free pseudospectral estimator.** It tests paths
-  between spectral anchors with shifted smallest-singular-value estimates,
-  without materialising a dense matrix or providing a polynomial rate bound.
-- **Experimental τ-blend active-block diagnostics.** They extract the
-  active and inactive blocks, evaluate the block iteration bound and compare
-  measured GMRES counts under different residual stopping rules.
-- **τ-blend benchmark scripts and recorded results** under `benchmarks/`.
 
 ### Fixed
 
