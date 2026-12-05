@@ -36,6 +36,7 @@ from moljax.core.dt_policy import (
     create_initial_controller_state,
     propose_dt_etd,
 )
+from moljax.core.etd_pairs import ERK32ZB, ERK43ZB, pair_step_at
 from moljax.core.fft_operators import FFTLinearOperator
 from moljax.core.jit_kernels import phi1, phi2, phi3
 from moljax.core.model import CompiledDriverCache, state_cache_key, static_cache_key
@@ -642,13 +643,18 @@ def etd_integrate(
 # Adaptive ETD Integration
 # =============================================================================
 
-# Order p of each method that etd_integrate_adaptive can step. ETD2 is not
+# Advancing order p of each adaptive method. ETD2 is not
 # here: it is a multistep method, and a variable step needs a changed
 # formula and its own history for the full step and the half steps.
-_ETD_ADAPTIVE_ORDER = {'etd1': 1, 'etdrk4': 4}
+_ETD_ADAPTIVE_ORDER = {"etd1": 1, "etdrk4": 4, "erk32zb": 3, "erk43zb": 4}
+_ETD_EMBEDDED = {"erk32zb": ERK32ZB, "erk43zb": ERK43ZB}
 
-# The controller gets the order p + _ETD_CONTROLLER_ORDER_OFFSET. The
-# step-doubling estimate is O(dt^(p+1)), so the offset is 1. With the
+# Nominal nonlinear_rhs evaluations per trial; no FSAL reuse across steps.
+ETD_NFE_PER_ATTEMPT = {"etd1": 3, "etdrk4": 12, "erk32zb": 4, "erk43zb": 5}
+
+# The controller gets the estimate's order plus this offset. For doubled
+# methods the estimate is O(dt^(p+1)); for embedded methods it is
+# O(dt^(embedded_order+1)). With the
 # offset 0 (the order p), the controller exponents are too large for ETD1:
 # on the stiff test problem of
 # tests/test_etd_adaptive.py::TestControllerOrder, about half of all
@@ -760,9 +766,13 @@ def _build_etd_adaptive_driver(linear_ops, nonlinear_rhs, method, pid_params, ma
     # Richardson: the error of the two half steps is
     # (y_half2 - y_full) / (2^p - 1) to leading order.
     richardson = 1.0 / (2.0 ** order - 1.0)
-    # The step-doubling estimate is O(dt^(p+1)), so the controller gets
-    # the order p + 1 (see _ETD_CONTROLLER_ORDER_OFFSET).
-    controller_order = order + _ETD_CONTROLLER_ORDER_OFFSET
+    # Embedded pairs control the low-order estimate's local defect;
+    # doubled methods control the high-order step's local defect.
+    controller_order = (
+        _ETD_EMBEDDED[method].embedded_order + _ETD_CONTROLLER_ORDER_OFFSET
+        if method in _ETD_EMBEDDED
+        else order + _ETD_CONTROLLER_ORDER_OFFSET
+    )
     max_saves = max_steps // save_every + 2
 
     def run(u0, plan: _TickPlan, dt0):
@@ -799,7 +809,7 @@ def _build_etd_adaptive_driver(linear_ops, nonlinear_rhs, method, pid_params, ma
                     + jnp.where(partial_hi, plan.r_hi, 0.0).astype(time_dtype))
 
         def stage_times(k, n, h):
-            """The stage times of one doubled step, each one rounding of its exact value.
+            """The dyadic stage times of one trial, each one rounding of its exact value.
 
             The start and the end are exact tick positions. The other
             times add h/4 or h/2 (exact: h is a float and the factor is a
@@ -913,8 +923,24 @@ def _build_etd_adaptive_driver(linear_ops, nonlinear_rhs, method, pid_params, ma
 
         def _step_body(s: _ETDAdaptiveState, n, shortened) -> _ETDAdaptiveState:
             h = step_length(s.k, n)
-            y_full, y_half2 = doubled_step(s.y, s.k, n, h)
-            err = {name: (y_half2[name] - y_full[name]) * richardson for name in names}
+            if method in _ETD_EMBEDDED:
+                tableau = _ETD_EMBEDDED[method]
+                t_a, t_mid, t_b, _, t_q3 = stage_times(s.k, n, h)
+                times = (
+                    (t_a, t_mid, t_q3, t_b)
+                    if method == "erk32zb"
+                    else (t_a, t_a + h / 6, t_mid, t_mid, t_b)
+                )
+                # The existing accept path retains y_half2; for a pair this
+                # slot holds the advancing solution, not a half-step state.
+                y_half2, y_full = pair_step_at(
+                    s.y, times, h.astype(compute_dtype), linear_ops, nonlinear_rhs, tableau
+                )
+                y_full, y_half2 = to_field_dtypes(y_full), to_field_dtypes(y_half2)
+                err = {name: y_half2[name] - y_full[name] for name in names}
+            else:
+                y_full, y_half2 = doubled_step(s.y, s.k, n, h)
+                err = {name: (y_half2[name] - y_full[name]) * richardson for name in names}
 
             finite = is_finite(y_full) & is_finite(y_half2)
             err_ratio = scaled_error_norm_interior(err, y_half2, pid_params.atol, pid_params.rtol)
@@ -1078,7 +1104,7 @@ def _etd_tick_plan(t0, t_end, dt0, method, rhs_uses_time, compute_dtype,
     includes it.
 
     A step of n ticks is resolved when n >= m (m = 2 for ETD1 and 4 for
-    ETDRK4): its stage times are then distinct, because each is one
+    ETDRK4 or ERK32ZB): its stage times are then distinct, because each is one
     rounding of an exact value and adjacent exact values differ by more
     than G (or are exact). For an elapsed grid there is no resolution
     limit: the smallest step is one tick.
@@ -1317,19 +1343,18 @@ def etd_integrate_adaptive(
     max_rejections_per_step: int = _DEFAULT_MAX_REJECTIONS_PER_STEP,
     rhs_uses_time: bool = True,
 ) -> ETDAdaptiveResult:
-    """Integrate u_t = L*u + N(u) with an adaptive time step (ETD1 or ETDRK4).
+    """Integrate u_t = L*u + N(u) with an adaptive ETD or embedded ERK step.
 
     The driver is a lax.while_loop. It works on interior-only states with
     the same linear_ops and nonlinear_rhs as etd_integrate, etd1_step and
     etdrk4_step. It does not use moljax.core.stepping.adaptive_integrate,
     which works on MOLModel states with ghost cells.
 
-    Error estimate: step doubling. Each attempt takes one step of size dt
-    (y_full) and two steps of size dt/2 (y_half2). The error estimate is
-    (y_half2 - y_full) / (2^p - 1), with p = 1 for ETD1 and p = 4 for
-    ETDRK4. This is the Richardson estimate of the error of y_half2, so a
-    tolerance has the same meaning for each order. An accepted step keeps
-    y_half2 (no extrapolation).
+    ETD1 and ETDRK4 use step doubling: one full and two half steps per
+    attempt, with the Richardson estimate (y_half2 - y_full)/(2^p - 1).
+    An accepted step keeps y_half2. ERK32ZB and ERK43ZB take one
+    embedded trial and accept the advancing (higher-order) solution;
+    their error estimate is the difference from the embedded solution.
 
     CAUTION: The step-doubling estimators of moljax.core.stepping
     (estimate_error_doubling and estimate_error_imex_doubling) keep the
@@ -1345,8 +1370,8 @@ def etd_integrate_adaptive(
     attempt. The run stops with StatusCode.DT_TOO_SMALL only when a trial
     at dt_min is also rejected.
 
-    The cost of each attempt is three steps (for ETDRK4, 12 evaluations
-    of nonlinear_rhs against 4).
+    Nominal nonlinear_rhs evaluations per attempt are listed in
+    ETD_NFE_PER_ATTEMPT; embedded pairs need one step, without FSAL reuse.
 
     Args:
         u0: Initial state (interior values, no ghost cells)
@@ -1354,7 +1379,13 @@ def etd_integrate_adaptive(
         dt0: Initial time step. The driver clamps it to [dt_min, dt_max].
         linear_ops: Dict mapping field name to FFTLinearOperator
         nonlinear_rhs: Function computing N(u, t)
-        method: 'etd1' or 'etdrk4'
+        method: 'etd1', 'etdrk4', 'erk32zb', or 'erk43zb'
+            ERK32ZB did not pass the pre-registered work-precision test of
+            benchmarks/d3_work_precision.py: its median NFE ratio against
+            step-doubling ETDRK4 was below 0.90 on the Gray–Scott and both
+            Brusselator problems (benchmarks/results/D3_SUMMARY.md). It is
+            included because, unlike ERK43ZB, it accepts a time-dependent
+            right-hand side.
         pid_params: Controller parameters, tolerances and dt limits
             (default PIDParams())
         max_steps: Maximum number of accepted steps. It also sets the size
@@ -1365,9 +1396,10 @@ def etd_integrate_adaptive(
             step before the run stops with StatusCode.MAX_ATTEMPTS_REACHED.
         rhs_uses_time: True (the safe default) if nonlinear_rhs can read
             t. The driver then checks the stage times of each step (see
-            the CAUTION below). Set False only for an autonomous
-            nonlinear_rhs (one that does not read t); the driver then
-            does not make the check.
+            the CAUTION below). ERK43ZB's 1/6 stage is outside the tick
+            clock's one-rounding guarantee and requires False. Set False
+            only for an autonomous nonlinear_rhs (one that does not read
+            t); the driver then does not make the check.
 
     Returns:
         ETDAdaptiveResult. The history holds accepted steps only. The last
@@ -1412,8 +1444,10 @@ def etd_integrate_adaptive(
 
         A nonlinear_rhs that reads t (rhs_uses_time=True, the default) gets
         stage times that are each one rounding of their exact values. A
-        doubled step needs at least 2 ticks (ETD1) or 4 ticks (ETDRK4), so
-        that its stage times are distinct. The step with a partial tick is
+        time-dependent trial needs at least 2 ticks (ETD1) or 4 ticks
+        (ETDRK4 and ERK32ZB), so its stage times are distinct. ERK43ZB
+        requires an autonomous RHS because its 1/6 stage is off this
+        lattice. The step with a partial tick is
         resolved against the finer spacing near its endpoint.
         Before compilation, the driver raises ValueError if the span, dt_max
         or dt0 is below that. If the controller later proposes a smaller
@@ -1434,8 +1468,13 @@ def etd_integrate_adaptive(
         once to float32.
     """
     if method not in _ETD_ADAPTIVE_ORDER:
+        raise ValueError(f"Unknown method: {method}. Use one of {sorted(_ETD_ADAPTIVE_ORDER)}")
+    if method == "erk43zb" and rhs_uses_time:
         raise ValueError(
-            f"Unknown method: {method}. Use one of {sorted(_ETD_ADAPTIVE_ORDER)}"
+            "method='erk43zb' requires rhs_uses_time=False. Its stage at c = 1/6 is "
+            "off the tick lattice, so the adaptive clock cannot guarantee its stage "
+            "time for a right-hand side that reads t. For a time-dependent "
+            "right-hand side, use 'erk32zb' or 'etdrk4'."
         )
     if save_every < 1:
         raise ValueError(f"save_every must be at least 1, got {save_every}")
