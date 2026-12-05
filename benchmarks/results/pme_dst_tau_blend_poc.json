@@ -1,0 +1,1246 @@
+{
+  "config": {
+    "arnoldi_steps": 6,
+    "epsilon": 1e-05,
+    "fov_max_iters": 8,
+    "krylov_tol": 1e-08,
+    "max_krylov_iters": 400,
+    "n_angles": 3,
+    "nx": 512,
+    "output_path": "benchmarks/results/pme_dst_tau_blend_poc.json",
+    "reference_counts": [
+      3,
+      5
+    ],
+    "t0": 0.1,
+    "x_max": 4.0,
+    "x_min": -4.0
+  },
+  "design": {
+    "cost": "reference_count DST-I Helmholtz solves plus O(reference_count * N) work",
+    "operator": "I - dt * L_D * diag(D(u))",
+    "ordering": "input weights approximate the right diagonal coefficient ordering",
+    "zero_coefficient_policy": "D <= max(1e-6 * max(D), 1e-14) retains an identity source term and does not select a zero-coefficient reference inverse."
+  },
+  "provenance": {
+    "base_revision": "v1.2.1",
+    "base_revision_source": "describe-tags",
+    "repository_head": "39f40910839326d376f669d7d242d6ab9be56e08"
+  },
+  "records": [
+    {
+      "analysis_dt": 0.02,
+      "baselines": {
+        "frozen_bulk": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 1.0,
+            "final_relative_residual": 2.9051151345609413e-16,
+            "iterations": 1
+          },
+          "diagnostic": {
+            "adjoint_error": 4.497452527923663e-16,
+            "adjoint_tolerance": 1e-08,
+            "arnoldi_breakdown": true,
+            "arnoldi_k_achieved": 1,
+            "arnoldi_k_requested": 6,
+            "arnoldi_residual_norm": 6.180488302700512e-15,
+            "corroboration_attempted": true,
+            "d0": 1.0,
+            "d0_kind": "frozen_bulk",
+            "disk_rate": 3.1571967262777933e-16,
+            "epsilon_zero": 0.9999999999999997,
+            "epsilon_zero_full_operator_evidence": false,
+            "epsilon_zero_reduced_arnoldi": 0.9999999999999997,
+            "full_operator_epsilon_zero": null,
+            "full_operator_epsilon_zero_seconds": null,
+            "max_support_residual": 1.1790228662321208e-14,
+            "n_right_real_outliers": null,
+            "operator_dimension": 512,
+            "origin_enclosed": false,
+            "predicted_gmres_factor": null,
+            "rates": {
+              "agree": true,
+              "corroboration_attempted": true,
+              "predicted_gmres_factor": 0.0,
+              "r1": 3.1571967262777933e-16,
+              "r2": 5.456733458199862e-16,
+              "r3": 0.0,
+              "supports_consistent": true
+            },
+            "supports_consistent": true,
+            "supports_converged": true,
+            "supports_corroborated": true,
+            "verdict": "indeterminate",
+            "verdict_reason": null
+          }
+        },
+        "frozen_mean": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 1.0,
+            "final_relative_residual": 2.9051151345609413e-16,
+            "iterations": 1
+          },
+          "diagnostic": {
+            "adjoint_error": 6.470774350662659e-16,
+            "adjoint_tolerance": 1e-08,
+            "arnoldi_breakdown": true,
+            "arnoldi_k_achieved": 1,
+            "arnoldi_k_requested": 6,
+            "arnoldi_residual_norm": 5.110930089466041e-15,
+            "corroboration_attempted": true,
+            "d0": 1.0,
+            "d0_kind": "frozen_mean",
+            "disk_rate": 3.1571967262777933e-16,
+            "epsilon_zero": 0.9999999999999998,
+            "epsilon_zero_full_operator_evidence": false,
+            "epsilon_zero_reduced_arnoldi": 0.9999999999999998,
+            "full_operator_epsilon_zero": null,
+            "full_operator_epsilon_zero_seconds": null,
+            "max_support_residual": 1.1790228662321208e-14,
+            "n_right_real_outliers": null,
+            "operator_dimension": 512,
+            "origin_enclosed": false,
+            "predicted_gmres_factor": null,
+            "rates": {
+              "agree": true,
+              "corroboration_attempted": true,
+              "predicted_gmres_factor": 0.0,
+              "r1": 3.1571967262777933e-16,
+              "r2": 5.456733458199862e-16,
+              "r3": 0.0,
+              "supports_consistent": true
+            },
+            "supports_consistent": true,
+            "supports_converged": true,
+            "supports_corroborated": true,
+            "verdict": "indeterminate",
+            "verdict_reason": null
+          }
+        },
+        "identity": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 0.0,
+            "final_relative_residual": 9.666796136547873e-09,
+            "iterations": 84
+          }
+        }
+      },
+      "beats_all_baselines": {
+        "3": false,
+        "5": false
+      },
+      "beats_identity": {
+        "3": true,
+        "5": true
+      },
+      "case": "linear_control",
+      "coefficient": {
+        "active_node_count": 512,
+        "active_p95_over_p05": 1.0,
+        "literal_contrast": 1.0,
+        "maximum": 1.0,
+        "minimum": 1.0
+      },
+      "dst_tau_blends": {
+        "3": {
+          "active_nodes": 512,
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "final_relative_residual": 2.9051151345609413e-16,
+            "iterations": 1
+          },
+          "diagnostic": {
+            "adjoint_error": 2.8199796295357206e-16,
+            "adjoint_tolerance": 1e-08,
+            "corroboration_attempted": false,
+            "disk_rate": 5.921189464667507e-16,
+            "epsilon_zero": 1.0,
+            "epsilon_zero_full_operator_evidence": false,
+            "n_right_real_outliers": null,
+            "origin_enclosed": false,
+            "rates": {
+              "agree": true,
+              "corroboration_attempted": false,
+              "predicted_gmres_factor": 0.0,
+              "r1": 5.921189464667507e-16,
+              "r2": 9.026038917921774e-16,
+              "r3": 0.0,
+              "supports_consistent": true
+            },
+            "reference_count": 3,
+            "supports_consistent": true,
+            "verdict": "indeterminate",
+            "verdict_reason": null
+          },
+          "reference_values": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "5": {
+          "active_nodes": 512,
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "final_relative_residual": 2.9051151345609413e-16,
+            "iterations": 1
+          },
+          "diagnostic": {
+            "adjoint_error": 2.702607872794089e-16,
+            "adjoint_tolerance": 1e-08,
+            "corroboration_attempted": false,
+            "disk_rate": 5.921189464667507e-16,
+            "epsilon_zero": 0.9999999999999999,
+            "epsilon_zero_full_operator_evidence": false,
+            "n_right_real_outliers": null,
+            "origin_enclosed": false,
+            "rates": {
+              "agree": true,
+              "corroboration_attempted": false,
+              "predicted_gmres_factor": 0.0,
+              "r1": 5.921189464667507e-16,
+              "r2": 9.026038917921774e-16,
+              "r3": 0.0,
+              "supports_consistent": true
+            },
+            "reference_count": 5,
+            "supports_consistent": true,
+            "verdict": "indeterminate",
+            "verdict_reason": null
+          },
+          "reference_values": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "m": 1,
+      "state_kind": "initial_barenblatt_first_newton_system",
+      "target_support_halfwidth": 3.0
+    },
+    {
+      "analysis_dt": 0.02,
+      "baselines": {
+        "frozen_bulk": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 2e-05,
+            "final_relative_residual": 2.41423952497745e-14,
+            "iterations": 7
+          },
+          "diagnostic": {
+            "adjoint_error": 6.546139416680338e-17,
+            "adjoint_tolerance": 1e-08,
+            "arnoldi_breakdown": false,
+            "arnoldi_k_achieved": 6,
+            "arnoldi_k_requested": 6,
+            "arnoldi_residual_norm": 2.4970547882808423e-15,
+            "corroboration_attempted": true,
+            "d0": 2e-05,
+            "d0_kind": "frozen_bulk",
+            "disk_rate": 0.8200957943705796,
+            "epsilon_zero": 1.0001115848331437,
+            "epsilon_zero_full_operator_evidence": false,
+            "epsilon_zero_reduced_arnoldi": 1.0001115848331437,
+            "full_operator_epsilon_zero": null,
+            "full_operator_epsilon_zero_seconds": null,
+            "max_support_residual": 0.0006500337790291072,
+            "n_right_real_outliers": 0,
+            "operator_dimension": 512,
+            "origin_enclosed": false,
+            "predicted_gmres_factor": 0.7734894832449044,
+            "rates": {
+              "agree": true,
+              "corroboration_attempted": true,
+              "predicted_gmres_factor": 0.7734894832449044,
+              "r1": 0.8200957943705796,
+              "r2": 0.7736985846186395,
+              "r3": 0.7734894832449044,
+              "supports_consistent": true
+            },
+            "supports_consistent": true,
+            "supports_converged": true,
+            "supports_corroborated": true,
+            "verdict": "provisional",
+            "verdict_reason": "epsilon_zero rests on a reduced Arnoldi projection (k_achieved=6 of n=512); an invariant-subspace breakdown does not establish coverage of the full operator, so its smallest singular value cannot support adequate."
+          }
+        },
+        "frozen_mean": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 0.000434013696957747,
+            "final_relative_residual": 1.4503311436193308e-09,
+            "iterations": 11
+          },
+          "diagnostic": {
+            "adjoint_error": 5.826837773069566e-17,
+            "adjoint_tolerance": 1e-08,
+            "arnoldi_breakdown": false,
+            "arnoldi_k_achieved": 6,
+            "arnoldi_k_requested": 6,
+            "arnoldi_residual_norm": 3.2075274791161878e-15,
+            "corroboration_attempted": true,
+            "d0": 0.000434013696957747,
+            "d0_kind": "frozen_mean",
+            "disk_rate": 0.8275396694274565,
+            "epsilon_zero": 0.9232551575457439,
+            "epsilon_zero_full_operator_evidence": false,
+            "epsilon_zero_reduced_arnoldi": 0.9232551575457439,
+            "full_operator_epsilon_zero": null,
+            "full_operator_epsilon_zero_seconds": null,
+            "max_support_residual": 0.012649563380451447,
+            "n_right_real_outliers": 0,
+            "operator_dimension": 512,
+            "origin_enclosed": false,
+            "predicted_gmres_factor": null,
+            "rates": {
+              "agree": false,
+              "corroboration_attempted": true,
+              "predicted_gmres_factor": null,
+              "r1": 0.8275396694274565,
+              "r2": 0.7596365443314345,
+              "r3": 0.7632926505672,
+              "supports_consistent": false
+            },
+            "supports_consistent": false,
+            "supports_converged": false,
+            "supports_corroborated": false,
+            "verdict": "indeterminate",
+            "verdict_reason": null
+          }
+        },
+        "identity": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 0.0,
+            "final_relative_residual": 2.1210059160912123e-10,
+            "iterations": 9
+          }
+        }
+      },
+      "beats_all_baselines": {
+        "3": false,
+        "5": false
+      },
+      "beats_identity": {
+        "3": true,
+        "5": true
+      },
+      "case": "m2_narrow",
+      "coefficient": {
+        "active_node_count": 512,
+        "active_p95_over_p05": 1.0,
+        "literal_contrast": 1117.0353958093963,
+        "maximum": 0.022340707916187925,
+        "minimum": 2e-05
+      },
+      "dst_tau_blends": {
+        "3": {
+          "active_nodes": 512,
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "final_relative_residual": 6.3825583039744984e-09,
+            "iterations": 7
+          },
+          "diagnostic": {
+            "adjoint_error": 1.769077770938649e-17,
+            "adjoint_tolerance": 1e-08,
+            "corroboration_attempted": false,
+            "disk_rate": 0.4387294750649619,
+            "epsilon_zero": 0.7575315692276363,
+            "epsilon_zero_full_operator_evidence": false,
+            "n_right_real_outliers": 0,
+            "origin_enclosed": false,
+            "rates": {
+              "agree": false,
+              "corroboration_attempted": false,
+              "predicted_gmres_factor": 0.2228716098104395,
+              "r1": 0.4387294750649619,
+              "r2": 0.25067682820154863,
+              "r3": 0.2228716098104395,
+              "supports_consistent": true
+            },
+            "reference_count": 3,
+            "supports_consistent": true,
+            "verdict": "provisional",
+            "verdict_reason": "epsilon_zero rests on a reduced Arnoldi projection (k_achieved=6 of n=512); an invariant-subspace breakdown does not establish coverage of the full operator, so its smallest singular value cannot support adequate."
+          },
+          "reference_values": [
+            2e-05,
+            2e-05,
+            0.022340707916187925
+          ]
+        },
+        "5": {
+          "active_nodes": 512,
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "final_relative_residual": 4.097617810361217e-09,
+            "iterations": 7
+          },
+          "diagnostic": {
+            "adjoint_error": 4.049752731053163e-17,
+            "adjoint_tolerance": 1e-08,
+            "corroboration_attempted": false,
+            "disk_rate": 0.5083725265081352,
+            "epsilon_zero": 0.4817553771012604,
+            "epsilon_zero_full_operator_evidence": false,
+            "n_right_real_outliers": 0,
+            "origin_enclosed": false,
+            "rates": {
+              "agree": false,
+              "corroboration_attempted": false,
+              "predicted_gmres_factor": null,
+              "r1": 0.5083725265081352,
+              "r2": 0.33859673688750186,
+              "r3": 0.34898967140749243,
+              "supports_consistent": false
+            },
+            "reference_count": 5,
+            "supports_consistent": false,
+            "verdict": "indeterminate",
+            "verdict_reason": null
+          },
+          "reference_values": [
+            2e-05,
+            2e-05,
+            2e-05,
+            2e-05,
+            0.022340707916187925
+          ]
+        }
+      },
+      "m": 2,
+      "state_kind": "initial_barenblatt_first_newton_system",
+      "target_support_halfwidth": 0.25
+    },
+    {
+      "analysis_dt": 0.02,
+      "baselines": {
+        "frozen_bulk": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 2.965987512824764,
+            "final_relative_residual": 9.462394603876136e-09,
+            "iterations": 166
+          },
+          "diagnostic": {
+            "adjoint_error": 1.8544713232037076e-16,
+            "adjoint_tolerance": 1e-08,
+            "arnoldi_breakdown": false,
+            "arnoldi_k_achieved": 6,
+            "arnoldi_k_requested": 6,
+            "arnoldi_residual_norm": 1.4799732563108196e-14,
+            "corroboration_attempted": true,
+            "d0": 2.965987512824764,
+            "d0_kind": "frozen_bulk",
+            "disk_rate": 0.9982885180012097,
+            "epsilon_zero": 0.004525787201611964,
+            "epsilon_zero_full_operator_evidence": false,
+            "epsilon_zero_reduced_arnoldi": 0.004525787201611964,
+            "full_operator_epsilon_zero": null,
+            "full_operator_epsilon_zero_seconds": null,
+            "max_support_residual": 0.020885004662180587,
+            "n_right_real_outliers": 0,
+            "operator_dimension": 512,
+            "origin_enclosed": false,
+            "predicted_gmres_factor": null,
+            "rates": {
+              "agree": true,
+              "corroboration_attempted": true,
+              "predicted_gmres_factor": null,
+              "r1": 0.9982885180012097,
+              "r2": 0.9977257973847026,
+              "r3": 0.9915787212891994,
+              "supports_consistent": false
+            },
+            "supports_consistent": false,
+            "supports_converged": false,
+            "supports_corroborated": true,
+            "verdict": "indeterminate",
+            "verdict_reason": null
+          }
+        },
+        "frozen_mean": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 0.7514644989772038,
+            "final_relative_residual": 9.988298846629133e-09,
+            "iterations": 181
+          },
+          "diagnostic": {
+            "adjoint_error": 3.8008361414122526e-16,
+            "adjoint_tolerance": 1e-08,
+            "arnoldi_breakdown": false,
+            "arnoldi_k_achieved": 6,
+            "arnoldi_k_requested": 6,
+            "arnoldi_residual_norm": 2.2400228412237086e-14,
+            "corroboration_attempted": true,
+            "d0": 0.7514644989772038,
+            "d0_kind": "frozen_mean",
+            "disk_rate": 0.9982942133937663,
+            "epsilon_zero": 0.018791135539395216,
+            "epsilon_zero_full_operator_evidence": false,
+            "epsilon_zero_reduced_arnoldi": 0.018791135539395216,
+            "full_operator_epsilon_zero": null,
+            "full_operator_epsilon_zero_seconds": null,
+            "max_support_residual": 0.02584500303715889,
+            "n_right_real_outliers": 0,
+            "operator_dimension": 512,
+            "origin_enclosed": false,
+            "predicted_gmres_factor": null,
+            "rates": {
+              "agree": true,
+              "corroboration_attempted": true,
+              "predicted_gmres_factor": null,
+              "r1": 0.9982942133937663,
+              "r2": 0.9977349761478368,
+              "r3": 0.991069398396991,
+              "supports_consistent": false
+            },
+            "supports_consistent": false,
+            "supports_converged": false,
+            "supports_corroborated": false,
+            "verdict": "indeterminate",
+            "verdict_reason": null
+          }
+        },
+        "identity": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 0.0,
+            "final_relative_residual": 5.566736834098875e-09,
+            "iterations": 121
+          }
+        }
+      },
+      "beats_all_baselines": {
+        "3": true,
+        "5": true
+      },
+      "beats_identity": {
+        "3": true,
+        "5": true
+      },
+      "case": "m2_wide",
+      "coefficient": {
+        "active_node_count": 512,
+        "active_p95_over_p05": 158126.2676128541,
+        "literal_contrast": 161577.53530262338,
+        "maximum": 3.231550706052468,
+        "minimum": 2e-05
+      },
+      "dst_tau_blends": {
+        "3": {
+          "active_nodes": 512,
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "final_relative_residual": 8.292782602154267e-09,
+            "iterations": 50
+          },
+          "diagnostic": {
+            "adjoint_error": 2.8609792490763985e-16,
+            "adjoint_tolerance": 1e-08,
+            "corroboration_attempted": false,
+            "disk_rate": 1.1255215305478545,
+            "epsilon_zero": 1.02306847678121,
+            "epsilon_zero_full_operator_evidence": false,
+            "n_right_real_outliers": 0,
+            "origin_enclosed": true,
+            "rates": {
+              "agree": false,
+              "corroboration_attempted": false,
+              "predicted_gmres_factor": null,
+              "r1": 1.1255215305478545,
+              "r2": 0.9697333703333213,
+              "r3": 0.9459016989857677,
+              "supports_consistent": false
+            },
+            "reference_count": 3,
+            "supports_consistent": false,
+            "verdict": "indeterminate",
+            "verdict_reason": null
+          },
+          "reference_values": [
+            2e-05,
+            2e-05,
+            3.231550706052468
+          ]
+        },
+        "5": {
+          "active_nodes": 512,
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "final_relative_residual": 7.304159077928233e-09,
+            "iterations": 30
+          },
+          "diagnostic": {
+            "adjoint_error": 2.2729511820139823e-16,
+            "adjoint_tolerance": 1e-08,
+            "corroboration_attempted": false,
+            "disk_rate": 6.9474456824268875,
+            "epsilon_zero": 0.13018823530322307,
+            "epsilon_zero_full_operator_evidence": false,
+            "n_right_real_outliers": 0,
+            "origin_enclosed": true,
+            "rates": {
+              "agree": false,
+              "corroboration_attempted": false,
+              "predicted_gmres_factor": null,
+              "r1": 6.9474456824268875,
+              "r2": 1.0,
+              "r3": 0.8377987251951671,
+              "supports_consistent": true
+            },
+            "reference_count": 5,
+            "supports_consistent": true,
+            "verdict": "indeterminate",
+            "verdict_reason": null
+          },
+          "reference_values": [
+            2e-05,
+            2e-05,
+            2e-05,
+            1.5584053128545372,
+            3.231550706052468
+          ]
+        }
+      },
+      "m": 2,
+      "state_kind": "initial_barenblatt_first_newton_system",
+      "target_support_halfwidth": 3.0
+    },
+    {
+      "analysis_dt": 0.02,
+      "baselines": {
+        "frozen_bulk": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 10.270693254743108,
+            "final_relative_residual": 9.677086190715237e-09,
+            "iterations": 245
+          },
+          "diagnostic": {
+            "adjoint_error": 1.0388792403238406e-15,
+            "adjoint_tolerance": 1e-08,
+            "arnoldi_breakdown": false,
+            "arnoldi_k_achieved": 6,
+            "arnoldi_k_requested": 6,
+            "arnoldi_residual_norm": 5.80009378271799e-14,
+            "corroboration_attempted": true,
+            "d0": 10.270693254743108,
+            "d0_kind": "frozen_bulk",
+            "disk_rate": 0.9994858161406908,
+            "epsilon_zero": 0.0028335434911690993,
+            "epsilon_zero_full_operator_evidence": false,
+            "epsilon_zero_reduced_arnoldi": 0.0028335434911690993,
+            "full_operator_epsilon_zero": null,
+            "full_operator_epsilon_zero_seconds": null,
+            "max_support_residual": 0.02046116668024119,
+            "n_right_real_outliers": 0,
+            "operator_dimension": 512,
+            "origin_enclosed": false,
+            "predicted_gmres_factor": null,
+            "rates": {
+              "agree": true,
+              "corroboration_attempted": true,
+              "predicted_gmres_factor": null,
+              "r1": 0.9994858161406908,
+              "r2": 0.9993230997297025,
+              "r3": 0.9945043691329869,
+              "supports_consistent": false
+            },
+            "supports_consistent": false,
+            "supports_converged": false,
+            "supports_corroborated": true,
+            "verdict": "indeterminate",
+            "verdict_reason": null
+          }
+        },
+        "frozen_mean": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 0.6813363387189465,
+            "final_relative_residual": 9.974130374492325e-09,
+            "iterations": 285
+          },
+          "diagnostic": {
+            "adjoint_error": 3.255458078055081e-15,
+            "adjoint_tolerance": 1e-08,
+            "arnoldi_breakdown": false,
+            "arnoldi_k_achieved": 6,
+            "arnoldi_k_requested": 6,
+            "arnoldi_residual_norm": 1.1427976918864929e-13,
+            "corroboration_attempted": true,
+            "d0": 0.6813363387189465,
+            "d0_kind": "frozen_mean",
+            "disk_rate": 0.9995003045744609,
+            "epsilon_zero": 0.03927657356468142,
+            "epsilon_zero_full_operator_evidence": false,
+            "epsilon_zero_reduced_arnoldi": 0.03927657356468142,
+            "full_operator_epsilon_zero": null,
+            "full_operator_epsilon_zero_seconds": null,
+            "max_support_residual": 0.02561203598761465,
+            "n_right_real_outliers": 0,
+            "operator_dimension": 512,
+            "origin_enclosed": false,
+            "predicted_gmres_factor": null,
+            "rates": {
+              "agree": true,
+              "corroboration_attempted": true,
+              "predicted_gmres_factor": null,
+              "r1": 0.9995003045744609,
+              "r2": 0.9993449682365755,
+              "r3": 0.9948942741212959,
+              "supports_consistent": false
+            },
+            "supports_consistent": false,
+            "supports_converged": false,
+            "supports_corroborated": false,
+            "verdict": "indeterminate",
+            "verdict_reason": null
+          }
+        },
+        "identity": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 0.0,
+            "final_relative_residual": 8.104749140909187e-09,
+            "iterations": 156
+          }
+        }
+      },
+      "beats_all_baselines": {
+        "3": true,
+        "5": true
+      },
+      "beats_identity": {
+        "3": true,
+        "5": true
+      },
+      "case": "m4_wide",
+      "coefficient": {
+        "active_node_count": 512,
+        "active_p95_over_p05": 2656116394159547.5,
+        "literal_contrast": 2687177803368885.5,
+        "maximum": 10.748711213475545,
+        "minimum": 4.000000000000001e-15
+      },
+      "dst_tau_blends": {
+        "3": {
+          "active_nodes": 242,
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "final_relative_residual": 1.8401723347446454e-09,
+            "iterations": 15
+          },
+          "diagnostic": {
+            "adjoint_error": 7.943745629603695e-16,
+            "adjoint_tolerance": 1e-08,
+            "corroboration_attempted": false,
+            "disk_rate": 6.812825811034709,
+            "epsilon_zero": 0.5720879708033675,
+            "epsilon_zero_full_operator_evidence": false,
+            "n_right_real_outliers": 0,
+            "origin_enclosed": true,
+            "rates": {
+              "agree": false,
+              "corroboration_attempted": false,
+              "predicted_gmres_factor": null,
+              "r1": 6.812825811034709,
+              "r2": 1.0,
+              "r3": 0.4483940219957278,
+              "supports_consistent": true
+            },
+            "reference_count": 3,
+            "supports_consistent": true,
+            "verdict": "indeterminate",
+            "verdict_reason": null
+          },
+          "reference_values": [
+            0.15536625200192694,
+            8.078487896823763,
+            10.748711213475545
+          ]
+        },
+        "5": {
+          "active_nodes": 242,
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "final_relative_residual": 9.038111900000019e-09,
+            "iterations": 17
+          },
+          "diagnostic": {
+            "adjoint_error": 1.45727705557164e-15,
+            "adjoint_tolerance": 1e-08,
+            "corroboration_attempted": false,
+            "disk_rate": 6.848996260317359,
+            "epsilon_zero": 0.2954648355384219,
+            "epsilon_zero_full_operator_evidence": false,
+            "n_right_real_outliers": 0,
+            "origin_enclosed": true,
+            "rates": {
+              "agree": false,
+              "corroboration_attempted": false,
+              "predicted_gmres_factor": null,
+              "r1": 6.848996260317359,
+              "r2": 1.0,
+              "r3": 0.7124356004211201,
+              "supports_consistent": true
+            },
+            "reference_count": 5,
+            "supports_consistent": true,
+            "verdict": "indeterminate",
+            "verdict_reason": null
+          },
+          "reference_values": [
+            0.15536625200192694,
+            4.773539365529776,
+            8.078487896823763,
+            10.070211846130912,
+            10.748711213475545
+          ]
+        }
+      },
+      "m": 4,
+      "state_kind": "initial_barenblatt_first_newton_system",
+      "target_support_halfwidth": 3.0
+    },
+    {
+      "analysis_dt": 0.02,
+      "baselines": {
+        "frozen_bulk": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 20.362060294451606,
+            "final_relative_residual": 9.779345357235089e-09,
+            "iterations": 277
+          },
+          "diagnostic": {
+            "adjoint_error": 9.739757857206129e-16,
+            "adjoint_tolerance": 1e-08,
+            "arnoldi_breakdown": false,
+            "arnoldi_k_achieved": 6,
+            "arnoldi_k_requested": 6,
+            "arnoldi_residual_norm": 6.745864773011136e-14,
+            "corroboration_attempted": true,
+            "d0": 20.362060294451606,
+            "d0_kind": "frozen_bulk",
+            "disk_rate": 0.999737007974085,
+            "epsilon_zero": 0.0022828243609177234,
+            "epsilon_zero_full_operator_evidence": false,
+            "epsilon_zero_reduced_arnoldi": 0.0022828243609177234,
+            "full_operator_epsilon_zero": null,
+            "full_operator_epsilon_zero_seconds": null,
+            "max_support_residual": 0.019874432253236037,
+            "n_right_real_outliers": 0,
+            "operator_dimension": 512,
+            "origin_enclosed": false,
+            "predicted_gmres_factor": null,
+            "rates": {
+              "agree": true,
+              "corroboration_attempted": true,
+              "predicted_gmres_factor": null,
+              "r1": 0.999737007974085,
+              "r2": 0.9996559833026597,
+              "r3": 0.9955056268571221,
+              "supports_consistent": false
+            },
+            "supports_consistent": false,
+            "supports_converged": false,
+            "supports_corroborated": true,
+            "verdict": "indeterminate",
+            "verdict_reason": null
+          }
+        },
+        "frozen_mean": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 0.26898143264111085,
+            "final_relative_residual": 8.620378391154946e-09,
+            "iterations": 334
+          },
+          "diagnostic": {
+            "adjoint_error": 3.3121136700345437e-15,
+            "adjoint_tolerance": 1e-08,
+            "arnoldi_breakdown": false,
+            "arnoldi_k_achieved": 6,
+            "arnoldi_k_requested": 6,
+            "arnoldi_residual_norm": 3.0070509659696425e-13,
+            "corroboration_attempted": true,
+            "d0": 0.26898143264111085,
+            "d0_kind": "frozen_mean",
+            "disk_rate": 0.9997515311933469,
+            "epsilon_zero": 0.16259035955949291,
+            "epsilon_zero_full_operator_evidence": false,
+            "epsilon_zero_reduced_arnoldi": 0.16259035955949291,
+            "full_operator_epsilon_zero": null,
+            "full_operator_epsilon_zero_seconds": null,
+            "max_support_residual": 0.024921151273969887,
+            "n_right_real_outliers": 0,
+            "operator_dimension": 512,
+            "origin_enclosed": false,
+            "predicted_gmres_factor": null,
+            "rates": {
+              "agree": true,
+              "corroboration_attempted": true,
+              "predicted_gmres_factor": null,
+              "r1": 0.9997515311933469,
+              "r2": 0.9996760131960527,
+              "r3": 0.9957072301945299,
+              "supports_consistent": false
+            },
+            "supports_consistent": false,
+            "supports_converged": false,
+            "supports_corroborated": false,
+            "verdict": "indeterminate",
+            "verdict_reason": null
+          }
+        },
+        "identity": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 0.0,
+            "final_relative_residual": 9.868107238472882e-09,
+            "iterations": 196
+          }
+        }
+      },
+      "beats_all_baselines": {
+        "3": true,
+        "5": true
+      },
+      "beats_identity": {
+        "3": true,
+        "5": true
+      },
+      "case": "m8_wide",
+      "coefficient": {
+        "active_node_count": 512,
+        "active_p95_over_p05": 2.6025816466727044e+35,
+        "literal_contrast": 2.622714041533909e+35,
+        "maximum": 20.981712332271282,
+        "minimum": 8.000000000000004e-35
+      },
+      "dst_tau_blends": {
+        "3": {
+          "active_nodes": 298,
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "final_relative_residual": 6.160490490512779e-09,
+            "iterations": 17
+          },
+          "diagnostic": {
+            "adjoint_error": 2.5895952979029925e-15,
+            "adjoint_tolerance": 1e-08,
+            "corroboration_attempted": false,
+            "disk_rate": 6.018600909762517,
+            "epsilon_zero": 0.8539623803818337,
+            "epsilon_zero_full_operator_evidence": false,
+            "n_right_real_outliers": 0,
+            "origin_enclosed": true,
+            "rates": {
+              "agree": false,
+              "corroboration_attempted": false,
+              "predicted_gmres_factor": null,
+              "r1": 6.018600909762517,
+              "r2": 1.0,
+              "r3": 1.168805054728965,
+              "supports_consistent": true
+            },
+            "reference_count": 3,
+            "supports_consistent": true,
+            "verdict": "indeterminate",
+            "verdict_reason": null
+          },
+          "reference_values": [
+            0.12630086964859114,
+            15.732867165834307,
+            20.981712332271282
+          ]
+        },
+        "5": {
+          "active_nodes": 298,
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "final_relative_residual": 6.790454611853533e-09,
+            "iterations": 19
+          },
+          "diagnostic": {
+            "adjoint_error": 2.6595070446912006e-16,
+            "adjoint_tolerance": 1e-08,
+            "corroboration_attempted": false,
+            "disk_rate": 7.298834280651009,
+            "epsilon_zero": 0.14483744843770258,
+            "epsilon_zero_full_operator_evidence": false,
+            "n_right_real_outliers": 0,
+            "origin_enclosed": true,
+            "rates": {
+              "agree": false,
+              "corroboration_attempted": false,
+              "predicted_gmres_factor": null,
+              "r1": 7.298834280651009,
+              "r2": 1.0,
+              "r3": 1.1558132202946918,
+              "supports_consistent": false
+            },
+            "reference_count": 5,
+            "supports_consistent": false,
+            "verdict": "indeterminate",
+            "verdict_reason": null
+          },
+          "reference_values": [
+            0.12630086964859114,
+            9.224299159298285,
+            15.732867165834307,
+            19.65200489011506,
+            20.981712332271282
+          ]
+        }
+      },
+      "m": 8,
+      "state_kind": "initial_barenblatt_first_newton_system",
+      "target_support_halfwidth": 3.0
+    },
+    {
+      "analysis_dt": 2.0,
+      "baselines": {
+        "frozen_bulk": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 20.362060294451606,
+            "final_relative_residual": 7.728612532998355e-09,
+            "iterations": 330
+          },
+          "diagnostic": {
+            "adjoint_error": 4.2180366606854684e-14,
+            "adjoint_tolerance": 1e-08,
+            "arnoldi_breakdown": false,
+            "arnoldi_k_achieved": 6,
+            "arnoldi_k_requested": 6,
+            "arnoldi_residual_norm": 9.337458600174494e-13,
+            "corroboration_attempted": true,
+            "d0": 20.362060294451606,
+            "d0_kind": "frozen_bulk",
+            "disk_rate": 0.9999972499043512,
+            "epsilon_zero": 0.0014098872476875713,
+            "epsilon_zero_full_operator_evidence": false,
+            "epsilon_zero_reduced_arnoldi": 0.0014098872476875713,
+            "full_operator_epsilon_zero": null,
+            "full_operator_epsilon_zero_seconds": null,
+            "max_support_residual": 0.01986915935196352,
+            "n_right_real_outliers": 0,
+            "operator_dimension": 512,
+            "origin_enclosed": false,
+            "predicted_gmres_factor": null,
+            "rates": {
+              "agree": true,
+              "corroboration_attempted": true,
+              "predicted_gmres_factor": null,
+              "r1": 0.9999972499043512,
+              "r2": 0.9999963809591312,
+              "r3": 0.9972185895880921,
+              "supports_consistent": false
+            },
+            "supports_consistent": false,
+            "supports_converged": false,
+            "supports_corroborated": true,
+            "verdict": "indeterminate",
+            "verdict_reason": null
+          }
+        },
+        "frozen_mean": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 0.26898143264111085,
+            "final_relative_residual": 8.700511960887864e-09,
+            "iterations": 341
+          },
+          "diagnostic": {
+            "adjoint_error": 2.016457921331625e-13,
+            "adjoint_tolerance": 1e-08,
+            "arnoldi_breakdown": false,
+            "arnoldi_k_achieved": 6,
+            "arnoldi_k_requested": 6,
+            "arnoldi_residual_norm": 6.525632130465964e-12,
+            "corroboration_attempted": true,
+            "d0": 0.26898143264111085,
+            "d0_kind": "frozen_mean",
+            "disk_rate": 1.0916427558098185,
+            "epsilon_zero": 0.08874622194192769,
+            "epsilon_zero_full_operator_evidence": false,
+            "epsilon_zero_reduced_arnoldi": 0.08874622194192769,
+            "full_operator_epsilon_zero": null,
+            "full_operator_epsilon_zero_seconds": null,
+            "max_support_residual": 0.021482213503120136,
+            "n_right_real_outliers": 0,
+            "operator_dimension": 512,
+            "origin_enclosed": true,
+            "predicted_gmres_factor": null,
+            "rates": {
+              "agree": false,
+              "corroboration_attempted": true,
+              "predicted_gmres_factor": null,
+              "r1": 1.0916427558098185,
+              "r2": 0.9689288845023449,
+              "r3": 0.9976807364362372,
+              "supports_consistent": false
+            },
+            "supports_consistent": false,
+            "supports_converged": false,
+            "supports_corroborated": false,
+            "verdict": "indeterminate",
+            "verdict_reason": null
+          }
+        },
+        "identity": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 0.0,
+            "final_relative_residual": 4.875938446747074e-09,
+            "iterations": 200
+          }
+        }
+      },
+      "beats_all_baselines": {
+        "3": true,
+        "5": true
+      },
+      "beats_identity": {
+        "3": true,
+        "5": true
+      },
+      "case": "m8_wide_stiff",
+      "coefficient": {
+        "active_node_count": 512,
+        "active_p95_over_p05": 2.6025816466727044e+35,
+        "literal_contrast": 2.622714041533909e+35,
+        "maximum": 20.981712332271282,
+        "minimum": 8.000000000000004e-35
+      },
+      "dst_tau_blends": {
+        "3": {
+          "active_nodes": 298,
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "final_relative_residual": 4.325330091980881e-09,
+            "iterations": 14
+          },
+          "diagnostic": {
+            "adjoint_error": 1.1691128165458814e-14,
+            "adjoint_tolerance": 1e-08,
+            "corroboration_attempted": false,
+            "disk_rate": 106.72187585262164,
+            "epsilon_zero": 0.01981230362786799,
+            "epsilon_zero_full_operator_evidence": false,
+            "n_right_real_outliers": 0,
+            "origin_enclosed": true,
+            "rates": {
+              "agree": false,
+              "corroboration_attempted": false,
+              "predicted_gmres_factor": null,
+              "r1": 106.72187585262164,
+              "r2": 1.0,
+              "r3": 1.6961968511810732,
+              "supports_consistent": true
+            },
+            "reference_count": 3,
+            "supports_consistent": true,
+            "verdict": "indeterminate",
+            "verdict_reason": null
+          },
+          "reference_values": [
+            0.12630086964859114,
+            15.732867165834307,
+            20.981712332271282
+          ]
+        },
+        "5": {
+          "active_nodes": 298,
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "final_relative_residual": 5.045678928766524e-09,
+            "iterations": 18
+          },
+          "diagnostic": {
+            "adjoint_error": 7.741545152208279e-15,
+            "adjoint_tolerance": 1e-08,
+            "corroboration_attempted": false,
+            "disk_rate": 121.18352540253707,
+            "epsilon_zero": 0.005648440755807025,
+            "epsilon_zero_full_operator_evidence": false,
+            "n_right_real_outliers": 0,
+            "origin_enclosed": true,
+            "rates": {
+              "agree": false,
+              "corroboration_attempted": false,
+              "predicted_gmres_factor": null,
+              "r1": 121.18352540253707,
+              "r2": 1.0,
+              "r3": 31.29430586509632,
+              "supports_consistent": true
+            },
+            "reference_count": 5,
+            "supports_consistent": true,
+            "verdict": "indeterminate",
+            "verdict_reason": null
+          },
+          "reference_values": [
+            0.12630086964859114,
+            9.224299159298285,
+            15.732867165834307,
+            19.65200489011506,
+            20.981712332271282
+          ]
+        }
+      },
+      "m": 8,
+      "state_kind": "initial_barenblatt_first_newton_system",
+      "target_support_halfwidth": 3.0
+    }
+  ],
+  "runtime_seconds": 142.08953512401786,
+  "schema": "pme_dst_tau_blend_poc_v1",
+  "scope": "Experimental input-weighted DST/tau blend for first Newton systems at Barenblatt initial states; it is not a public solver component.",
+  "success_bar": "tau GMRES iterations must be lower than identity, frozen_mean, and frozen_bulk on every wide-front target",
+  "success_by_reference_count": {
+    "3": true,
+    "5": true
+  }
+}

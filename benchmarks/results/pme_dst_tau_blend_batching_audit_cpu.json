@@ -1,0 +1,377 @@
+{
+  "all_solve_iteration_sets_identical": null,
+  "apply_records": [
+    {
+      "equivalence": {
+        "maximum_absolute": {
+          "linear": 2.7755575615628914e-16,
+          "oscillatory": 2.7755575615628914e-16,
+          "random": 8.881784197001252e-16
+        },
+        "maximum_absolute_difference": 8.881784197001252e-16,
+        "maximum_relative_l2": 2.1260733806270903e-16,
+        "relative_l2": {
+          "linear": 1.4337905660452274e-16,
+          "oscillatory": 1.25266050819058e-16,
+          "random": 2.1260733806270903e-16
+        }
+      },
+      "m": 2,
+      "nx": 512,
+      "reference_count": 3,
+      "stablehlo": {
+        "batched": {
+          "batched_transform_shape_present": true,
+          "dst_calls_per_helmholtz_solve": 2,
+          "stablehlo_map_count": 0,
+          "stablehlo_while_count": 0,
+          "top_level_helmholtz_solve_calls": 1,
+          "transform_invocations_per_apply": 2
+        },
+        "forced_sequential": {
+          "batched_transform_shape_present": false,
+          "dst_calls_per_helmholtz_solve": 2,
+          "stablehlo_map_count": 0,
+          "stablehlo_while_count": 0,
+          "top_level_helmholtz_solve_calls": 3,
+          "transform_invocations_per_apply": 6
+        }
+      },
+      "timing": {
+        "batched": {
+          "iqr_seconds": 4.481754149310291e-05,
+          "median_seconds": 8.089601760730147e-05,
+          "q1_seconds": 6.98619696777314e-05,
+          "q3_seconds": 0.0001146795111708343,
+          "repetitions": 101,
+          "warmups_excluded": 10
+        },
+        "forced_sequential": {
+          "iqr_seconds": 4.4105458073318005e-05,
+          "median_seconds": 5.42360357940197e-05,
+          "q1_seconds": 4.9628521082922816e-05,
+          "q3_seconds": 9.373397915624082e-05,
+          "repetitions": 101,
+          "warmups_excluded": 10
+        },
+        "speedup_batched_over_forced_sequential": 0.6704413566722287
+      }
+    },
+    {
+      "equivalence": {
+        "maximum_absolute": {
+          "linear": 1.1102230246251565e-16,
+          "oscillatory": 2.220446049250313e-16,
+          "random": 4.440892098500626e-16
+        },
+        "maximum_absolute_difference": 4.440892098500626e-16,
+        "maximum_relative_l2": 1.0637349883378443e-16,
+        "relative_l2": {
+          "linear": 8.093861644744723e-17,
+          "oscillatory": 8.916357439748795e-17,
+          "random": 1.0637349883378443e-16
+        }
+      },
+      "m": 4,
+      "nx": 512,
+      "reference_count": 3,
+      "stablehlo": {
+        "batched": {
+          "batched_transform_shape_present": true,
+          "dst_calls_per_helmholtz_solve": 2,
+          "stablehlo_map_count": 0,
+          "stablehlo_while_count": 0,
+          "top_level_helmholtz_solve_calls": 1,
+          "transform_invocations_per_apply": 2
+        },
+        "forced_sequential": {
+          "batched_transform_shape_present": false,
+          "dst_calls_per_helmholtz_solve": 2,
+          "stablehlo_map_count": 0,
+          "stablehlo_while_count": 0,
+          "top_level_helmholtz_solve_calls": 3,
+          "transform_invocations_per_apply": 6
+        }
+      },
+      "timing": {
+        "batched": {
+          "iqr_seconds": 2.783350646495819e-05,
+          "median_seconds": 8.053402416408062e-05,
+          "q1_seconds": 7.134949555620551e-05,
+          "q3_seconds": 9.91830020211637e-05,
+          "repetitions": 101,
+          "warmups_excluded": 10
+        },
+        "forced_sequential": {
+          "iqr_seconds": 3.36534867528826e-05,
+          "median_seconds": 7.615698268637061e-05,
+          "q1_seconds": 6.7070999648422e-05,
+          "q3_seconds": 0.0001007244864013046,
+          "repetitions": 101,
+          "warmups_excluded": 10
+        },
+        "speedup_batched_over_forced_sequential": 0.9456497856261077
+      }
+    },
+    {
+      "equivalence": {
+        "maximum_absolute": {
+          "linear": 1.1102230246251565e-16,
+          "oscillatory": 2.220446049250313e-16,
+          "random": 4.440892098500626e-16
+        },
+        "maximum_absolute_difference": 4.440892098500626e-16,
+        "maximum_relative_l2": 1.0370115361738612e-16,
+        "relative_l2": {
+          "linear": 8.304869650126957e-17,
+          "oscillatory": 9.802761198805145e-17,
+          "random": 1.0370115361738612e-16
+        }
+      },
+      "m": 8,
+      "nx": 512,
+      "reference_count": 3,
+      "stablehlo": {
+        "batched": {
+          "batched_transform_shape_present": true,
+          "dst_calls_per_helmholtz_solve": 2,
+          "stablehlo_map_count": 0,
+          "stablehlo_while_count": 0,
+          "top_level_helmholtz_solve_calls": 1,
+          "transform_invocations_per_apply": 2
+        },
+        "forced_sequential": {
+          "batched_transform_shape_present": false,
+          "dst_calls_per_helmholtz_solve": 2,
+          "stablehlo_map_count": 0,
+          "stablehlo_while_count": 0,
+          "top_level_helmholtz_solve_calls": 3,
+          "transform_invocations_per_apply": 6
+        }
+      },
+      "timing": {
+        "batched": {
+          "iqr_seconds": 4.110546433366835e-05,
+          "median_seconds": 9.140599286183715e-05,
+          "q1_seconds": 8.196203270927072e-05,
+          "q3_seconds": 0.00012306749704293907,
+          "repetitions": 101,
+          "warmups_excluded": 10
+        },
+        "forced_sequential": {
+          "iqr_seconds": 2.842649701051414e-05,
+          "median_seconds": 8.821696974337101e-05,
+          "q1_seconds": 7.634749636054039e-05,
+          "q3_seconds": 0.00010477399337105453,
+          "repetitions": 101,
+          "warmups_excluded": 10
+        },
+        "speedup_batched_over_forced_sequential": 0.965111443805589
+      }
+    },
+    {
+      "equivalence": {
+        "maximum_absolute": {
+          "linear": 3.3306690738754696e-16,
+          "oscillatory": 4.440892098500626e-16,
+          "random": 1.1102230246251565e-15
+        },
+        "maximum_absolute_difference": 1.1102230246251565e-15,
+        "maximum_relative_l2": 2.2159314732875047e-16,
+        "relative_l2": {
+          "linear": 1.1160882271378776e-16,
+          "oscillatory": 1.5913009610610742e-16,
+          "random": 2.2159314732875047e-16
+        }
+      },
+      "m": 2,
+      "nx": 1024,
+      "reference_count": 3,
+      "stablehlo": {
+        "batched": {
+          "batched_transform_shape_present": true,
+          "dst_calls_per_helmholtz_solve": 2,
+          "stablehlo_map_count": 0,
+          "stablehlo_while_count": 0,
+          "top_level_helmholtz_solve_calls": 1,
+          "transform_invocations_per_apply": 2
+        },
+        "forced_sequential": {
+          "batched_transform_shape_present": false,
+          "dst_calls_per_helmholtz_solve": 2,
+          "stablehlo_map_count": 0,
+          "stablehlo_while_count": 0,
+          "top_level_helmholtz_solve_calls": 3,
+          "transform_invocations_per_apply": 6
+        }
+      },
+      "timing": {
+        "batched": {
+          "iqr_seconds": 4.4226995669305325e-05,
+          "median_seconds": 0.00017951702466234565,
+          "q1_seconds": 0.00016763500752858818,
+          "q3_seconds": 0.0002118620031978935,
+          "repetitions": 101,
+          "warmups_excluded": 10
+        },
+        "forced_sequential": {
+          "iqr_seconds": 3.068699152208865e-05,
+          "median_seconds": 0.00012267299462109804,
+          "q1_seconds": 0.00010977050988003612,
+          "q3_seconds": 0.00014045750140212476,
+          "repetitions": 101,
+          "warmups_excluded": 10
+        },
+        "speedup_batched_over_forced_sequential": 0.6833501995247203
+      }
+    },
+    {
+      "equivalence": {
+        "maximum_absolute": {
+          "linear": 2.220446049250313e-16,
+          "oscillatory": 2.220446049250313e-16,
+          "random": 4.440892098500626e-16
+        },
+        "maximum_absolute_difference": 4.440892098500626e-16,
+        "maximum_relative_l2": 8.356008511092638e-17,
+        "relative_l2": {
+          "linear": 7.163055201604698e-17,
+          "oscillatory": 8.356008511092638e-17,
+          "random": 7.445963842350858e-17
+        }
+      },
+      "m": 4,
+      "nx": 1024,
+      "reference_count": 3,
+      "stablehlo": {
+        "batched": {
+          "batched_transform_shape_present": true,
+          "dst_calls_per_helmholtz_solve": 2,
+          "stablehlo_map_count": 0,
+          "stablehlo_while_count": 0,
+          "top_level_helmholtz_solve_calls": 1,
+          "transform_invocations_per_apply": 2
+        },
+        "forced_sequential": {
+          "batched_transform_shape_present": false,
+          "dst_calls_per_helmholtz_solve": 2,
+          "stablehlo_map_count": 0,
+          "stablehlo_while_count": 0,
+          "top_level_helmholtz_solve_calls": 3,
+          "transform_invocations_per_apply": 6
+        }
+      },
+      "timing": {
+        "batched": {
+          "iqr_seconds": 5.655648419633508e-05,
+          "median_seconds": 0.0001939150388352573,
+          "q1_seconds": 0.0001705084869172424,
+          "q3_seconds": 0.00022706497111357749,
+          "repetitions": 101,
+          "warmups_excluded": 10
+        },
+        "forced_sequential": {
+          "iqr_seconds": 6.426050094887614e-05,
+          "median_seconds": 0.00018862198339775205,
+          "q1_seconds": 0.00016220100224018097,
+          "q3_seconds": 0.0002264615031890571,
+          "repetitions": 101,
+          "warmups_excluded": 10
+        },
+        "speedup_batched_over_forced_sequential": 0.9727042550732642
+      }
+    },
+    {
+      "equivalence": {
+        "maximum_absolute": {
+          "linear": 1.1102230246251565e-16,
+          "oscillatory": 2.220446049250313e-16,
+          "random": 8.881784197001252e-16
+        },
+        "maximum_absolute_difference": 8.881784197001252e-16,
+        "maximum_relative_l2": 1.0560684960583647e-16,
+        "relative_l2": {
+          "linear": 7.594606429625991e-17,
+          "oscillatory": 9.885579503089272e-17,
+          "random": 1.0560684960583647e-16
+        }
+      },
+      "m": 8,
+      "nx": 1024,
+      "reference_count": 3,
+      "stablehlo": {
+        "batched": {
+          "batched_transform_shape_present": true,
+          "dst_calls_per_helmholtz_solve": 2,
+          "stablehlo_map_count": 0,
+          "stablehlo_while_count": 0,
+          "top_level_helmholtz_solve_calls": 1,
+          "transform_invocations_per_apply": 2
+        },
+        "forced_sequential": {
+          "batched_transform_shape_present": false,
+          "dst_calls_per_helmholtz_solve": 2,
+          "stablehlo_map_count": 0,
+          "stablehlo_while_count": 0,
+          "top_level_helmholtz_solve_calls": 3,
+          "transform_invocations_per_apply": 6
+        }
+      },
+      "timing": {
+        "batched": {
+          "iqr_seconds": 2.6147463358938694e-05,
+          "median_seconds": 0.00019280798733234406,
+          "q1_seconds": 0.00018847952014766634,
+          "q3_seconds": 0.00021462698350660503,
+          "repetitions": 101,
+          "warmups_excluded": 10
+        },
+        "forced_sequential": {
+          "iqr_seconds": 1.3631011825054884e-05,
+          "median_seconds": 0.00018047000048682094,
+          "q1_seconds": 0.00017606848268769681,
+          "q3_seconds": 0.0001896994945127517,
+          "repetitions": 101,
+          "warmups_excluded": 10
+        },
+        "speedup_batched_over_forced_sequential": 0.9360089433211287
+      }
+    }
+  ],
+  "backend": "cpu",
+  "config": {
+    "apply_repetitions": 101,
+    "apply_warmups": 10,
+    "m_values": [
+      2,
+      4,
+      8
+    ],
+    "nx_values": [
+      512,
+      1024
+    ],
+    "solve_repetitions_1024": 3,
+    "solve_repetitions_512": 7,
+    "solve_warmups": 2,
+    "tolerances": [
+      0.01,
+      1e-08
+    ]
+  },
+  "devices": [
+    "TFRT_CPU_0"
+  ],
+  "maximum_relative_action_difference": 2.2159314732875047e-16,
+  "production_path": "jax.vmap over the static reference axis",
+  "provenance": {
+    "base_revision": "v1.2.1",
+    "base_revision_source": "describe-tags",
+    "repository_head": "39f40910839326d376f669d7d242d6ab9be56e08"
+  },
+  "reference_count_static_shape": 3,
+  "schema": "pme_dst_tau_blend_batching_audit_v1",
+  "solve_records": [],
+  "symbol_note": "laplacian_symbol and reference values are stored, but the (l,N) Helmholtz denominator is broadcast/recomputed inside each apply",
+  "symbols_precomputed": false
+}
