@@ -435,8 +435,8 @@ def measure_gmres_iterations(
     relative residual of that system,
     ``||P^-1 (-R - J delta)|| / ||P^-1 R||``, meet ``tol``.  This is the
     left-preconditioned residual, not the physical
-    ``||-R - J delta|| / ||R||``.  ``NKStats.lin_iters``, by contrast, records
-    only the configured budget in the current core solver.
+    ``||-R - J delta|| / ||R||``.  See ``NKStats.lin_iters`` for the core solver's
+    linear-iteration statistic.
     """
     linearization = build_pme_linearization(
         u_prev,

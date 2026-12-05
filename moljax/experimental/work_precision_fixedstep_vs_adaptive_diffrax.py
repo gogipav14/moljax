@@ -276,9 +276,8 @@ def integrate_backward_euler(
 
     ``nonlinear_rhs_evaluations`` counts calls implied by the core solver's
     initial residual, one residual per Newton step, and its statically bounded
-    line-search residual calls.  ``NKStats.lin_iters`` is retained separately
-    because current core GMRES reports its configured budget rather than a
-    converged Krylov count.
+    line-search residual calls.  See ``NKStats.lin_iters`` for the separately
+    recorded linear-iteration statistic.
     """
     n_steps = int(round((setup.t1 - setup.t0) / dt))
     state = setup.initial_state
