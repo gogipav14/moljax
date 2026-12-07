@@ -2016,8 +2016,10 @@ Source: `tau_blend_reproducibility.json`, `/mask_analysis_subset`,
 ## 10. Cost of the certificate, and a corrected claim
 
 The provisional matrix-free runtime estimator (`rate_bound_available=false`)
-records these cost ratios relative to one GMRES solve: {runtime_ratios}. These
-are not dense-certificate costs. An
+records these cost ratios relative to the archived GMRES medians:
+{runtime_ratios}. The probe timings were refreshed after the sparse-path fixes;
+the denominators remain the original work-precision timings. These are not
+dense-certificate costs. An
 earlier version of this report called the range a "fundamental evidence floor".
 That claim is withdrawn: no result here establishes a lower bound on the cost of
 certification, and an abstention is only the failure of a sufficient test. The

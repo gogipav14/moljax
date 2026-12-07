@@ -357,9 +357,10 @@ and the one-inverse mask differ by 0.005, a tie under the 0.05 tie rule. At
 `N = 1024, m = 4` no method certifies.
 
 **Conservatism.** The Lemma 1' bound is `1 + d j*`, with `j*` the smallest integer for
-which `C * prefactor * rho^(d j) <= 1e-8`. Against the measured `J_0` counts, it exceeds
-them by a factor of 2.5 (`N = 128, m = 2`, CFL blend: 25 against 10) to 14.6
-(`N = 1024, m = 8`, CFL blend: 553 against 38). The bounds are valid and conservative;
+which `C * prefactor * rho^(d j) <= 1e-8`. It bounds the left-preconditioned residual,
+so the comparator is the measured preconditioned `J_0` count. The bound exceeds that
+count by a factor of 2.78 (`N = 128, m = 2`, CFL blend: 25 against 9) to 16.76
+(`N = 1024, m = 8`, CFL blend: 553 against 33). The bounds are valid and conservative;
 they separate the methods in the measured order.
 
 ### Direct certificates for the regularized operator
@@ -479,12 +480,13 @@ Source: `tau_blend_reproducibility.json`, `/mask_analysis_subset`, `/drifted_E3_
 ## 10. Cost of the certificate, and a corrected claim
 
 The provisional matrix-free runtime estimator (`rate_bound_available=false`) records
-these cost ratios relative to one GMRES solve: `m = 2`: 13.9x, `m = 4`: 45.2x, `m = 8`:
-41.6x. These are not dense-certificate costs. An earlier version of this report called
-the range a "fundamental evidence floor". That claim is withdrawn: no result here
-establishes a lower bound on the cost of certification, and an abstention is only the
-failure of a sufficient test. The cost is a measured property of that implementation,
-not a dense-certificate complexity bound.
+these cost ratios relative to the archived GMRES medians: `m = 2`: 15.5x, `m = 4`:
+59.0x, `m = 8`: 64.5x. The probe timings were refreshed after the sparse-path fixes; the
+denominators remain the original work-precision timings. These are not dense-certificate
+costs. An earlier version of this report called the range a "fundamental evidence
+floor". That claim is withdrawn: no result here establishes a lower bound on the cost of
+certification, and an abstention is only the failure of a sufficient test. The cost is a
+measured property of that implementation, not a dense-certificate complexity bound.
 
 Source: `pme_dst_tau_blend_pseudospectral_runtime_estimator.json`, `/records/*/cost`
 [II.5].
@@ -688,7 +690,7 @@ Source: `pme_dst_tau_blend_batching_audit_{gpu,cpu}.json` [P7].
 ## II.5 Dense criterion and runtime estimator
 
 The legacy dense criterion used the public defaults on code that predates the 7
-certificate changes of Part I. It and the current rerun both use `N = 512`.
+certificate changes of Part I. Both archived runs use `N = 512`.
 
 | m | certified | rate | predicted iterations | GMRES |
 |---:|---|---:|---:|---:|
@@ -698,16 +700,17 @@ certificate changes of Part I. It and the current rerun both use `N = 512`.
 
 Source: `pme_dst_tau_blend_pseudospectral_criterion.json` [P8].
 
-The current-code rerun preserves every verdict. Old rate/predicted count to current
-rate/predicted count: `m = 2`: -- / -- to -- / --; `m = 4`: 0.79420796 / 104 to
+The archived rerun at `92e279e` preserves every legacy verdict. Legacy rate/predicted
+count to archived rerun: `m = 2`: -- / -- to -- / --; `m = 4`: 0.79420796 / 104 to
 0.79373709 / 104; `m = 8`: 0.93724655 / 368 to 0.93367218 / 352. Source:
-`pme_dst_tau_blend_pseudospectral_criterion_current.json`, `/records/*`.
+`pme_dst_tau_blend_pseudospectral_criterion_current.json`, `/provenance/repository_head`
+and `/records/*`.
 
 At `m = 2` the criterion abstains in both runs on the unmasked blend, as Part I's
-active-block certificate does. At `m = 4` and `8` it certifies, with current-code
+active-block certificate does. At `m = 4` and `8` it certifies, with archived
 predictions 6.93 and 20.7 times the measured counts. The provisional sparse estimator's
 costs are given in Part I, Section 10; none of its modes provides a rate bound. Its
-non-certification of the frozen mean at `m = 8`, at 0.332 times the cost of a solve, is
+non-certification of the frozen mean at `m = 8`, at 0.533 times the cost of a solve, is
 the failure of a sufficient test, not evidence that GMRES is slow.
 
 ## II.6 What changed from the previous version
