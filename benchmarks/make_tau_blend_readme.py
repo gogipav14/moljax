@@ -1315,7 +1315,8 @@ def render(results_dir: Path = RESULTS_DIR) -> str:
 
     certified = [row for row in cases if _selected(row)["certified"]]
     bounds_to_measured = [
-        _selected(row)["lemma1_full_operator_iteration_bound"] / row["gmres_J0"]["true_stop_count"]
+        _selected(row)["lemma1_full_operator_iteration_bound"]
+        / row["gmres_J0"]["preconditioned_stop_count"]
         for row in certified
     ]
     min_factor_row = certified[bounds_to_measured.index(min(bounds_to_measured))]
@@ -1867,14 +1868,15 @@ a tie under the {_fmt(configs['rate_tie_threshold'])} tie rule. At `N = 1024,
 m = 4` no method certifies.
 
 **Conservatism.** The Lemma 1' bound is `1 + d j*`, with `j*` the smallest
-integer for which `C * prefactor * rho^(d j) <= 1e-8`. Against the measured
-`J_0` counts, it exceeds them by a factor of {min(bounds_to_measured):.1f}
+integer for which `C * prefactor * rho^(d j) <= 1e-8`. It bounds the
+left-preconditioned residual, so the comparator is the measured preconditioned
+`J_0` count. The bound exceeds that count by a factor of {min(bounds_to_measured):.2f}
 (`N = {min_factor_row['nx']}, m = {min_factor_row['m']}`, CFL blend:
 {_selected(min_factor_row)['lemma1_full_operator_iteration_bound']} against
-{min_factor_row['gmres_J0']['true_stop_count']}) to {max(bounds_to_measured):.1f}
+{min_factor_row['gmres_J0']['preconditioned_stop_count']}) to {max(bounds_to_measured):.2f}
 (`N = {max_factor_row['nx']}, m = {max_factor_row['m']}`, CFL blend:
 {_selected(max_factor_row)['lemma1_full_operator_iteration_bound']} against
-{max_factor_row['gmres_J0']['true_stop_count']}). The bounds are valid and
+{max_factor_row['gmres_J0']['preconditioned_stop_count']}). The bounds are valid and
 conservative; they separate the methods in the measured order.
 
 ### Direct certificates for the regularized operator
