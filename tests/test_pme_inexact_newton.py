@@ -73,7 +73,9 @@ def test_inexact_newton_gmres_breakdown_is_relative_to_the_column_scale() -> Non
 @pytest.mark.parametrize(("start", "backtracks", "step_length"), [(0.9, 0, 1.0), (0.5, 1, 0.5)])
 def test_line_search_tests_full_step_and_final_halving(start, backtracks, step_length):
     class Cubic:
-        previous_state = jnp.array([start])
+        dt = 0.02
+        grid = NodeCenteredDirichletGrid.uniform(8, -1.0, 1.0)
+        previous_state = jnp.full((grid.nx,), start)
 
         def residual(self, state):
             return state**3 - 1.0

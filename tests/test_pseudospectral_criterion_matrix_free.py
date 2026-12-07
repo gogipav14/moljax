@@ -12,6 +12,7 @@ import pytest
 
 from moljax.conditioning import LinearizedOperator
 from moljax.experimental.pseudospectral_criterion_matrix_free import (
+    _CachedSigmaEstimator,
     assess_targeted_pseudospectral_connectivity,
     estimate_sigma_min_matrix_free,
     matrix_free_ritz_values,
@@ -150,9 +151,21 @@ def test_tiny_distinct_shifts_do_not_share_cache_entries() -> None:
 
 def test_shifted_norm_avoids_cancellation_in_normal_rayleigh_quotient() -> None:
     matrix = jnp.array([[1.0, 1.0], [1.0, 1.0 + 2.0**-48]])
-    operator = LinearizedOperator(lambda v: matrix @ v, lambda v: matrix @ v, 2)
-    result = estimate_sigma_min_matrix_free(operator, 0.0j, arnoldi_steps=2, operator_norm_scale=2.1)
-    assert result.estimate >= 2.0**-49 * (1.0 - 1.0e-14)
+    products = []
+
+    def forward(vector):
+        product = matrix @ vector
+        products.append(product)
+        return product
+
+    operator = LinearizedOperator(forward, lambda v: matrix @ v, 2)
+    estimator = _CachedSigmaEstimator(
+        operator, arnoldi_steps=2, operator_norm_scale=2.1, seed=20261025,
+        maximum_evaluations=1, guard_rounding=True,
+    )
+    result = estimator.evaluate(0.0j)
+    assert result.estimate == float(jnp.linalg.norm(products[-1]))
+    assert estimator.path_value(result) >= 2.0**-49
 
 
 def test_certification_checks_the_supplied_adjoint() -> None:
