@@ -170,6 +170,7 @@ def estimate_sigma_min_matrix_free(
     if propack_max_iterations < 1:
         raise ValueError("propack_max_iterations must be positive")
 
+    shifted_scale = (operator_norm_scale + abs(complex(point))) ** 2
     if refine_with_propack:
         forward_applications = 0
         adjoint_applications = 0
@@ -216,7 +217,7 @@ def estimate_sigma_min_matrix_free(
                 forward = shifted_forward(vector)
                 normal = shifted_adjoint(forward)
                 estimate = float(np.linalg.norm(forward))
-                rayleigh = estimate**2
+                rayleigh = estimate * estimate
                 residual = float(np.linalg.norm(normal - rayleigh * vector))
                 elapsed = perf_counter() - started
                 pairs = min(forward_applications, adjoint_applications)
@@ -226,7 +227,7 @@ def estimate_sigma_min_matrix_free(
                     squared_rayleigh_quotient=rayleigh,
                     normal_residual_norm=residual,
                     solver="propack",
-                    converged=True,
+                    converged=bool(residual <= propack_tolerance * shifted_scale),
                     arnoldi_steps=0,
                     forward_applications=forward_applications,
                     adjoint_applications=adjoint_applications,
@@ -235,7 +236,6 @@ def estimate_sigma_min_matrix_free(
                     elapsed_seconds=elapsed,
                 )
 
-    shifted_scale = (operator_norm_scale + abs(complex(point))) ** 2
 
     def transformed_action(vector: jax.Array) -> jax.Array:
         normal = _normal_action(operator, point, vector)
@@ -258,7 +258,7 @@ def estimate_sigma_min_matrix_free(
     forward = complex(point) * vector - operator.matvec(vector)
     normal_vector = complex(point).conjugate() * forward - operator.matvec_adjoint(forward)
     estimate = float(jnp.linalg.norm(forward))
-    rayleigh = estimate**2
+    rayleigh = estimate * estimate
     residual = float(jnp.linalg.norm(normal_vector - rayleigh * vector))
     elapsed = perf_counter() - started
     pairs = int(hessenberg.shape[1]) + 1
@@ -268,7 +268,7 @@ def estimate_sigma_min_matrix_free(
         squared_rayleigh_quotient=rayleigh,
         normal_residual_norm=residual,
         solver="normal_arnoldi",
-        converged=True,
+        converged=bool(residual <= 1.0e-8 * shifted_scale),
         arnoldi_steps=int(hessenberg.shape[1]),
         forward_applications=pairs,
         adjoint_applications=pairs,

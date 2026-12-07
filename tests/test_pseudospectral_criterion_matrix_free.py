@@ -169,3 +169,11 @@ def test_certification_checks_the_supplied_adjoint() -> None:
             arnoldi_steps=2,
             operator_norm_scale=4.0,
         )
+
+
+def test_truncated_arnoldi_does_not_claim_converged() -> None:
+    matrix = jnp.eye(8) + jnp.eye(8, k=1) - jnp.eye(8, k=-1)
+    operator = LinearizedOperator(lambda v: matrix @ v, lambda v: matrix.T @ v, 8)
+    result = estimate_sigma_min_matrix_free(operator, 0.0j, arnoldi_steps=2, operator_norm_scale=3.0)
+    assert not result.converged
+    assert result.normal_residual_norm > 1.0e-8 * 3.0**2
