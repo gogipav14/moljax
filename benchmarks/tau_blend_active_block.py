@@ -578,6 +578,7 @@ def main() -> None:
     ]
     rows: list[dict[str, Any]] = []
     full: list[dict[str, Any]] = []
+    previous = {}
     if args.resume and args.output.is_file():
         previous = json.loads(args.output.read_text())
         rows = previous.get("cases", [])
@@ -656,11 +657,12 @@ def main() -> None:
         payload = {
             "schema": "tau_blend_active_block_v1",
             "configuration": configuration,
+            "provenance": benchmark_provenance(__file__, perf_counter() - started),
+            **previous,
             "cases": rows,
             "direct_regularized_full_MJ_certificates": full,
             "decision_summary": decision_summary(rows),
             "ordering_check": ordering_check(rows),
-            "provenance": benchmark_provenance(__file__, perf_counter() - started),
         }
         write_json(args.output, _json_ready(payload))
 
@@ -719,7 +721,8 @@ def main() -> None:
             if 2 in args.m and nx not in completed_full:
                 full.append(full_regularized_certificate(nx))
                 checkpoint()
-    checkpoint()
+    if not args.output.is_file():
+        checkpoint()
 
 
 if __name__ == "__main__":

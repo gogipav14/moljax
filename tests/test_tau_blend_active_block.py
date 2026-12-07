@@ -333,3 +333,19 @@ def test_null_preconditioned_rhs_is_not_true_residual_convergence() -> None:
     assert result["true_stop_count"] is None
     assert result["secondary_ratio"] == 1.0
     assert result["breakdown"] and not result["converged"]
+
+
+
+def test_resume_complete_checkpoint_does_not_write(tmp_path: Path, monkeypatch) -> None:
+    source = Path(audit.__file__).parent / "results" / "tau_blend_active_block.json"
+    output = tmp_path / source.name
+    original = source.read_bytes()
+    output.write_bytes(original)
+    monkeypatch.setattr(sys, "argv", ["tau_blend_active_block.py", "--resume", "--output", str(output)])
+
+    def reject_write(*args, **kwargs):
+        pytest.fail("a complete checkpoint should not be rewritten")
+
+    monkeypatch.setattr(audit, "write_json", reject_write)
+    audit.main()
+    assert output.read_bytes() == original
