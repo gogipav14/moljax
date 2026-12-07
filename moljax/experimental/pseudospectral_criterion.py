@@ -180,7 +180,7 @@ def _sample_sigma_min_grid(
         # SciPy/NumPy stacks.  Repeated SciPy calls and batched drivers retain
         # gigabytes over the refined fallback grids.  The minima agree to the
         # existing SVD backward-error allowance (3e-15 in the stress check).
-        return float(np.linalg.svdvals(point * identity - matrix)[-1])
+        return float(np.linalg.svd(point * identity - matrix, compute_uv=False)[-1])
 
     started = perf_counter()
     evaluations = 0

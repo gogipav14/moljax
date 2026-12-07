@@ -502,3 +502,12 @@ def test_complex_matrix_does_not_reflect_nearly_real_samples() -> None:
     values, count, _ = _sample_sigma_min_grid(matrix, real, imag)
     np.testing.assert_array_equal(values[:, 0], np.array([0.0, 1.0e-13, 2.0e-13]))
     assert count == _sigma_min_evaluation_count(matrix, real, imag) == 3
+
+
+
+def test_dense_sampling_works_without_numpy_svdvals(monkeypatch) -> None:
+    monkeypatch.delattr(np.linalg, "svdvals", raising=False)
+    grid = np.array([-1.0, 0.0, 1.0])
+    values, count, _ = _sample_sigma_min_grid(np.array([[2.0]]), grid, grid)
+    np.testing.assert_allclose(values, np.abs(grid[None, :] + 1j * grid[:, None] - 2))
+    assert count == 6
