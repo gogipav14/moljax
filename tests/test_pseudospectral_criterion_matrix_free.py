@@ -128,3 +128,21 @@ def test_near_zero_separated_spectrum_is_not_certified() -> None:
     assert not result.certified
     assert result.verdict == "not_certified"
     assert not result.window_nonempty
+
+
+def test_tiny_distinct_shifts_do_not_share_cache_entries() -> None:
+    entries = [6.0e-16, 2.0e-15]
+    result = assess_targeted_pseudospectral_connectivity(
+        _diagonal_operator(entries),
+        entries,
+        spectrum_source="exact test spectrum",
+        spectrum_complete=True,
+        exact_spectrum_points=True,
+        epsilon_zero_lower_bound=entries[0],
+        arnoldi_steps=2,
+        operator_norm_scale=entries[1],
+        refine_origin_with_propack=False,
+    )
+    assert result.sigma_min_evaluations >= 2
+    assert not result.certified
+    assert not result.window_nonempty

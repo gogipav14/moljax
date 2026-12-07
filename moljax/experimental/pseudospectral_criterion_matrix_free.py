@@ -362,7 +362,7 @@ class _CachedSigmaEstimator:
     @staticmethod
     def _key(point: complex) -> tuple[float, float]:
         value = complex(point)
-        return round(value.real, 15), round(value.imag, 15)
+        return value.real, value.imag
 
     def add_exact_zero(self, point: complex) -> None:
         self.cache[self._key(point)] = MatrixFreeSigmaMinResult(
@@ -418,7 +418,9 @@ def _path_below_level(
         return False
     if _interval_upper(first, second) <= level:
         return True
-    midpoint = 0.5 * (first[0] + second[0])
+    midpoint = 0.5 * first[0] + 0.5 * second[0]
+    if midpoint == first[0] or midpoint == second[0]:
+        return None
     result = estimator.evaluate(midpoint)
     if result is None:
         return None
