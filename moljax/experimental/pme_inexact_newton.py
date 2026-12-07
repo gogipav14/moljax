@@ -373,17 +373,14 @@ def solve_pme_inexact_newton(
 
         jacobian_update = jax.block_until_ready(problem.jacobian_action(state, update))
         step_length = 1.0
-        accepted_state = state + update
-        accepted_residual = jax.block_until_ready(problem.residual(accepted_state))
-        accepted_norm = float(jnp.linalg.norm(accepted_residual))
-        for _ in range(controls.max_backtracks):
+        for _ in range(controls.max_backtracks + 1):
+            accepted_state = state + step_length * update
+            accepted_residual = jax.block_until_ready(problem.residual(accepted_state))
+            accepted_norm = float(jnp.linalg.norm(accepted_residual))
             target = (1.0 - controls.armijo_constant * step_length) * residual_norm_before
             if accepted_norm <= target:
                 break
             step_length *= controls.backtrack_factor
-            accepted_state = state + step_length * update
-            accepted_residual = jax.block_until_ready(problem.residual(accepted_state))
-            accepted_norm = float(jnp.linalg.norm(accepted_residual))
         else:
             raise RuntimeError(
                 f"Newton line search failed for method={method} at iteration={iteration}"
