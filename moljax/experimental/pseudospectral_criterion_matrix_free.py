@@ -39,7 +39,7 @@ import numpy as np
 import scipy.sparse.linalg
 
 from moljax._precision import require_x64
-from moljax.conditioning import LinearizedOperator, arnoldi, ritz_values
+from moljax.conditioning import LinearizedOperator, adjoint_identity, arnoldi, ritz_values
 
 
 @dataclass(frozen=True)
@@ -544,6 +544,13 @@ def assess_targeted_pseudospectral_connectivity(
         spectrum_complete and exact_spectrum_points and epsilon_zero_lower_bound is not None
     )
     started = perf_counter()
+    adjoint_pairs = 0
+    if prerequisite_complete:
+        mismatch = adjoint_identity(operator, jax.random.PRNGKey(seed), operator.n)
+        tolerance = 128.0 * np.finfo(float).eps * operator_norm_scale
+        if not np.isfinite(mismatch) or mismatch > tolerance:
+            raise ValueError("matrix-free adjoint failed the inner-product check")
+        adjoint_pairs = 1
     estimator = _CachedSigmaEstimator(
         operator,
         arnoldi_steps=arnoldi_steps,
@@ -659,8 +666,8 @@ def assess_targeted_pseudospectral_connectivity(
         bisection_iterations=bisection_iterations,
         sigma_min_evaluations=len(results),
         arnoldi_steps_per_evaluation=arnoldi_steps,
-        forward_adjoint_pairs=sum(result.forward_adjoint_pairs for result in results),
-        operator_applications=sum(result.operator_applications for result in results),
+        forward_adjoint_pairs=adjoint_pairs + sum(result.forward_adjoint_pairs for result in results),
+        operator_applications=2 * adjoint_pairs + sum(result.operator_applications for result in results),
         elapsed_seconds=perf_counter() - started,
         rate_bound_available=False,
         rate_bound_reason=(

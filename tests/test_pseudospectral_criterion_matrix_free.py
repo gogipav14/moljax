@@ -153,3 +153,19 @@ def test_shifted_norm_avoids_cancellation_in_normal_rayleigh_quotient() -> None:
     operator = LinearizedOperator(lambda v: matrix @ v, lambda v: matrix @ v, 2)
     result = estimate_sigma_min_matrix_free(operator, 0.0j, arnoldi_steps=2, operator_norm_scale=2.1)
     assert result.estimate >= 2.0**-49 * (1.0 - 1.0e-14)
+
+
+def test_certification_checks_the_supplied_adjoint() -> None:
+    good = _diagonal_operator([1.0, 4.0])
+    wrong = LinearizedOperator(good.matvec, lambda v: -good.matvec_adjoint(v), good.n)
+    with pytest.raises(ValueError, match="adjoint failed"):
+        assess_targeted_pseudospectral_connectivity(
+            wrong,
+            [1.0, 4.0],
+            spectrum_source="exact test spectrum",
+            spectrum_complete=True,
+            exact_spectrum_points=True,
+            epsilon_zero_lower_bound=1.0,
+            arnoldi_steps=2,
+            operator_norm_scale=4.0,
+        )
