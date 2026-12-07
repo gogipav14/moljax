@@ -6,7 +6,7 @@
       "base_revision": "v1.2.1",
       "base_revision_source": "describe-tags",
       "command_line": [
-        "/home/gogip/MOL-FFT-JAX/venv/bin/python",
+        "python",
         "benchmarks/tau_blend_cfl_fidelity.py"
       ],
       "config": {
@@ -103,7 +103,7 @@
       "base_revision": "v1.2.1",
       "base_revision_source": "describe-tags",
       "command_line": [
-        "/home/gogip/MOL-FFT-JAX/venv/bin/python",
+        "python",
         "benchmarks/tau_blend_mask_analysis.py"
       ],
       "config": {

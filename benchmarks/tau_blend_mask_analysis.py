@@ -584,7 +584,7 @@ def provenance(config: Any) -> dict[str, Any]:
     return {
         **provenance_revisions(),
         "working_tree_clean": status.strip() == "",
-        "command_line": [sys.executable, *sys.argv],
+        "command_line": ["python", *sys.argv],
         "python": sys.version,
         "platform": platform.platform(),
         "numpy": np.__version__,

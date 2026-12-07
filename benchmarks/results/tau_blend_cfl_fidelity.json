@@ -6,7 +6,7 @@
   "base_revision_source": "describe-tags",
   "working_tree_clean": false,
   "command_line": [
-   "/home/gogip/MOL-FFT-JAX/venv/bin/python",
+   "python",
    "benchmarks/tau_blend_cfl_fidelity.py"
   ],
   "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
