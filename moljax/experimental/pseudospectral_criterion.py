@@ -124,6 +124,7 @@ class _PolynomialSearch:
     touched_domain_boundary: bool
     largest_boundary_envelope_epsilon: float | None
     minimum_origin_only_contour_bound: float | None
+    invalid_contour: str | None = None
 
 
 def materialize_dense_operator(matvec: Matvec, n: int) -> np.ndarray:
@@ -180,7 +181,10 @@ def _sample_sigma_min_grid(
         # SciPy/NumPy stacks.  Repeated SciPy calls and batched drivers retain
         # gigabytes over the refined fallback grids.  The minima agree to the
         # existing SVD backward-error allowance (3e-15 in the stress check).
-        return float(np.linalg.svd(point * identity - matrix, compute_uv=False)[-1])
+        value = float(np.linalg.svd(point * identity - matrix, compute_uv=False)[-1])
+        if not np.isfinite(value):
+            raise np.linalg.LinAlgError("non-finite shifted singular value")
+        return value
 
     started = perf_counter()
     evaluations = 0
@@ -815,13 +819,13 @@ def _predicted_iterations(
     degree: int,
     tolerance: float,
 ) -> int | None:
-    if not 0.0 <= block_factor < 1.0 or prefactor <= 0.0:
+    if not 0.0 <= block_factor < 1.0 or not 0.0 < prefactor < float("inf"):
         return None
     if prefactor <= tolerance:
         return 0
     if block_factor == 0.0:
         return degree
-    blocks = max(0, ceil(log(tolerance / prefactor) / log(block_factor)))
+    blocks = max(0, ceil((log(tolerance) - log(prefactor)) / log(block_factor)))
     return degree * blocks
 
 
@@ -864,6 +868,7 @@ def _search_polynomial_certificate(
     touched_domain_boundary = False
     boundary_envelope_epsilons: list[float] = []
     fractions = np.linspace(0.15, 0.9, epsilon_samples)
+    invalid_contour = None
     for fraction in fractions:
         epsilon = eps_connect_upper + float(fraction) * gap
         envelope_epsilon = epsilon + interpolation_allowance
@@ -900,13 +905,18 @@ def _search_polynomial_certificate(
             imag_grid,
             sample_error,
         )
-        if contour_floor <= 0.0:
+        if not 0.0 < contour_floor < float("inf"):
+            if not np.isfinite(contour_floor):
+                invalid_contour = "nonfinite_contour_floor"
             continue
         # Cauchy's integral over Gamma gives the Trefethen-type bound
         # L(Gamma) / (2 pi min_Gamma sigma_min).  The resolvent floor is
         # proven on the whole contour, not assumed from the level epsilon.  A
         # Crouzeix constant belongs to functional calculus over W(A), not here.
         prefactor = arc_length / (2.0 * pi * contour_floor)
+        if not 0.0 < prefactor < float("inf"):
+            invalid_contour = "invalid_contour_prefactor"
+            continue
         for degree in polynomial_degrees:
             constraint_limit = max_constraint_points
             if constraint_limit is None and degree > 20:
@@ -980,6 +990,7 @@ def _search_polynomial_certificate(
             touched_domain_boundary,
             max(boundary_envelope_epsilons, default=None),
             minimum_origin_only,
+            invalid_contour,
         )
     candidate = min(
         candidates,
@@ -1070,6 +1081,48 @@ def _sigma_min_evaluation_count(
     return int(real_grid.size * imag_grid.size)
 
 
+def _sampling_abstention(dimension: int, tolerance: float) -> PseudospectralCriterionResult:
+    return PseudospectralCriterionResult(
+        certified=False,
+        reason="sigma_min_sampling_failed",
+        matrix_dimension=dimension,
+        epsilon_zero=0.0,
+        eps_connect_grid=float("inf"),
+        eps_connect_upper=float("inf"),
+        selected_epsilon=None,
+        polynomial_degree=None,
+        polynomial_envelope_epsilon=None,
+        polynomial_constraint_point_count=None,
+        polynomial_sampled_max_modulus=None,
+        polynomial_effective_rate=None,
+        polynomial_coefficients=(),
+        theorem_prefactor=None,
+        target_tolerance=tolerance,
+        predicted_iterations=None,
+        component_grid_point_count=None,
+        contour_arc_length_grid=None,
+        contour_sigma_min_lower_bound=None,
+        contour_modulus_bound=None,
+        contour_modulus_bound_origin_only=None,
+        minimum_origin_only_contour_bound=None,
+        contour_edge_count=None,
+        polynomial_lipschitz_bound=None,
+        real_grid=(),
+        imag_grid=(),
+        sigma_min_grid=(),
+        domain_real_min=0.0,
+        domain_real_max=0.0,
+        domain_imag_min=0.0,
+        domain_imag_max=0.0,
+        grid_points_per_axis=0,
+        grid_spacing_real=0.0,
+        grid_spacing_imag=0.0,
+        sigma_min_evaluations=0,
+        sigma_min_seconds=0.0,
+        polynomial_search_seconds=0.0,
+    )
+
+
 def assess_dense_pseudospectral_criterion(
     matrix: np.ndarray,
     *,
@@ -1093,19 +1146,22 @@ def assess_dense_pseudospectral_criterion(
     if not 0.0 < target_tolerance < 1.0:
         raise ValueError("target_tolerance must lie in (0, 1)")
 
-    eigenvalues = scipy.linalg.eigvals(square, check_finite=False)
-    real_min, real_max, imag_min, imag_max = _pseudospectral_domain(
-        eigenvalues,
-        domain_padding_fraction,
-    )
-    original_domain = (real_min, real_max, imag_min, imag_max)
-    real_grid = np.linspace(real_min, real_max, grid_points_per_axis)
-    imag_grid = np.linspace(imag_min, imag_max, grid_points_per_axis)
-    sigma_min, evaluations, sigma_seconds = _sample_sigma_min_grid(
-        square,
-        real_grid,
-        imag_grid,
-    )
+    try:
+        eigenvalues = scipy.linalg.eigvals(square, check_finite=False)
+        real_min, real_max, imag_min, imag_max = _pseudospectral_domain(
+            eigenvalues,
+            domain_padding_fraction,
+        )
+        original_domain = (real_min, real_max, imag_min, imag_max)
+        real_grid = np.linspace(real_min, real_max, grid_points_per_axis)
+        imag_grid = np.linspace(imag_min, imag_max, grid_points_per_axis)
+        sigma_min, evaluations, sigma_seconds = _sample_sigma_min_grid(
+            square,
+            real_grid,
+            imag_grid,
+        )
+    except np.linalg.LinAlgError:
+        return _sampling_abstention(square.shape[0], target_tolerance)
     seeds, maximum_seed_distance = _eigenvalue_seed_indices(
         real_grid,
         imag_grid,
@@ -1118,8 +1174,14 @@ def assess_dense_pseudospectral_criterion(
         eps_connect_grid + 0.5 * max(dx, dy),
         maximum_seed_distance,
     )
-    epsilon_zero = dense_sigma_min(square, 0.0)
-    operator_norm = float(scipy.linalg.svdvals(square, check_finite=False)[0])
+    try:
+        epsilon_zero = dense_sigma_min(square, 0.0)
+        operator_norm = float(scipy.linalg.svdvals(square, check_finite=False)[0])
+    except np.linalg.LinAlgError:
+        return _sampling_abstention(square.shape[0], target_tolerance)
+
+    if not np.isfinite(epsilon_zero) or not np.isfinite(operator_norm):
+        return _sampling_abstention(square.shape[0], target_tolerance)
 
     def sample_error_for_grid(real_values: np.ndarray, imag_values: np.ndarray) -> float:
         # Backward-error allowance for each sampled sigma_min(z I - A).
@@ -1175,11 +1237,14 @@ def assess_dense_pseudospectral_criterion(
         seconds_per_evaluation = sigma_seconds / max(evaluations, 1)
         estimated_total_seconds = sigma_seconds + fallback_evaluations * seconds_per_evaluation
         if estimated_total_seconds <= 4.0 * 60.0 * 60.0:
-            fallback_sigma, fallback_count, fallback_seconds = _sample_sigma_min_grid(
-                square,
-                expanded_real,
-                expanded_imag,
-            )
+            try:
+                fallback_sigma, fallback_count, fallback_seconds = _sample_sigma_min_grid(
+                    square,
+                    expanded_real,
+                    expanded_imag,
+                )
+            except np.linalg.LinAlgError:
+                return _sampling_abstention(square.shape[0], target_tolerance)
             fallback_seeds, fallback_seed_distance = _eigenvalue_seed_indices(
                 expanded_real,
                 expanded_imag,
@@ -1243,7 +1308,7 @@ def assess_dense_pseudospectral_criterion(
         reason = "spectrum connectivity reaches the origin-exclusion threshold"
     elif candidate is None:
         certified = False
-        reason = fallback_reason or (
+        reason = search.invalid_contour or fallback_reason or (
             "the connected window has no polynomial with a proven contour bound below one"
         )
     else:

@@ -20,6 +20,7 @@ from moljax.experimental.pseudospectral_criterion import (
     _contour_sigma_min_lower_bound,
     _fit_polynomial,
     _horner_modulus_upper,
+    _predicted_iterations,
     _sample_sigma_min_grid,
     _sigma_min_evaluation_count,
     _translate_polynomial_to_contour_center,
@@ -511,3 +512,23 @@ def test_dense_sampling_works_without_numpy_svdvals(monkeypatch) -> None:
     values, count, _ = _sample_sigma_min_grid(np.array([[2.0]]), grid, grid)
     np.testing.assert_allclose(values, np.abs(grid[None, :] + 1j * grid[:, None] - 2))
     assert count == 6
+
+
+
+def test_iteration_count_handles_subnormal_tolerance() -> None:
+    assert _predicted_iterations(10.0, 0.5, 2, np.nextafter(0.0, 1.0)) >= 2148
+    assert _predicted_iterations(float("inf"), 0.5, 2, 1.0e-8) is None
+
+
+@pytest.mark.parametrize("event", ["nonfinite", "svd_failure"])
+def test_dense_assessment_abstains_when_sampling_fails(monkeypatch, event) -> None:
+    def bad_svd(*args, **kwargs):
+        if event == "svd_failure":
+            raise np.linalg.LinAlgError("SVD did not converge")
+        return np.array([np.nan])
+
+    monkeypatch.setattr(np.linalg, "svd", bad_svd)
+    result = assess_dense_pseudospectral_criterion(np.eye(2), grid_points_per_axis=5)
+    assert not result.certified
+    assert result.reason == "sigma_min_sampling_failed"
+    assert result.predicted_iterations is None
