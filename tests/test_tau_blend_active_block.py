@@ -26,6 +26,7 @@ from moljax.experimental.tau_blend_active_block import (
     DenseFovDisk,
     emulate_merged_policy,
     extract_active_block,
+    lemma1_iteration_bound,
     lemma6_tail_lower_bound,
     true_residual_gmres,
 )
@@ -306,3 +307,18 @@ def test_single_grid_refresh_truncates_later_entries_and_uses_all_degrees(monkey
     )
     with pytest.raises(RuntimeError, match="selected certificate lost"):
         audit.refresh_case_grid(refreshed, 121)
+
+
+
+@pytest.mark.parametrize("row", [0, 1])
+def test_lemma1_refuses_nonidentity_inactive_columns(row: int) -> None:
+    operator = np.eye(2)
+    operator[row, 0] += 0.1
+    blocks = extract_active_block(operator, np.array([True, False]))
+    assert lemma1_iteration_bound(
+        polynomial_degree=4,
+        contour_modulus_bound=0.25,
+        theorem_prefactor=1.0,
+        blocks=blocks,
+        target_tolerance=1.0e-8,
+    ) is None

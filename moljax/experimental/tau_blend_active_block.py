@@ -116,12 +116,14 @@ def lemma1_iteration_bound(
     polynomial_degree: int,
     contour_modulus_bound: float,
     theorem_prefactor: float,
-    block_constant: float,
+    blocks: ActiveBlockDecomposition,
     target_tolerance: float,
 ) -> int | None:
-    """Return the Lemma 1' full-operator iteration bound, including its first step."""
+    """Return the Lemma 1' bound only for exact inactive identity columns."""
+    if np.any(blocks.E) or np.any(blocks.F):
+        return None
     factor = float(contour_modulus_bound)
-    combined = float(block_constant) * float(theorem_prefactor)
+    combined = blocks.lemma1_constant * float(theorem_prefactor)
     if factor < 0.0 or factor >= 1.0 or combined < 0.0 or target_tolerance <= 0.0:
         return None
     if combined <= target_tolerance:

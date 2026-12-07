@@ -40,6 +40,7 @@ from moljax.experimental.pseudospectral_criterion import (
     assess_dense_pseudospectral_criterion,
 )
 from moljax.experimental.tau_blend_active_block import (
+    ActiveBlockDecomposition,
     dense_exact_support_fov,
     emulate_merged_policy,
     extract_active_block,
@@ -105,10 +106,10 @@ def _spectrum(matrix: np.ndarray) -> dict[str, Any]:
     }
 
 
-def _certificate_summary(result, wall_seconds: float, block_constant: float | None) -> dict:
+def _certificate_summary(result, wall_seconds: float, blocks: ActiveBlockDecomposition | None) -> dict:
     predicted = None
     if (
-        block_constant is not None
+        blocks is not None
         and result.polynomial_degree is not None
         and result.contour_modulus_bound is not None
         and result.theorem_prefactor is not None
@@ -117,12 +118,13 @@ def _certificate_summary(result, wall_seconds: float, block_constant: float | No
             polynomial_degree=result.polynomial_degree,
             contour_modulus_bound=result.contour_modulus_bound,
             theorem_prefactor=result.theorem_prefactor,
-            block_constant=block_constant,
+            blocks=blocks,
             target_tolerance=1.0e-8,
         )
+    invalid_block = result.certified and blocks is not None and predicted is None
     return {
-        "certified": bool(result.certified),
-        "reason": result.reason,
+        "certified": bool(result.certified and not invalid_block),
+        "reason": "active-block assumptions not met" if invalid_block else result.reason,
         "grid": result.grid_points_per_axis,
         "degree": result.polynomial_degree,
         "rho": result.polynomial_effective_rate,
@@ -148,7 +150,7 @@ def _certificate_summary(result, wall_seconds: float, block_constant: float | No
 def _certificate_ladder(
     matrix: np.ndarray,
     *,
-    block_constant: float | None,
+    blocks: ActiveBlockDecomposition | None,
     first_grid: int = 121,
 ) -> list[dict[str, Any]]:
     # Match the archived B0 certificate protocol exactly.  The B0 scratch
@@ -189,8 +191,8 @@ def _certificate_ladder(
         )
         wall = perf_counter() - started
         accumulated += wall
-        rows.append(_certificate_summary(result, wall, block_constant))
-        if result.certified:
+        rows.append(_certificate_summary(result, wall, blocks))
+        if rows[-1]["certified"]:
             break
     return rows
 
@@ -238,7 +240,7 @@ def analyze_case(nx: int, m: int, method: str) -> dict[str, Any]:
     )
     y_ladder = _certificate_ladder(
         blocks0.Y,
-        block_constant=blocks0.lemma1_constant,
+        blocks=blocks0,
     )
     selected = next((row for row in y_ladder if row["certified"]), y_ladder[-1])
     disk_policy = emulate_merged_policy(mj, fov_mj)
@@ -297,7 +299,7 @@ def full_regularized_certificate(nx: int) -> dict[str, Any]:
         "references": [float(value) for value in references],
         "certificate_ladder": _certificate_ladder(
             matrix,
-            block_constant=None,
+            blocks=None,
             first_grid=first_grid,
         ),
     }
@@ -345,7 +347,7 @@ def refresh_case_protocol(row: dict[str, Any]) -> dict[str, Any]:
         ladder[selected_index] = _certificate_summary(
             result,
             perf_counter() - started,
-            blocks0.lemma1_constant,
+            blocks0,
         )
     row["Y_certificate_selected"] = next(
         (item for item in ladder if item["certified"]),
@@ -377,13 +379,13 @@ def refresh_case_grid(row: dict[str, Any], grid: int) -> dict[str, Any]:
             f"selected certificate lost at {(row['nx'], row['m'], row['method'], grid)}"
         )
     wall = perf_counter() - started
-    ladder[index] = _certificate_summary(result, wall, blocks.lemma1_constant)
+    ladder[index] = _certificate_summary(result, wall, blocks)
     ladder[index]["recomputation"] = {
         "status": "recomputed",
         "utc_date": datetime.now(timezone.utc).date().isoformat(),
         **benchmark_provenance(__file__, wall),
     }
-    if result.certified:
+    if ladder[index]["certified"]:
         del ladder[index + 1 :]
     row["Y_certificate_selected"] = next(
         (entry for entry in ladder if entry["certified"]), ladder[-1]
