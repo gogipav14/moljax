@@ -322,3 +322,14 @@ def test_lemma1_refuses_nonidentity_inactive_columns(row: int) -> None:
         blocks=blocks,
         target_tolerance=1.0e-8,
     ) is None
+
+
+
+def test_null_preconditioned_rhs_is_not_true_residual_convergence() -> None:
+    result = true_residual_gmres(
+        np.diag([1.0, 0.0]), np.eye(2), np.array([0.0, 1.0]), tolerance=1.0e-8
+    )
+    assert result["preconditioned_stop_count"] == 0
+    assert result["true_stop_count"] is None
+    assert result["secondary_ratio"] == 1.0
+    assert result["breakdown"] and not result["converged"]

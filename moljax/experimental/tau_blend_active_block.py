@@ -165,12 +165,15 @@ def unrestarted_gmres(
         "checkpoints": {},
     }
     if beta == 0.0:
+        secondary_ratio = float(np.any(secondary[1])) if secondary is not None else 0.0
+        secondary_converged = secondary_ratio <= tolerance
         result.update(
             iterations_primary=0,
-            iterations_secondary=0,
+            iterations_secondary=0 if secondary_converged else None,
+            breakdown=not secondary_converged,
             x=np.zeros(dimension),
             primary_ratio=0.0,
-            secondary_ratio=0.0,
+            secondary_ratio=secondary_ratio,
         )
         return result
     if secondary is not None:
