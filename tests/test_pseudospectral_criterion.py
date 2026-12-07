@@ -20,6 +20,8 @@ from moljax.experimental.pseudospectral_criterion import (
     _contour_sigma_min_lower_bound,
     _fit_polynomial,
     _horner_modulus_upper,
+    _sample_sigma_min_grid,
+    _sigma_min_evaluation_count,
     _translate_polynomial_to_contour_center,
     assess_dense_pseudospectral_criterion,
     dense_sigma_min,
@@ -490,3 +492,13 @@ def test_origin_eigenvalue_fails_closed() -> None:
     assert result.epsilon_zero == pytest.approx(0.0, abs=1.0e-14)
     assert result.selected_epsilon is None
     assert result.predicted_iterations is None
+
+
+
+def test_complex_matrix_does_not_reflect_nearly_real_samples() -> None:
+    matrix = np.array([[1.0 - 1.0e-13j]])
+    real = np.array([1.0])
+    imag = np.array([-1.0e-13, 0.0, 1.0e-13])
+    values, count, _ = _sample_sigma_min_grid(matrix, real, imag)
+    np.testing.assert_array_equal(values[:, 0], np.array([0.0, 1.0e-13, 2.0e-13]))
+    assert count == _sigma_min_evaluation_count(matrix, real, imag) == 3

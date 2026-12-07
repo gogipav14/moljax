@@ -172,7 +172,7 @@ def _sample_sigma_min_grid(
     imag_grid: np.ndarray,
 ) -> tuple[np.ndarray, int, float]:
     values = np.empty((imag_grid.size, real_grid.size), dtype=float)
-    real_matrix = float(np.max(np.abs(matrix.imag))) <= 1.0e-13
+    real_matrix = not np.any(matrix.imag)
     identity = np.eye(matrix.shape[0], dtype=np.complex128)
 
     def sample(point: complex) -> float:
@@ -1058,7 +1058,7 @@ def _sigma_min_evaluation_count(
     real_grid: np.ndarray,
     imag_grid: np.ndarray,
 ) -> int:
-    real_matrix = float(np.max(np.abs(matrix.imag))) <= 1.0e-13
+    real_matrix = not np.any(matrix.imag)
     symmetric_imaginary_grid = np.allclose(
         imag_grid,
         -imag_grid[::-1],
