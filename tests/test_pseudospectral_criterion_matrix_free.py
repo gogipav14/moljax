@@ -146,3 +146,10 @@ def test_tiny_distinct_shifts_do_not_share_cache_entries() -> None:
     assert result.sigma_min_evaluations >= 2
     assert not result.certified
     assert not result.window_nonempty
+
+
+def test_shifted_norm_avoids_cancellation_in_normal_rayleigh_quotient() -> None:
+    matrix = jnp.array([[1.0, 1.0], [1.0, 1.0 + 2.0**-48]])
+    operator = LinearizedOperator(lambda v: matrix @ v, lambda v: matrix @ v, 2)
+    result = estimate_sigma_min_matrix_free(operator, 0.0j, arnoldi_steps=2, operator_norm_scale=2.1)
+    assert result.estimate >= 2.0**-49 * (1.0 - 1.0e-14)

@@ -156,9 +156,9 @@ def estimate_sigma_min_matrix_free(
     By default, Arnoldi is applied to ``I - B*B / scale**2``, where
     ``B = point I - A``.  Set ``refine_with_propack`` to use matrix-free
     Lanczos bidiagonalization when an accurate origin value or dense
-    cross-check is required.  In either mode the returned value is recomputed
-    as a normal-operator Rayleigh quotient, an upper bound on the true minimum
-    squared singular value; the residual reports approximation quality.
+    cross-check is required. In either mode the estimate is the norm of
+    the shifted action on the final unit vector; the normal-operator
+    residual reports approximation quality.
     """
     require_x64("matrix-free pseudospectral sigma-min estimate")
     if not 1 <= arnoldi_steps <= operator.n:
@@ -215,13 +215,14 @@ def estimate_sigma_min_matrix_free(
                 vector /= vector_norm
                 forward = shifted_forward(vector)
                 normal = shifted_adjoint(forward)
-                rayleigh = max(float(np.vdot(vector, normal).real), 0.0)
+                estimate = float(np.linalg.norm(forward))
+                rayleigh = estimate**2
                 residual = float(np.linalg.norm(normal - rayleigh * vector))
                 elapsed = perf_counter() - started
                 pairs = min(forward_applications, adjoint_applications)
                 return MatrixFreeSigmaMinResult(
                     point=complex(point),
-                    estimate=sqrt(rayleigh),
+                    estimate=estimate,
                     squared_rayleigh_quotient=rayleigh,
                     normal_residual_norm=residual,
                     solver="propack",
@@ -254,15 +255,16 @@ def estimate_sigma_min_matrix_free(
     coefficients = jnp.asarray(eigenvectors[:, -1], dtype=jnp.complex128)
     vector = basis[:, : hessenberg.shape[1]] @ coefficients
     vector = vector / jnp.linalg.norm(vector)
-    normal_vector = _normal_action(operator, point, vector)
-    normal_vector = jax.block_until_ready(normal_vector)
-    rayleigh = max(float(jnp.real(jnp.vdot(vector, normal_vector))), 0.0)
+    forward = complex(point) * vector - operator.matvec(vector)
+    normal_vector = complex(point).conjugate() * forward - operator.matvec_adjoint(forward)
+    estimate = float(jnp.linalg.norm(forward))
+    rayleigh = estimate**2
     residual = float(jnp.linalg.norm(normal_vector - rayleigh * vector))
     elapsed = perf_counter() - started
     pairs = int(hessenberg.shape[1]) + 1
     return MatrixFreeSigmaMinResult(
         point=complex(point),
-        estimate=sqrt(rayleigh),
+        estimate=estimate,
         squared_rayleigh_quotient=rayleigh,
         normal_residual_norm=residual,
         solver="normal_arnoldi",
@@ -351,13 +353,28 @@ class _CachedSigmaEstimator:
         operator_norm_scale: float,
         seed: int,
         maximum_evaluations: int,
+        guard_rounding: bool = False,
     ) -> None:
         self.operator = operator
+        self.guard_rounding = guard_rounding
         self.arnoldi_steps = arnoldi_steps
         self.operator_norm_scale = operator_norm_scale
         self.seed = seed
         self.maximum_evaluations = maximum_evaluations
         self.cache: dict[tuple[float, float], MatrixFreeSigmaMinResult] = {}
+
+    def path_value(self, result: MatrixFreeSigmaMinResult) -> float:
+        if result.solver == "exact_eigenvalue":
+            return 0.0
+        if not np.isfinite(result.estimate):
+            return float("inf")
+        if not self.guard_rounding:
+            return result.estimate
+        allowance = (
+            8.0 * self.operator.n * np.finfo(float).eps
+            * (self.operator_norm_scale + abs(result.point))
+        )
+        return float(np.nextafter(result.estimate + allowance, np.inf))
 
     @staticmethod
     def _key(point: complex) -> tuple[float, float]:
@@ -424,8 +441,8 @@ def _path_below_level(
     result = estimator.evaluate(midpoint)
     if result is None:
         return None
-    middle = (midpoint, result.estimate)
-    if result.estimate > level:
+    middle = (midpoint, estimator.path_value(result))
+    if middle[1] > level:
         return False
     left = _path_below_level(first, middle, level, estimator)
     if left is not True:
@@ -475,7 +492,7 @@ def _sampled_and_lipschitz_maxima(
                 continue
             coordinate = (result.point - first_point) / direction
             if abs(coordinate.imag) <= 1.0e-10 and -1.0e-12 <= coordinate.real <= 1.0 + 1.0e-12:
-                points.append((result.point, result.estimate))
+                points.append((result.point, estimator.path_value(result)))
         points.append((second_point, float(endpoint_values[second_index])))
         points.sort(key=lambda item: abs(item[0] - first_point))
         sampled = max(sampled, *(value for _, value in points))
@@ -523,6 +540,9 @@ def assess_targeted_pseudospectral_connectivity(
     if epsilon_zero_lower_bound is not None and epsilon_zero_lower_bound < 0.0:
         raise ValueError("epsilon_zero_lower_bound must be nonnegative")
 
+    prerequisite_complete = (
+        spectrum_complete and exact_spectrum_points and epsilon_zero_lower_bound is not None
+    )
     started = perf_counter()
     estimator = _CachedSigmaEstimator(
         operator,
@@ -530,6 +550,7 @@ def assess_targeted_pseudospectral_connectivity(
         operator_norm_scale=operator_norm_scale,
         seed=seed,
         maximum_evaluations=maximum_sigma_min_evaluations,
+        guard_rounding=prerequisite_complete,
     )
     anchors, selected = _farthest_point_anchors(points, anchor_count)
     edges = _minimum_spanning_tree(anchors)
@@ -544,7 +565,8 @@ def assess_targeted_pseudospectral_connectivity(
         if any(result is None for result in endpoint_results):
             raise RuntimeError("evaluation budget is smaller than the requested anchor count")
         endpoint_values = np.asarray(
-            [result.estimate for result in endpoint_results if result is not None], dtype=float
+            [estimator.path_value(result) for result in endpoint_results if result is not None],
+            dtype=float,
         )
         coverage_upper = 0.0
 
@@ -601,9 +623,6 @@ def assess_targeted_pseudospectral_connectivity(
         sampled_maximum = min(sampled_maximum, path_upper)
         lipschitz_upper = min(lipschitz_upper, path_upper)
     window_nonempty = path_upper is not None and path_upper < threshold
-    prerequisite_complete = (
-        spectrum_complete and exact_spectrum_points and epsilon_zero_lower_bound is not None
-    )
     certified = bool(window_nonempty and prerequisite_complete)
     provisional = not certified
     if certified:
