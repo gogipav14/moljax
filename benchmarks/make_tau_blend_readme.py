@@ -1214,20 +1214,21 @@ Source: `pme_dst_tau_blend_batching_audit_{{gpu,cpu}}.json` [P7].
 ## II.5 Dense criterion and runtime estimator
 
 The legacy dense criterion used the public defaults on code that predates the
-{certificate_change_count} certificate changes of Part I. It and the current rerun
-both use `N = {criterion_n}`.
+{certificate_change_count} certificate changes of Part I. Both archived runs
+use `N = {criterion_n}`.
 
 {criterion_table}
 
 Source: `pme_dst_tau_blend_pseudospectral_criterion.json` [P8].
 
-The current-code rerun preserves every verdict. Old rate/predicted count to current
-rate/predicted count: {current_comparison}. Source:
-`pme_dst_tau_blend_pseudospectral_criterion_current.json`, `/records/*`.
+The archived rerun at `{data["criterion_current"]["provenance"]["repository_head"][:7]}`
+preserves every legacy verdict. Legacy rate/predicted count to archived rerun:
+{current_comparison}. Source: `pme_dst_tau_blend_pseudospectral_criterion_current.json`,
+`/provenance/repository_head` and `/records/*`.
 
 At `m = {low_m}` the criterion abstains in both runs on the unmasked blend, as Part I's
 active-block certificate does. At `m = {middle_m}` and `{high_m}` it certifies, with
-current-code predictions {_sig(current_prediction_ratios[middle_m])} and
+archived predictions {_sig(current_prediction_ratios[middle_m])} and
 {_sig(current_prediction_ratios[high_m])} times the measured counts. The provisional
 sparse estimator's costs are given in Part I, Section 10; none of its modes provides a
 rate bound. Its non-certification of the frozen mean at `m = {high_m}`, at
