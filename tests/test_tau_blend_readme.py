@@ -37,6 +37,10 @@ def test_readme_is_deterministic_current_and_whitespace_clean() -> None:
     assert "[RENDERER:" not in first
     assert "<!--" not in first
     assert "`N = 1024, m = 8` every single reference caps" in first
+    assert "GMRES `J_0` (true) | GMRES `J_0` (preconditioned)" in first
+    prose = " ".join(first.split())
+    assert "(53 against 57 for the repository blend)" in prose
+    assert "(16 against 13, preconditioned, and 17 against 15, true residual)" in prose
     assert OUTPUT.read_text(encoding="utf-8") == first
 
 

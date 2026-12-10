@@ -32,10 +32,23 @@
     "x_min": -4.0
   },
   "provenance": {
+    "archived_gmres": {
+      "evidence_commit": "78925c5",
+      "host": "Pavlov’s 10-core CPU (model not recorded)",
+      "revision": "39f40910839326d376f669d7d242d6ab9be56e08",
+      "source": "pme_dst_tau_blend_stage1_validation.json"
+    },
     "base_revision": "1337898904368c714ec4456b8b65888285061772",
     "base_revision_source": "merge-base-upstream",
     "cost_comparator": "historical GMRES medians from the committed work-precision records",
-    "repository_head": "6ba2cd907469b165684731a8a35cfccd4b175555"
+    "probe_timing_host": "laptop CPU (AMD Ryzen 7 5800H)",
+    "repository_head": "6ba2cd907469b165684731a8a35cfccd4b175555",
+    "laptop_gmres": {
+      "host": "laptop CPU (AMD Ryzen 7 5800H)",
+      "revision": "2bbc7f42a3549f1f7c8b426c31d944021057ecb9",
+      "jax": "0.11.2",
+      "backend": "cpu"
+    }
   },
   "records": [
     {
@@ -52,7 +65,8 @@
         "exact_spectrum_sparse_path_total_seconds": 8.83821846800015,
         "old_dense_time_over_gmres": 346.42961166019455,
         "runtime_estimate_time_over_gmres": 15.524351582303153,
-        "runtime_estimate_total_seconds": 3.585269327000219
+        "runtime_estimate_total_seconds": 3.585269327000219,
+        "runtime_estimate_time_over_laptop_gmres": 10.47453427003147
       },
       "dense_grid_reference": {
         "actual_iterations": 50,
@@ -191,6 +205,20 @@
             "relative_error": 1.205217852191135e-16
           }
         ]
+      },
+      "laptop_gmres": {
+        "repetitions": 50,
+        "warmups_excluded": 2,
+        "median_seconds": 0.34228436649999594,
+        "iqr_seconds": 0.017558329999985745,
+        "q1_seconds": 0.33173569300001304,
+        "q3_seconds": 0.3492940229999988,
+        "iterations": [
+          50
+        ],
+        "all_converged": true,
+        "max_final_relative_residual": 8.326496327564226e-09,
+        "includes": "fresh linearization and preconditioner construction plus counted GMRES"
       }
     },
     {
@@ -207,7 +235,8 @@
         "exact_spectrum_sparse_path_total_seconds": 7.549195828000052,
         "old_dense_time_over_gmres": 596.3032845463287,
         "runtime_estimate_time_over_gmres": 59.00741216271882,
-        "runtime_estimate_total_seconds": 7.647424109000099
+        "runtime_estimate_total_seconds": 7.647424109000099,
+        "runtime_estimate_time_over_laptop_gmres": 50.368473385547645
       },
       "dense_grid_reference": {
         "actual_iterations": 15,
@@ -346,6 +375,20 @@
             "relative_error": 6.905323659360583e-14
           }
         ]
+      },
+      "laptop_gmres": {
+        "repetitions": 50,
+        "warmups_excluded": 2,
+        "median_seconds": 0.15182957899999394,
+        "iqr_seconds": 0.00606297799996014,
+        "q1_seconds": 0.14874831100001984,
+        "q3_seconds": 0.15481128899997998,
+        "iterations": [
+          15
+        ],
+        "all_converged": true,
+        "max_final_relative_residual": 1.8401723347154346e-09,
+        "includes": "fresh linearization and preconditioner construction plus counted GMRES"
       }
     },
     {
@@ -362,7 +405,8 @@
         "exact_spectrum_sparse_path_total_seconds": 7.8790567420001025,
         "old_dense_time_over_gmres": 455.8432454875589,
         "runtime_estimate_time_over_gmres": 64.46585671962397,
-        "runtime_estimate_total_seconds": 9.182577811999977
+        "runtime_estimate_total_seconds": 9.182577811999977,
+        "runtime_estimate_time_over_laptop_gmres": 53.25716409503805
       },
       "dense_grid_reference": {
         "actual_iterations": 17,
@@ -501,6 +545,20 @@
             "relative_error": 5.348474914131202e-15
           }
         ]
+      },
+      "laptop_gmres": {
+        "repetitions": 50,
+        "warmups_excluded": 2,
+        "median_seconds": 0.1724195789999925,
+        "iqr_seconds": 0.008684298000019908,
+        "q1_seconds": 0.16824837400000092,
+        "q3_seconds": 0.17693267200002083,
+        "iterations": [
+          17
+        ],
+        "all_converged": true,
+        "max_final_relative_residual": 6.160490490904621e-09,
+        "includes": "fresh linearization and preconditioner construction plus counted GMRES"
       }
     },
     {
@@ -516,7 +574,8 @@
         "exact_spectrum_sparse_path_time_over_gmres": 0.25636349896458843,
         "exact_spectrum_sparse_path_total_seconds": 1.312123984999971,
         "runtime_estimate_time_over_gmres": 0.53308614324613,
-        "runtime_estimate_total_seconds": 2.728450490999876
+        "runtime_estimate_total_seconds": 2.728450490999876,
+        "runtime_estimate_time_over_laptop_gmres": 0.3156247023258449
       },
       "exact_spectrum_sparse_paths": {
         "anchor_count": 512,
@@ -646,6 +705,20 @@
             "relative_error": 4.890987397567723e-16
           }
         ]
+      },
+      "laptop_gmres": {
+        "repetitions": 50,
+        "warmups_excluded": 2,
+        "median_seconds": 8.644603767999996,
+        "iqr_seconds": 0.7282519990000083,
+        "q1_seconds": 8.254022292000002,
+        "q3_seconds": 8.98227429100001,
+        "iterations": [
+          334
+        ],
+        "all_converged": true,
+        "max_final_relative_residual": 8.492356623203525e-09,
+        "includes": "fresh linearization and preconditioner construction plus counted GMRES"
       }
     }
   ],

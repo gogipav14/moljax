@@ -312,31 +312,32 @@ A case counts as certified if the active-block (`Y`) certificate certifies, or i
 merged dense disk policy returns `adequate`. Only `adequate` counts from the disk
 policy; `provisional`, `investigate` and `indeterminate` do not.
 
-| N | m | method | disk verdict | Y certificate | grid / degree | rho | prefactor | Lemma 1' bound | GMRES `J_0` | GMRES `J` |
-|---:|---:|---|---|---|---|---:|---:|---:|---:|---:|
-| 128 | 2 | `one_inverse_cfl_mask` | indeterminate | certified | 121 / 4 | 0.6689927 | 7.8016507 | 53 | 17 | 17 |
-| 128 | 2 | `repository_blend_B3` | adequate | certified | 121 / 8 | 0.66373192 | 14.415351 | 57 | 15 | 15 |
-| 128 | 2 | `cfl_reference_blend_B3` | adequate | certified | 121 / 12 | 0.41733541 | 4.1834557 | 25 | 10 | 10 |
-| 128 | 4 | `one_inverse_cfl_mask` | investigate | abstains: connectivity | 481 / -- | -- | -- | -- | 24 | 24 |
-| 128 | 4 | `cfl_reference_blend_B3` | indeterminate | certified | 121 / 4 | 0.67363048 | 22.173878 | 61 | 17 | 17 |
-| 128 | 8 | `one_inverse_cfl_mask` | indeterminate | certified | 121 / 8 | 0.75423384 | 16.893764 | 89 | 24 | 24 |
-| 128 | 8 | `cfl_reference_blend_B3` | indeterminate | certified | 121 / 12 | 0.56008121 | 6.6467845 | 49 | 11 | 11 |
-| 512 | 2 | `one_inverse_cfl_mask` | indeterminate | certified | 121 / 8 | 0.93941071 | 47.660579 | 385 | 40 | 40 |
-| 512 | 2 | `repository_blend_B3` | indeterminate | abstains: no polynomial | 481 / -- | -- | -- | -- | 57 | 57 |
-| 512 | 2 | `cfl_reference_blend_B3` | indeterminate | certified | 121 / 4 | 0.6146668 | 9.6238488 | 49 | 15 | 15 |
-| 512 | 4 | `one_inverse_cfl_mask` | indeterminate | certified | 241 / 8 | 0.91228692 | 66.783082 | 281 | 47 | 47 |
-| 512 | 4 | `cfl_reference_blend_B3` | indeterminate | certified | 121 / 8 | 0.67927653 | 10.191672 | 65 | 17 | 17 |
-| 512 | 8 | `one_inverse_cfl_mask` | indeterminate | certified | 481 / 8 | 0.94249057 | 68.797227 | 425 | 55 | 55 |
-| 512 | 8 | `cfl_reference_blend_B3` | indeterminate | certified | 121 / 16 | 0.78006394 | 12.768788 | 97 | 20 | 20 |
-| 1024 | 2 | `one_inverse_cfl_mask` | indeterminate | certified | 241 / 8 | 0.95708509 | 105.1185 | 585 | 57 | 58 |
-| 1024 | 2 | `repository_blend_B3` | indeterminate | abstains: compute cap | 241 / -- | -- | -- | -- | 118 | 118 |
-| 1024 | 2 | `cfl_reference_blend_B3` | indeterminate | certified | 121 / 8 | 0.68121868 | 12.266603 | 65 | 19 | 19 |
-| 1024 | 4 | `one_inverse_cfl_mask` | indeterminate | abstains: connectivity | 481 / -- | -- | -- | -- | 78 | 78 |
-| 1024 | 4 | `cfl_reference_blend_B3` | indeterminate | abstains: no polynomial | 481 / -- | -- | -- | -- | 67 | 67 |
-| 1024 | 8 | `one_inverse_cfl_mask` | indeterminate | abstains: connectivity | 481 / -- | -- | -- | -- | 84 | 84 |
-| 1024 | 8 | `cfl_reference_blend_B3` | indeterminate | certified | 121 / 8 | 0.95518159 | 77.995915 | 553 | 38 | 38 |
+| N | m | method | disk verdict | Y certificate | grid / degree | rho | prefactor | Lemma 1' bound | GMRES `J_0` (true) | GMRES `J_0` (preconditioned) | GMRES `J` |
+|---:|---:|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| 128 | 2 | `one_inverse_cfl_mask` | indeterminate | certified | 121 / 4 | 0.6689927 | 7.8016507 | 53 | 17 | 16 | 17 |
+| 128 | 2 | `repository_blend_B3` | adequate | certified | 121 / 8 | 0.66373192 | 14.415351 | 57 | 15 | 13 | 15 |
+| 128 | 2 | `cfl_reference_blend_B3` | adequate | certified | 121 / 12 | 0.41733541 | 4.1834557 | 25 | 10 | 9 | 10 |
+| 128 | 4 | `one_inverse_cfl_mask` | investigate | abstains: connectivity | 481 / -- | -- | -- | -- | 24 | 22 | 24 |
+| 128 | 4 | `cfl_reference_blend_B3` | indeterminate | certified | 121 / 4 | 0.67363048 | 22.173878 | 61 | 17 | 14 | 17 |
+| 128 | 8 | `one_inverse_cfl_mask` | indeterminate | certified | 121 / 8 | 0.75423384 | 16.893764 | 89 | 24 | 20 | 24 |
+| 128 | 8 | `cfl_reference_blend_B3` | indeterminate | certified | 121 / 12 | 0.56008121 | 6.6467845 | 49 | 11 | 10 | 11 |
+| 512 | 2 | `one_inverse_cfl_mask` | indeterminate | certified | 121 / 8 | 0.93941071 | 47.660579 | 385 | 40 | 33 | 40 |
+| 512 | 2 | `repository_blend_B3` | indeterminate | abstains: no polynomial | 481 / -- | -- | -- | -- | 57 | 50 | 57 |
+| 512 | 2 | `cfl_reference_blend_B3` | indeterminate | certified | 121 / 4 | 0.6146668 | 9.6238488 | 49 | 15 | 14 | 15 |
+| 512 | 4 | `one_inverse_cfl_mask` | indeterminate | certified | 241 / 8 | 0.91228692 | 66.783082 | 281 | 47 | 37 | 47 |
+| 512 | 4 | `cfl_reference_blend_B3` | indeterminate | certified | 121 / 8 | 0.67927653 | 10.191672 | 65 | 17 | 15 | 17 |
+| 512 | 8 | `one_inverse_cfl_mask` | indeterminate | certified | 481 / 8 | 0.94249057 | 68.797227 | 425 | 55 | 44 | 55 |
+| 512 | 8 | `cfl_reference_blend_B3` | indeterminate | certified | 121 / 16 | 0.78006394 | 12.768788 | 97 | 20 | 17 | 20 |
+| 1024 | 2 | `one_inverse_cfl_mask` | indeterminate | certified | 241 / 8 | 0.95708509 | 105.1185 | 585 | 57 | 44 | 58 |
+| 1024 | 2 | `repository_blend_B3` | indeterminate | abstains: compute cap | 241 / -- | -- | -- | -- | 118 | 104 | 118 |
+| 1024 | 2 | `cfl_reference_blend_B3` | indeterminate | certified | 121 / 8 | 0.68121868 | 12.266603 | 65 | 19 | 17 | 19 |
+| 1024 | 4 | `one_inverse_cfl_mask` | indeterminate | abstains: connectivity | 481 / -- | -- | -- | -- | 78 | 65 | 78 |
+| 1024 | 4 | `cfl_reference_blend_B3` | indeterminate | abstains: no polynomial | 481 / -- | -- | -- | -- | 67 | 55 | 67 |
+| 1024 | 8 | `one_inverse_cfl_mask` | indeterminate | abstains: connectivity | 481 / -- | -- | -- | -- | 84 | 69 | 84 |
+| 1024 | 8 | `cfl_reference_blend_B3` | indeterminate | certified | 121 / 8 | 0.95518159 | 77.995915 | 553 | 38 | 33 | 38 |
 
-Source: `tau_blend_active_block.json`, `/cases/*`, `/decision_summary` [F6].
+Source: `tau_blend_active_block.json`, `/cases/*`, `/decision_summary` and
+`/cases/*/gmres_J0/preconditioned_stop_count` [F6].
 
 Abstention reasons: "connectivity" means the pseudospectral component that encloses the
 spectrum reaches the origin-exclusion threshold; "no polynomial" means the connected
@@ -360,8 +361,15 @@ and the one-inverse mask differ by 0.005, a tie under the 0.05 tie rule. At
 which `C * prefactor * rho^(d j) <= 1e-8`. It bounds the left-preconditioned residual,
 so the comparator is the measured preconditioned `J_0` count. The bound exceeds that
 count by a factor of 2.78 (`N = 128, m = 2`, CFL blend: 25 against 9) to 16.76
-(`N = 1024, m = 8`, CFL blend: 553 against 33). The bounds are valid and conservative;
-they separate the methods in the measured order.
+(`N = 1024, m = 8`, CFL blend: 553 against 33). The bounds are valid and conservative
+but do not always rank methods in measured order. At `N = 128, m = 2`, the one-inverse
+mask has the smaller bound (53 against 57 for the repository blend) and the larger count
+(16 against 13, preconditioned, and 17 against 15, true residual). In every other group
+with at least two certified methods ((128, 8), (512, 2), (512, 4), (512, 8), (1024, 2)),
+the smaller bound belongs to the method with fewer iterations.
+
+Source: `tau_blend_active_block.json`, `/cases/*/Y_certificate_selected` and
+`/cases/*/gmres_J0`.
 
 ### Direct certificates for the regularized operator
 
@@ -479,17 +487,28 @@ Source: `tau_blend_reproducibility.json`, `/mask_analysis_subset`, `/drifted_E3_
 
 ## 10. Cost of the certificate, and a corrected claim
 
-The provisional matrix-free runtime estimator (`rate_bound_available=false`) records
-these cost ratios relative to the archived GMRES medians: `m = 2`: 15.5x, `m = 4`:
-59.0x, `m = 8`: 64.5x. The probe timings were refreshed after the sparse-path fixes; the
-denominators remain the original work-precision timings. These are not dense-certificate
-costs. An earlier version of this report called the range a "fundamental evidence
-floor". That claim is withdrawn: no result here establishes a lower bound on the cost of
-certification, and an abstention is only the failure of a sufficient test. The cost is a
-measured property of that implementation, not a dense-certificate complexity bound.
+The provisional matrix-free runtime estimator (`rate_bound_available=false`) was
+refreshed on laptop CPU (AMD Ryzen 7 5800H). The archived GMRES denominators come from
+Pavlov’s 10-core CPU (model not recorded) at `39f4091`. Same-host denominators include
+fresh linearisation and preconditioner construction and are medians over 50 synchronised
+measurements after warm-up.
 
-Source: `pme_dst_tau_blend_pseudospectral_runtime_estimator.json`, `/records/*/cost`
-[II.5].
+| m | Method | Archived denominator ratio | Same-host denominator ratio |
+|---:|---|---|---|
+| 2 | tau_blend | 15.5 | 10.5 |
+| 4 | tau_blend | 59 | 50.4 |
+| 8 | tau_blend | 64.5 | 53.3 |
+| 8 | frozen_mean | 0.533 | 0.316 |
+
+These are not dense-certificate costs. An earlier version of this report called the
+range a "fundamental evidence floor". That claim is withdrawn: no result here
+establishes a lower bound on the cost of certification, and an abstention is only the
+failure of a sufficient test. The cost is a measured property of that implementation,
+not a dense-certificate complexity bound.
+
+Source: `pme_dst_tau_blend_pseudospectral_runtime_estimator.json`, `/provenance`,
+`/records/*/actual_gmres`, `/records/*/cost`, and the same-host
+`/records/*/laptop_gmres` when present [II.5].
 
 On the active-block study, the estimated cost of the next grid exceeded the 4-hour
 per-case cap once (`N = 1024, m = 2`, repository blend), which is reported as an
@@ -705,6 +724,13 @@ count to archived rerun: `m = 2`: -- / -- to -- / --; `m = 4`: 0.79420796 / 104 
 0.79373709 / 104; `m = 8`: 0.93724655 / 368 to 0.93367218 / 352. Source:
 `pme_dst_tau_blend_pseudospectral_criterion_current.json`, `/provenance/repository_head`
 and `/records/*`.
+
+The round-one dense audit found no archived certificate that needed recomputing. The
+matrices are exactly real, the SVD calls use the same singular-values-only operation,
+the saved samples are finite, and the original and revised count formulas give the same
+integer at every recorded certificate.
+
+Source: `tau_blend_dense_r1_audit.json`, `/checks` and `/rows`.
 
 At `m = 2` the criterion abstains in both runs on the unmasked blend, as Part I's
 active-block certificate does. At `m = 4` and `8` it certifies, with archived

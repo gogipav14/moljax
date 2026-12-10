@@ -582,6 +582,7 @@ def _decision_table(cases: list[dict[str, Any]]) -> str:
                 selected.get("prefactor"),
                 selected.get("lemma1_full_operator_iteration_bound"),
                 row["gmres_J0"]["true_stop_count"],
+                row["gmres_J0"]["preconditioned_stop_count"],
                 row["gmres_regularized"]["true_stop_count"],
             )
         )
@@ -596,7 +597,8 @@ def _decision_table(cases: list[dict[str, Any]]) -> str:
             "rho",
             "prefactor",
             "Lemma 1' bound",
-            "GMRES `J_0`",
+            "GMRES `J_0` (true)",
+            "GMRES `J_0` (preconditioned)",
             "GMRES `J`",
         ),
         rows,
@@ -1226,6 +1228,13 @@ preserves every legacy verdict. Legacy rate/predicted count to archived rerun:
 {current_comparison}. Source: `pme_dst_tau_blend_pseudospectral_criterion_current.json`,
 `/provenance/repository_head` and `/records/*`.
 
+The round-one dense audit found no archived certificate that needed recomputing.
+The matrices are exactly real, the SVD calls use the same singular-values-only
+operation, the saved samples are finite, and the original and revised count
+formulas give the same integer at every recorded certificate.
+
+Source: `tau_blend_dense_r1_audit.json`, `/checks` and `/rows`.
+
 At `m = {low_m}` the criterion abstains in both runs on the unmasked blend, as Part I's
 active-block certificate does. At `m = {middle_m}` and `{high_m}` it certifies, with
 archived predictions {_sig(current_prediction_ratios[middle_m])} and
@@ -1322,6 +1331,36 @@ def render(results_dir: Path = RESULTS_DIR) -> str:
     min_factor_row = certified[bounds_to_measured.index(min(bounds_to_measured))]
     max_factor_row = certified[bounds_to_measured.index(max(bounds_to_measured))]
 
+    ranked_groups: dict[tuple[int, int], list[dict[str, Any]]] = {}
+    for row in certified:
+        ranked_groups.setdefault((row["nx"], row["m"]), []).append(row)
+    inversions = []
+    ordered_groups = []
+    for group, rows in sorted(ranked_groups.items()):
+        if len(rows) < 2:
+            continue
+        rows.sort(key=lambda row: _selected(row)["lemma1_full_operator_iteration_bound"])
+        counts = [
+            [row["gmres_J0"][key] for row in rows]
+            for key in ("preconditioned_stop_count", "true_stop_count")
+        ]
+        if all(all(a < b for a, b in zip(values, values[1:])) for values in counts):
+            ordered_groups.append(group)
+        else:
+            inversions.extend(
+                (group, low, high)
+                for i, low in enumerate(rows)
+                for high in rows[i + 1 :]
+                if any(
+                    low["gmres_J0"][key] > high["gmres_J0"][key]
+                    for key in ("preconditioned_stop_count", "true_stop_count")
+                )
+            )
+    _require(len(inversions) == 1, "expected exactly one bound/count inversion")
+    (rank_n, rank_m), low, high = inversions[0]
+    low_count, high_count = low["gmres_J0"], high["gmres_J0"]
+    ordered_groups_text = ", ".join(f"({n}, {m})" for n, m in ordered_groups)
+
     configs = active["configuration"]
     public = inspect.signature(assess_dense_pseudospectral_criterion).parameters
     public_grid = public["grid_points_per_axis"].default
@@ -1366,11 +1405,28 @@ def render(results_dir: Path = RESULTS_DIR) -> str:
     _require(len(status_changes) == 1, "expected exactly one convergence-status change")
     status = status_changes[0]
 
-    runtime_rows = [row for row in runtime["records"] if row["method"] == "tau_blend"]
-    runtime_rows.sort(key=lambda row: row["m"])
-    runtime_ratios = ", ".join(
-        f"`m = {row['m']}`: {row['cost']['runtime_estimate_time_over_gmres']:.1f}x"
-        for row in runtime_rows
+    runtime_comparison = _table(
+        ("m", "Method", "Archived denominator ratio", "Same-host denominator ratio"),
+        [
+            (
+                row["m"],
+                row["method"],
+                _sig(row["cost"]["runtime_estimate_time_over_gmres"]),
+                _sig(row["cost"]["runtime_estimate_time_over_laptop_gmres"])
+                if "runtime_estimate_time_over_laptop_gmres" in row["cost"]
+                else None,
+            )
+            for row in runtime["records"]
+        ],
+    )
+    timing_source = runtime["provenance"]
+    archived_gmres = timing_source.get("archived_gmres", {})
+    laptop_gmres = timing_source.get("laptop_gmres")
+    laptop_timing_note = (
+        "Same-host denominators include fresh linearisation and preconditioner construction "
+        "and are medians over 50 synchronised measurements after warm-up."
+        if laptop_gmres is not None
+        else "There are no same-host denominators in this archive."
     )
 
     lemma6_table = _lemma6_table(lemma6)
@@ -1838,7 +1894,8 @@ disk policy; `provisional`, `investigate` and `indeterminate` do not.
 
 {decision_table}
 
-Source: `tau_blend_active_block.json`, `/cases/*`, `/decision_summary` [F6].
+Source: `tau_blend_active_block.json`, `/cases/*`, `/decision_summary` and
+`/cases/*/gmres_J0/preconditioned_stop_count` [F6].
 
 Abstention reasons: "connectivity" means the pseudospectral component that encloses
 the spectrum reaches the origin-exclusion threshold; "no polynomial" means the
@@ -1877,7 +1934,18 @@ left-preconditioned residual, so the comparator is the measured preconditioned
 (`N = {max_factor_row['nx']}, m = {max_factor_row['m']}`, CFL blend:
 {_selected(max_factor_row)['lemma1_full_operator_iteration_bound']} against
 {max_factor_row['gmres_J0']['preconditioned_stop_count']}). The bounds are valid and
-conservative; they separate the methods in the measured order.
+conservative but do not always rank methods in measured order. At
+`N = {rank_n}, m = {rank_m}`, the one-inverse mask has the smaller bound
+({_selected(low)['lemma1_full_operator_iteration_bound']} against
+{_selected(high)['lemma1_full_operator_iteration_bound']} for the repository blend)
+and the larger count ({low_count['preconditioned_stop_count']} against
+{high_count['preconditioned_stop_count']}, preconditioned, and
+{low_count['true_stop_count']} against {high_count['true_stop_count']}, true residual).
+In every other group with at least two certified methods ({ordered_groups_text}),
+the smaller bound belongs to the method with fewer iterations.
+
+Source: `tau_blend_active_block.json`, `/cases/*/Y_certificate_selected` and
+`/cases/*/gmres_J0`.
 
 ### Direct certificates for the regularized operator
 
@@ -2016,18 +2084,23 @@ Source: `tau_blend_reproducibility.json`, `/mask_analysis_subset`,
 ## 10. Cost of the certificate, and a corrected claim
 
 The provisional matrix-free runtime estimator (`rate_bound_available=false`)
-records these cost ratios relative to the archived GMRES medians:
-{runtime_ratios}. The probe timings were refreshed after the sparse-path fixes;
-the denominators remain the original work-precision timings. These are not
-dense-certificate costs. An
+was refreshed on {timing_source.get('probe_timing_host', 'an unrecorded host')}.
+The archived GMRES denominators come from
+{archived_gmres.get('host', 'an unrecorded host')} at
+`{archived_gmres.get('revision', 'unrecorded')[:7]}`. {laptop_timing_note}
+
+{runtime_comparison}
+
+These are not dense-certificate costs. An
 earlier version of this report called the range a "fundamental evidence floor".
 That claim is withdrawn: no result here establishes a lower bound on the cost of
 certification, and an abstention is only the failure of a sufficient test. The
 cost is a measured property of that implementation, not a dense-certificate
 complexity bound.
 
-Source: `pme_dst_tau_blend_pseudospectral_runtime_estimator.json`, `/records/*/cost`
-[II.5].
+Source: `pme_dst_tau_blend_pseudospectral_runtime_estimator.json`, `/provenance`,
+`/records/*/actual_gmres`, `/records/*/cost`, and the same-host `/records/*/laptop_gmres`
+when present [II.5].
 
 On the active-block study, the estimated cost of the next grid exceeded the
 {_fmt(four_hour_cap)}-hour per-case cap once (`N = 1024, m = 2`, repository
