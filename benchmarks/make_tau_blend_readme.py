@@ -1344,7 +1344,10 @@ def render(results_dir: Path = RESULTS_DIR) -> str:
             [row["gmres_J0"][key] for row in rows]
             for key in ("preconditioned_stop_count", "true_stop_count")
         ]
-        if all(all(a < b for a, b in zip(values, values[1:])) for values in counts):
+        if all(
+            all(a < b for a, b in zip(values[:-1], values[1:], strict=True))
+            for values in counts
+        ):
             ordered_groups.append(group)
         else:
             inversions.extend(
