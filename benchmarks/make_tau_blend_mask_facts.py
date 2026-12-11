@@ -409,7 +409,9 @@ def render_facts() -> tuple[str, tuple[JsonReference, ...]]:
                     else "—"
                 ),
                 facts.cite("active", f"{root}/gmres_J0/true_stop_count"),
+                facts.cite("active", f"{root}/gmres_J0/preconditioned_stop_count"),
                 facts.cite("active", f"{root}/gmres_regularized/true_stop_count"),
+                facts.cite("active", f"{root}/gmres_regularized/preconditioned_stop_count"),
                 facts.cite("active", f"{root}/union"),
             ]
         )
@@ -430,8 +432,10 @@ def render_facts() -> tuple[str, tuple[JsonReference, ...]]:
                     "rho",
                     "prefactor",
                     "Lemma 1' bound",
-                    "GMRES J0",
-                    "GMRES regularized",
+                    "GMRES J0 (true)",
+                    "GMRES J0 (preconditioned)",
+                    "GMRES regularized (true)",
+                    "GMRES regularized (preconditioned)",
                     "union",
                 ],
                 certificate_rows,

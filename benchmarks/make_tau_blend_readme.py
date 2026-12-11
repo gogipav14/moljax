@@ -584,6 +584,7 @@ def _decision_table(cases: list[dict[str, Any]]) -> str:
                 row["gmres_J0"]["true_stop_count"],
                 row["gmres_J0"]["preconditioned_stop_count"],
                 row["gmres_regularized"]["true_stop_count"],
+                row["gmres_regularized"]["preconditioned_stop_count"],
             )
         )
     return _table(
@@ -599,7 +600,8 @@ def _decision_table(cases: list[dict[str, Any]]) -> str:
             "Lemma 1' bound",
             "GMRES `J_0` (true)",
             "GMRES `J_0` (preconditioned)",
-            "GMRES `J`",
+            "GMRES `J` (true)",
+            "GMRES `J` (preconditioned)",
         ),
         rows,
     )
@@ -607,12 +609,13 @@ def _decision_table(cases: list[dict[str, Any]]) -> str:
 
 def _direct_table(active: dict[str, Any]) -> str:
     gmres = {
-        (row["nx"], row["m"], row["method"]): row["gmres_regularized"]["true_stop_count"]
+        (row["nx"], row["m"], row["method"]): row["gmres_regularized"]
         for row in active["cases"]
     }
     rows = []
     for row in active["direct_regularized_full_MJ_certificates"]:
         selected = next(item for item in row["certificate_ladder"] if item["certified"])
+        counts = gmres[(row["nx"], row["m"], row["method"])]
         rows.append(
             (
                 row["nx"],
@@ -620,10 +623,14 @@ def _direct_table(active: dict[str, Any]) -> str:
                 selected["degree"],
                 selected["rho"],
                 selected["prefactor"],
-                gmres[(row["nx"], row["m"], row["method"])],
+                counts["true_stop_count"],
+                counts["preconditioned_stop_count"],
             )
         )
-    return _table(("N", "grid", "degree", "rho", "prefactor", "GMRES `J`"), rows)
+    return _table(
+        ("N", "grid", "degree", "rho", "prefactor", "GMRES `J` (true)", "GMRES `J` (preconditioned)"),
+        rows,
+    )
 
 
 def _reference_table(rows: list[dict[str, Any]]) -> str:
@@ -1043,7 +1050,8 @@ def _render_part_ii(data: dict[str, dict[str, Any]]) -> str:
             )
         )
     criterion_table = _table(
-        ("m", "certified", "rate", "predicted iterations", "GMRES"), criterion_rows
+        ("m", "certified", "rate", "predicted iterations", "GMRES (preconditioned)"),
+        criterion_rows,
     )
     current_comparison = "; ".join(
         f"`m = {m}`: {_fmt(legacy[m]['pseudospectral_criterion']['polynomial_effective_rate'])} / "
@@ -1221,7 +1229,9 @@ use `N = {criterion_n}`.
 
 {criterion_table}
 
-Source: `pme_dst_tau_blend_pseudospectral_criterion.json` [P8].
+Source: `pme_dst_tau_blend_pseudospectral_criterion.json`,
+`/records/*/pseudospectral_criterion` and
+`/records/*/actual_counted_gmres/iterations` [P8].
 
 The archived rerun at `{data["criterion_current"]["provenance"]["repository_head"][:7]}`
 preserves every legacy verdict. Legacy rate/predicted count to archived rerun:
@@ -1635,11 +1645,11 @@ the committed JSONs by `benchmarks/make_tau_blend_mask_facts.py`.
   by this work. There is no multigrid baseline, so this report makes no performance
   claim against the solver state of the art. Part I reports iteration counts only,
   no wall times.
-- **Counts.** All GMRES counts in Sections 3 to 7 are unrestarted GMRES stopped on
-  the true relative residual `||b - J x_k|| <= 1e-8 ||b||`, on the regularized
-  operator unless stated otherwise. Section 8 compares them with the
-  preconditioned-residual convention. Exact counts can differ by one or a few
-  iterations between hosts (Section 9).
+- **Counts.** Sections 3 to 7 report unrestarted GMRES. Unless labelled
+  otherwise, counts use the true relative residual `||b - J x_k|| <= 1e-8 ||b||`
+  on the regularized operator. Certificate comparisons use the left-preconditioned
+  residual. Section 8 explains the two stopping conventions. Exact counts can
+  differ by one or a few iterations between hosts (Section 9).
 
 Source: `tau_blend_mask_analysis.json`, `/provenance/config`; `tau_blend_active_block.json`,
 `/configuration` [F1, F6].
@@ -1898,7 +1908,7 @@ disk policy; `provisional`, `investigate` and `indeterminate` do not.
 {decision_table}
 
 Source: `tau_blend_active_block.json`, `/cases/*`, `/decision_summary` and
-`/cases/*/gmres_J0/preconditioned_stop_count` [F6].
+`/cases/*/gmres_J0` and `/cases/*/gmres_regularized` [F6].
 
 Abstention reasons: "connectivity" means the pseudospectral component that encloses
 the spectrum reaches the origin-exclusion threshold; "no polynomial" means the
@@ -1957,7 +1967,9 @@ regularized operator `M J` is certified directly:
 
 {direct_table}
 
-Source: `tau_blend_active_block.json`, `/direct_regularized_full_MJ_certificates/*` [F6].
+Source: `tau_blend_active_block.json`, `/direct_regularized_full_MJ_certificates/*`,
+`/cases/*/gmres_regularized/true_stop_count` and
+`/cases/*/gmres_regularized/preconditioned_stop_count` [F6].
 
 At `N = 128` the domain fallback produced the selected grid
 {configs['full_operator_selected_grid_N128']}, with the grid spacing kept or

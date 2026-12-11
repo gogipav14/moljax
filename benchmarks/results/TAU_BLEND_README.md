@@ -28,11 +28,11 @@ file and JSON pointer, and is regenerated from the committed JSONs by
   this work. There is no multigrid baseline, so this report makes no performance claim
   against the solver state of the art. Part I reports iteration counts only, no wall
   times.
-- **Counts.** All GMRES counts in Sections 3 to 7 are unrestarted GMRES stopped on the
-  true relative residual `||b - J x_k|| <= 1e-8 ||b||`, on the regularized operator
-  unless stated otherwise. Section 8 compares them with the preconditioned-residual
-  convention. Exact counts can differ by one or a few iterations between hosts (Section
-  9).
+- **Counts.** Sections 3 to 7 report unrestarted GMRES. Unless labelled otherwise,
+  counts use the true relative residual `||b - J x_k|| <= 1e-8 ||b||` on the regularized
+  operator. Certificate comparisons use the left-preconditioned residual. Section 8
+  explains the two stopping conventions. Exact counts can differ by one or a few
+  iterations between hosts (Section 9).
 
 Source: `tau_blend_mask_analysis.json`, `/provenance/config`;
 `tau_blend_active_block.json`, `/configuration` [F1, F6].
@@ -312,32 +312,32 @@ A case counts as certified if the active-block (`Y`) certificate certifies, or i
 merged dense disk policy returns `adequate`. Only `adequate` counts from the disk
 policy; `provisional`, `investigate` and `indeterminate` do not.
 
-| N | m | method | disk verdict | Y certificate | grid / degree | rho | prefactor | Lemma 1' bound | GMRES `J_0` (true) | GMRES `J_0` (preconditioned) | GMRES `J` |
-|---:|---:|---|---|---|---|---:|---:|---:|---:|---:|---:|
-| 128 | 2 | `one_inverse_cfl_mask` | indeterminate | certified | 121 / 4 | 0.6689927 | 7.8016507 | 53 | 17 | 16 | 17 |
-| 128 | 2 | `repository_blend_B3` | adequate | certified | 121 / 8 | 0.66373192 | 14.415351 | 57 | 15 | 13 | 15 |
-| 128 | 2 | `cfl_reference_blend_B3` | adequate | certified | 121 / 12 | 0.41733541 | 4.1834557 | 25 | 10 | 9 | 10 |
-| 128 | 4 | `one_inverse_cfl_mask` | investigate | abstains: connectivity | 481 / -- | -- | -- | -- | 24 | 22 | 24 |
-| 128 | 4 | `cfl_reference_blend_B3` | indeterminate | certified | 121 / 4 | 0.67363048 | 22.173878 | 61 | 17 | 14 | 17 |
-| 128 | 8 | `one_inverse_cfl_mask` | indeterminate | certified | 121 / 8 | 0.75423384 | 16.893764 | 89 | 24 | 20 | 24 |
-| 128 | 8 | `cfl_reference_blend_B3` | indeterminate | certified | 121 / 12 | 0.56008121 | 6.6467845 | 49 | 11 | 10 | 11 |
-| 512 | 2 | `one_inverse_cfl_mask` | indeterminate | certified | 121 / 8 | 0.93941071 | 47.660579 | 385 | 40 | 33 | 40 |
-| 512 | 2 | `repository_blend_B3` | indeterminate | abstains: no polynomial | 481 / -- | -- | -- | -- | 57 | 50 | 57 |
-| 512 | 2 | `cfl_reference_blend_B3` | indeterminate | certified | 121 / 4 | 0.6146668 | 9.6238488 | 49 | 15 | 14 | 15 |
-| 512 | 4 | `one_inverse_cfl_mask` | indeterminate | certified | 241 / 8 | 0.91228692 | 66.783082 | 281 | 47 | 37 | 47 |
-| 512 | 4 | `cfl_reference_blend_B3` | indeterminate | certified | 121 / 8 | 0.67927653 | 10.191672 | 65 | 17 | 15 | 17 |
-| 512 | 8 | `one_inverse_cfl_mask` | indeterminate | certified | 481 / 8 | 0.94249057 | 68.797227 | 425 | 55 | 44 | 55 |
-| 512 | 8 | `cfl_reference_blend_B3` | indeterminate | certified | 121 / 16 | 0.78006394 | 12.768788 | 97 | 20 | 17 | 20 |
-| 1024 | 2 | `one_inverse_cfl_mask` | indeterminate | certified | 241 / 8 | 0.95708509 | 105.1185 | 585 | 57 | 44 | 58 |
-| 1024 | 2 | `repository_blend_B3` | indeterminate | abstains: compute cap | 241 / -- | -- | -- | -- | 118 | 104 | 118 |
-| 1024 | 2 | `cfl_reference_blend_B3` | indeterminate | certified | 121 / 8 | 0.68121868 | 12.266603 | 65 | 19 | 17 | 19 |
-| 1024 | 4 | `one_inverse_cfl_mask` | indeterminate | abstains: connectivity | 481 / -- | -- | -- | -- | 78 | 65 | 78 |
-| 1024 | 4 | `cfl_reference_blend_B3` | indeterminate | abstains: no polynomial | 481 / -- | -- | -- | -- | 67 | 55 | 67 |
-| 1024 | 8 | `one_inverse_cfl_mask` | indeterminate | abstains: connectivity | 481 / -- | -- | -- | -- | 84 | 69 | 84 |
-| 1024 | 8 | `cfl_reference_blend_B3` | indeterminate | certified | 121 / 8 | 0.95518159 | 77.995915 | 553 | 38 | 33 | 38 |
+| N | m | method | disk verdict | Y certificate | grid / degree | rho | prefactor | Lemma 1' bound | GMRES `J_0` (true) | GMRES `J_0` (preconditioned) | GMRES `J` (true) | GMRES `J` (preconditioned) |
+|---:|---:|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 128 | 2 | `one_inverse_cfl_mask` | indeterminate | certified | 121 / 4 | 0.6689927 | 7.8016507 | 53 | 17 | 16 | 17 | 16 |
+| 128 | 2 | `repository_blend_B3` | adequate | certified | 121 / 8 | 0.66373192 | 14.415351 | 57 | 15 | 13 | 15 | 13 |
+| 128 | 2 | `cfl_reference_blend_B3` | adequate | certified | 121 / 12 | 0.41733541 | 4.1834557 | 25 | 10 | 9 | 10 | 9 |
+| 128 | 4 | `one_inverse_cfl_mask` | investigate | abstains: connectivity | 481 / -- | -- | -- | -- | 24 | 22 | 24 | 22 |
+| 128 | 4 | `cfl_reference_blend_B3` | indeterminate | certified | 121 / 4 | 0.67363048 | 22.173878 | 61 | 17 | 14 | 17 | 14 |
+| 128 | 8 | `one_inverse_cfl_mask` | indeterminate | certified | 121 / 8 | 0.75423384 | 16.893764 | 89 | 24 | 20 | 24 | 20 |
+| 128 | 8 | `cfl_reference_blend_B3` | indeterminate | certified | 121 / 12 | 0.56008121 | 6.6467845 | 49 | 11 | 10 | 11 | 10 |
+| 512 | 2 | `one_inverse_cfl_mask` | indeterminate | certified | 121 / 8 | 0.93941071 | 47.660579 | 385 | 40 | 33 | 40 | 33 |
+| 512 | 2 | `repository_blend_B3` | indeterminate | abstains: no polynomial | 481 / -- | -- | -- | -- | 57 | 50 | 57 | 50 |
+| 512 | 2 | `cfl_reference_blend_B3` | indeterminate | certified | 121 / 4 | 0.6146668 | 9.6238488 | 49 | 15 | 14 | 15 | 14 |
+| 512 | 4 | `one_inverse_cfl_mask` | indeterminate | certified | 241 / 8 | 0.91228692 | 66.783082 | 281 | 47 | 37 | 47 | 37 |
+| 512 | 4 | `cfl_reference_blend_B3` | indeterminate | certified | 121 / 8 | 0.67927653 | 10.191672 | 65 | 17 | 15 | 17 | 15 |
+| 512 | 8 | `one_inverse_cfl_mask` | indeterminate | certified | 481 / 8 | 0.94249057 | 68.797227 | 425 | 55 | 44 | 55 | 44 |
+| 512 | 8 | `cfl_reference_blend_B3` | indeterminate | certified | 121 / 16 | 0.78006394 | 12.768788 | 97 | 20 | 17 | 20 | 17 |
+| 1024 | 2 | `one_inverse_cfl_mask` | indeterminate | certified | 241 / 8 | 0.95708509 | 105.1185 | 585 | 57 | 44 | 58 | 45 |
+| 1024 | 2 | `repository_blend_B3` | indeterminate | abstains: compute cap | 241 / -- | -- | -- | -- | 118 | 104 | 118 | 104 |
+| 1024 | 2 | `cfl_reference_blend_B3` | indeterminate | certified | 121 / 8 | 0.68121868 | 12.266603 | 65 | 19 | 17 | 19 | 17 |
+| 1024 | 4 | `one_inverse_cfl_mask` | indeterminate | abstains: connectivity | 481 / -- | -- | -- | -- | 78 | 65 | 78 | 65 |
+| 1024 | 4 | `cfl_reference_blend_B3` | indeterminate | abstains: no polynomial | 481 / -- | -- | -- | -- | 67 | 55 | 67 | 55 |
+| 1024 | 8 | `one_inverse_cfl_mask` | indeterminate | abstains: connectivity | 481 / -- | -- | -- | -- | 84 | 69 | 84 | 69 |
+| 1024 | 8 | `cfl_reference_blend_B3` | indeterminate | certified | 121 / 8 | 0.95518159 | 77.995915 | 553 | 38 | 33 | 38 | 33 |
 
 Source: `tau_blend_active_block.json`, `/cases/*`, `/decision_summary` and
-`/cases/*/gmres_J0/preconditioned_stop_count` [F6].
+`/cases/*/gmres_J0` and `/cases/*/gmres_regularized` [F6].
 
 Abstention reasons: "connectivity" means the pseudospectral component that encloses the
 spectrum reaches the origin-exclusion threshold; "no polynomial" means the connected
@@ -376,14 +376,15 @@ Source: `tau_blend_active_block.json`, `/cases/*/Y_certificate_selected` and
 Lemma 1' is exact for `J_0` only. For the CFL blend at `m = 2`, the full regularized
 operator `M J` is certified directly:
 
-| N | grid | degree | rho | prefactor | GMRES `J` |
-|---:|---:|---:|---:|---:|---:|
-| 128 | 565 | 12 | 0.42513848 | 5.2538931 | 10 |
-| 512 | 121 | 12 | 0.62776267 | 21.425118 | 15 |
-| 1024 | 121 | 8 | 0.72943227 | 55.105304 | 19 |
+| N | grid | degree | rho | prefactor | GMRES `J` (true) | GMRES `J` (preconditioned) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 128 | 565 | 12 | 0.42513848 | 5.2538931 | 10 | 9 |
+| 512 | 121 | 12 | 0.62776267 | 21.425118 | 15 | 14 |
+| 1024 | 121 | 8 | 0.72943227 | 55.105304 | 19 | 17 |
 
-Source: `tau_blend_active_block.json`, `/direct_regularized_full_MJ_certificates/*`
-[F6].
+Source: `tau_blend_active_block.json`, `/direct_regularized_full_MJ_certificates/*`,
+`/cases/*/gmres_regularized/true_stop_count` and
+`/cases/*/gmres_regularized/preconditioned_stop_count` [F6].
 
 At `N = 128` the domain fallback produced the selected grid 565, with the grid spacing
 kept or reduced. The committed JSON does not record a distinct pre-fallback starting
@@ -711,13 +712,15 @@ Source: `pme_dst_tau_blend_batching_audit_{gpu,cpu}.json` [P7].
 The legacy dense criterion used the public defaults on code that predates the 7
 certificate changes of Part I. Both archived runs use `N = 512`.
 
-| m | certified | rate | predicted iterations | GMRES |
+| m | certified | rate | predicted iterations | GMRES (preconditioned) |
 |---:|---|---:|---:|---:|
 | 2 | no | -- | -- | 50 |
 | 4 | yes | 0.79420796 | 104 | 15 |
 | 8 | yes | 0.93724655 | 368 | 17 |
 
-Source: `pme_dst_tau_blend_pseudospectral_criterion.json` [P8].
+Source: `pme_dst_tau_blend_pseudospectral_criterion.json`,
+`/records/*/pseudospectral_criterion` and `/records/*/actual_counted_gmres/iterations`
+[P8].
 
 The archived rerun at `92e279e` preserves every legacy verdict. Legacy rate/predicted
 count to archived rerun: `m = 2`: -- / -- to -- / --; `m = 4`: 0.79420796 / 104 to

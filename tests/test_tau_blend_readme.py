@@ -44,6 +44,20 @@ def test_readme_is_deterministic_current_and_whitespace_clean() -> None:
     assert OUTPUT.read_text(encoding="utf-8") == first
 
 
+def test_direct_certificate_table_labels_both_residuals() -> None:
+    """Compare direct certificates to the matching residual convention."""
+    section = render().split("### Direct certificates for the regularized operator", 1)[1]
+    direct = section.split("## 7.", 1)[0]
+    assert "GMRES `J` (true) | GMRES `J` (preconditioned)" in direct
+    rows = [line for line in direct.splitlines() if line.startswith(("| 128 ", "| 512 ", "| 1024 "))]
+    assert [row.split("|")[-3:-1] for row in rows] == [
+        [" 10 ", " 9 "],
+        [" 15 ", " 14 "],
+        [" 19 ", " 17 "],
+    ]
+    assert "/cases/*/gmres_regularized/preconditioned_stop_count" in direct
+
+
 def test_lemma6_failure_is_rejected(tmp_path: Path) -> None:
     """A failed scalar-tail lower bound cannot enter the report."""
     _copy_results(tmp_path)
