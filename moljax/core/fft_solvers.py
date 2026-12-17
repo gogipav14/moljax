@@ -699,7 +699,7 @@ def apply_diffusion_inverse_fft(
     for name, rhs_field in state_rhs.items():
         D = diffusivities.get(name, 0.0)
 
-        if D > 1e-14:
+        if D > 0:
             # Solve using FFT
             result[name] = solve_diffusion_fft_field(
                 rhs_field, grid, dt, D, fft_cache
@@ -748,7 +748,7 @@ def apply_diffusion_inverse_fft_with_laplacian(
     for name, rhs_field in state_rhs.items():
         D = diffusivities.get(name, 0.0)
 
-        if D > 1e-14:
+        if D > 0:
             result[name], laplacian[name] = solve_diffusion_fft_field_with_laplacian(
                 rhs_field, grid, dt, D, fft_cache
             )
@@ -798,7 +798,7 @@ def apply_diffusion_exp_fft(
     for name, field in state.items():
         D = diffusivities.get(name, 0.0)
 
-        if D > 1e-14:
+        if D > 0:
             f_interior = extract_interior(field, grid)
             factor = jnp.exp(dt * D * fft_cache.laplacian_symbol)
 
@@ -1023,7 +1023,7 @@ def diffusion_rhs_fft(
     for name, field in state.items():
         D = diffusivities.get(name, 0.0)
 
-        if D > 1e-14:
+        if D > 0:
             # Extract interior
             f_interior = extract_interior(field, grid)
 
