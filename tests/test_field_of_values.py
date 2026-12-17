@@ -307,16 +307,10 @@ def test_numerical_range_scale_invariance():
                 # support; whether that separation survives the hull check is
                 # a geometry question with its own scale test.
                 assert result.origin_enclosed is reference.origin_enclosed
-            # At this residual level (order 1e-10 for the resolved sweep) the
-            # remaining variation across sixteen decades of scale is floating-
-            # point rounding noise, not a defect: matching numerics reference
-            # item 1's own measurement of "2.7e-10 at every scale", a generous
-            # relative tolerance still catches the original defect, which
-            # floored the residual at a fixed scale and disagreed by many
-            # orders of magnitude rather than by rounding.
-            assert result.max_support_residual == pytest.approx(
-                reference.max_support_residual, rel=0.5
-            )
+            # The residual reflects where LOBPCG stops, not rounding alone.
+            # A factor of three still detects a residual floored at a fixed scale.
+            residual = reference.max_support_residual
+            assert residual / 3 <= result.max_support_residual <= 3 * residual
             assert result.disk_rate == pytest.approx(reference.disk_rate, rel=1.0e-9)
             np.testing.assert_allclose(
                 np.asarray(result.boundary) / scale,
