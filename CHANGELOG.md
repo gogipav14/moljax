@@ -54,6 +54,15 @@ All notable changes to moljax are documented here.
   when a nonzero product, quotient or power falls below the normal-range guard.
   The origin derivative bound also encloses gradual underflow, and the
   contour bound requires a finite positive scale.
+- **`phi2` and `phi3` stay correct for a stiff mode in single precision.**
+  Above the series threshold the two functions divided by `z*z` and
+  `z**3`. In float32 these powers overflow above `|z| = 1.8e19` and
+  `|z| = 7e12`: `phi3` returned 0 at `z = -1e13` (the value is 5e-14) and
+  NaN at `z = -1e20`, and `phi2` returned 0 at `z = -1e20`. ETD2 and ETDRK4
+  use these functions. The two functions now use the recurrence
+  `phi_{n+1}(z) = (phi_n(z) - 1/n!) / z`, with one division by `z` for each
+  level. The rounding error is the same where the old form was finite, and
+  the float64 results change only at the level of rounding.
 
 ## [1.3.1] - 2026-11-18
 
