@@ -1,0 +1,720 @@
+{
+  "base": "924a90e",
+  "checks": {
+    "finite": "All persisted singular-value grids are finite. Every certified candidate has a finite positive floor and prefactor. No SVD failure was recorded.",
+    "log_difference": "The old and new formula give the same integer at every recorded certificate.",
+    "numpy": "NumPy 2 svdvals calls svd(compute_uv=False, hermitian=False), the same driver.",
+    "reflection": "All recorded inputs have exactly zero imaginary entries by construction.",
+    "scope": "Counterfactual candidates not saved in the archives were not reconstructed. Values are audited at the recorded inputs and certificates, not retimed."
+  },
+  "inputs": {
+    "pme_dst_tau_blend_pseudospectral_criterion.json": {
+      "matrix": "Real Dirichlet operator applied to a real standard basis.",
+      "sha256": "60d36c6eab707e625b71ce47423cff26eb2c9c5d8c5265348953155b8117ba04"
+    },
+    "pme_dst_tau_blend_pseudospectral_criterion_current.json": {
+      "matrix": "Same real Dirichlet operator as the original archive.",
+      "sha256": "e2dbb04cc4c446aba93da880d2bbf2289cbcc9235d75a4f552c8c1acb6b604e3"
+    },
+    "tau_blend_active_block.json": {
+      "matrix": "Y and full M J are real before the complex128 cast.",
+      "sha256": "e5e9c02d3bbbe249895960b38e8b49f0ef4495bd1ba13cefebe4c5a8912e5d11"
+    },
+    "tau_blend_reference_count.json": {
+      "matrix": "Y is sliced from a product of two real matrices.",
+      "sha256": "f022f96d48cb14720ba389df58aa9a998c1c7824d5e4dfaa766e25160960a6ab"
+    }
+  },
+  "rows": [
+    {
+      "certified": false,
+      "file": "pme_dst_tau_blend_pseudospectral_criterion.json",
+      "new_iterations_from_recorded_evidence": null,
+      "old_iterations": null,
+      "pointer": "/records/0/pseudospectral_criterion",
+      "reason": "spectrum connectivity reaches the origin-exclusion threshold",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "pme_dst_tau_blend_pseudospectral_criterion.json",
+      "new_iterations_from_recorded_evidence": 104,
+      "old_iterations": 104,
+      "pointer": "/records/1/pseudospectral_criterion",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "pme_dst_tau_blend_pseudospectral_criterion.json",
+      "new_iterations_from_recorded_evidence": 368,
+      "old_iterations": 368,
+      "pointer": "/records/2/pseudospectral_criterion",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": false,
+      "file": "pme_dst_tau_blend_pseudospectral_criterion_current.json",
+      "new_iterations_from_recorded_evidence": null,
+      "old_iterations": null,
+      "pointer": "/records/0/pseudospectral_criterion",
+      "reason": "spectrum connectivity reaches the origin-exclusion threshold",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "pme_dst_tau_blend_pseudospectral_criterion_current.json",
+      "new_iterations_from_recorded_evidence": 104,
+      "old_iterations": 104,
+      "pointer": "/records/1/pseudospectral_criterion",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "pme_dst_tau_blend_pseudospectral_criterion_current.json",
+      "new_iterations_from_recorded_evidence": 352,
+      "old_iterations": 352,
+      "pointer": "/records/2/pseudospectral_criterion",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_reference_count.json",
+      "new_iterations_from_recorded_evidence": 60,
+      "old_iterations": 60,
+      "pointer": "/rows/0/Y_criterion",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_reference_count.json",
+      "new_iterations_from_recorded_evidence": 108,
+      "old_iterations": 108,
+      "pointer": "/rows/1/Y_criterion",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_reference_count.json",
+      "new_iterations_from_recorded_evidence": 180,
+      "old_iterations": 180,
+      "pointer": "/rows/2/Y_criterion",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_reference_count.json",
+      "new_iterations_from_recorded_evidence": 236,
+      "old_iterations": 236,
+      "pointer": "/rows/3/Y_criterion",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_reference_count.json",
+      "new_iterations_from_recorded_evidence": 108,
+      "old_iterations": 108,
+      "pointer": "/rows/4/Y_criterion",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_reference_count.json",
+      "new_iterations_from_recorded_evidence": 208,
+      "old_iterations": 208,
+      "pointer": "/rows/5/Y_criterion",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "file": "tau_blend_reference_count.json",
+      "pointer": "/rows/6/Y_criterion",
+      "status": "not_computed_in_archive"
+    },
+    {
+      "file": "tau_blend_reference_count.json",
+      "pointer": "/rows/7/Y_criterion",
+      "status": "not_computed_in_archive"
+    },
+    {
+      "file": "tau_blend_reference_count.json",
+      "pointer": "/rows/8/Y_criterion",
+      "status": "not_computed_in_archive"
+    },
+    {
+      "file": "tau_blend_reference_count.json",
+      "pointer": "/rows/9/Y_criterion",
+      "status": "not_computed_in_archive"
+    },
+    {
+      "file": "tau_blend_reference_count.json",
+      "pointer": "/rows/10/Y_criterion",
+      "status": "not_computed_in_archive"
+    },
+    {
+      "file": "tau_blend_reference_count.json",
+      "pointer": "/rows/11/Y_criterion",
+      "status": "not_computed_in_archive"
+    },
+    {
+      "file": "tau_blend_reference_count.json",
+      "pointer": "/rows/12/Y_criterion",
+      "status": "not_computed_in_archive"
+    },
+    {
+      "file": "tau_blend_reference_count.json",
+      "pointer": "/rows/13/Y_criterion",
+      "status": "not_computed_in_archive"
+    },
+    {
+      "file": "tau_blend_reference_count.json",
+      "pointer": "/rows/14/Y_criterion",
+      "status": "not_computed_in_archive"
+    },
+    {
+      "file": "tau_blend_reference_count.json",
+      "pointer": "/rows/15/Y_criterion",
+      "status": "not_computed_in_archive"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 52,
+      "old_iterations": 52,
+      "pointer": "/cases/0/Y_certificate_ladder/0",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 52,
+      "old_iterations": 52,
+      "pointer": "/cases/0/Y_certificate_selected",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 56,
+      "old_iterations": 56,
+      "pointer": "/cases/1/Y_certificate_ladder/0",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 56,
+      "old_iterations": 56,
+      "pointer": "/cases/1/Y_certificate_selected",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 24,
+      "old_iterations": 24,
+      "pointer": "/cases/2/Y_certificate_ladder/0",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 24,
+      "old_iterations": 24,
+      "pointer": "/cases/2/Y_certificate_selected",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": false,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": null,
+      "old_iterations": null,
+      "pointer": "/cases/3/Y_certificate_ladder/0",
+      "reason": "spectrum connectivity reaches the origin-exclusion threshold",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": false,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": null,
+      "old_iterations": null,
+      "pointer": "/cases/3/Y_certificate_ladder/1",
+      "reason": "spectrum connectivity reaches the origin-exclusion threshold",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": false,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": null,
+      "old_iterations": null,
+      "pointer": "/cases/3/Y_certificate_ladder/2",
+      "reason": "spectrum connectivity reaches the origin-exclusion threshold",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": false,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": null,
+      "old_iterations": null,
+      "pointer": "/cases/3/Y_certificate_selected",
+      "reason": "spectrum connectivity reaches the origin-exclusion threshold",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 56,
+      "old_iterations": 56,
+      "pointer": "/cases/4/Y_certificate_ladder/0",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 56,
+      "old_iterations": 56,
+      "pointer": "/cases/4/Y_certificate_selected",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 80,
+      "old_iterations": 80,
+      "pointer": "/cases/5/Y_certificate_ladder/0",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 80,
+      "old_iterations": 80,
+      "pointer": "/cases/5/Y_certificate_selected",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 36,
+      "old_iterations": 36,
+      "pointer": "/cases/6/Y_certificate_ladder/0",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 36,
+      "old_iterations": 36,
+      "pointer": "/cases/6/Y_certificate_selected",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 360,
+      "old_iterations": 360,
+      "pointer": "/cases/7/Y_certificate_ladder/0",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 360,
+      "old_iterations": 360,
+      "pointer": "/cases/7/Y_certificate_selected",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": false,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": null,
+      "old_iterations": null,
+      "pointer": "/cases/8/Y_certificate_ladder/0",
+      "reason": "spectrum connectivity reaches the origin-exclusion threshold",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": false,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": null,
+      "old_iterations": null,
+      "pointer": "/cases/8/Y_certificate_ladder/1",
+      "reason": "spectrum connectivity reaches the origin-exclusion threshold",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": false,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": null,
+      "old_iterations": null,
+      "pointer": "/cases/8/Y_certificate_ladder/2",
+      "reason": "the connected window has no polynomial with a proven contour bound below one",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": false,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": null,
+      "old_iterations": null,
+      "pointer": "/cases/8/Y_certificate_selected",
+      "reason": "the connected window has no polynomial with a proven contour bound below one",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 44,
+      "old_iterations": 44,
+      "pointer": "/cases/9/Y_certificate_ladder/0",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 44,
+      "old_iterations": 44,
+      "pointer": "/cases/9/Y_certificate_selected",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": false,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": null,
+      "old_iterations": null,
+      "pointer": "/cases/10/Y_certificate_ladder/0",
+      "reason": "the connected window has no polynomial with a proven contour bound below one",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 248,
+      "old_iterations": 248,
+      "pointer": "/cases/10/Y_certificate_ladder/1",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 248,
+      "old_iterations": 248,
+      "pointer": "/cases/10/Y_certificate_selected",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 56,
+      "old_iterations": 56,
+      "pointer": "/cases/11/Y_certificate_ladder/0",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 56,
+      "old_iterations": 56,
+      "pointer": "/cases/11/Y_certificate_selected",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": false,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": null,
+      "old_iterations": null,
+      "pointer": "/cases/12/Y_certificate_ladder/0",
+      "reason": "spectrum connectivity reaches the origin-exclusion threshold",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": false,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": null,
+      "old_iterations": null,
+      "pointer": "/cases/12/Y_certificate_ladder/1",
+      "reason": "the connected window has no polynomial with a proven contour bound below one",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 384,
+      "old_iterations": 384,
+      "pointer": "/cases/12/Y_certificate_ladder/2",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 384,
+      "old_iterations": 384,
+      "pointer": "/cases/12/Y_certificate_selected",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 96,
+      "old_iterations": 96,
+      "pointer": "/cases/13/Y_certificate_ladder/0",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 96,
+      "old_iterations": 96,
+      "pointer": "/cases/13/Y_certificate_selected",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": false,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": null,
+      "old_iterations": null,
+      "pointer": "/cases/14/Y_certificate_ladder/0",
+      "reason": "the connected window has no polynomial with a proven contour bound below one",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 528,
+      "old_iterations": 528,
+      "pointer": "/cases/14/Y_certificate_ladder/1",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 528,
+      "old_iterations": 528,
+      "pointer": "/cases/14/Y_certificate_selected",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": false,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": null,
+      "old_iterations": null,
+      "pointer": "/cases/15/Y_certificate_ladder/0",
+      "reason": "spectrum connectivity reaches the origin-exclusion threshold",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/15/Y_certificate_ladder/1",
+      "status": "not_computed_in_archive"
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/15/Y_certificate_selected",
+      "status": "not_computed_in_archive"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 56,
+      "old_iterations": 56,
+      "pointer": "/cases/16/Y_certificate_ladder/0",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 56,
+      "old_iterations": 56,
+      "pointer": "/cases/16/Y_certificate_selected",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": false,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": null,
+      "old_iterations": null,
+      "pointer": "/cases/17/Y_certificate_ladder/0",
+      "reason": "spectrum connectivity reaches the origin-exclusion threshold",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": false,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": null,
+      "old_iterations": null,
+      "pointer": "/cases/17/Y_certificate_ladder/1",
+      "reason": "spectrum connectivity reaches the origin-exclusion threshold",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": false,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": null,
+      "old_iterations": null,
+      "pointer": "/cases/17/Y_certificate_ladder/2",
+      "reason": "spectrum connectivity reaches the origin-exclusion threshold",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": false,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": null,
+      "old_iterations": null,
+      "pointer": "/cases/17/Y_certificate_selected",
+      "reason": "spectrum connectivity reaches the origin-exclusion threshold",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": false,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": null,
+      "old_iterations": null,
+      "pointer": "/cases/18/Y_certificate_ladder/0",
+      "reason": "spectrum connectivity reaches the origin-exclusion threshold",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": false,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": null,
+      "old_iterations": null,
+      "pointer": "/cases/18/Y_certificate_ladder/1",
+      "reason": "spectrum connectivity reaches the origin-exclusion threshold",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": false,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": null,
+      "old_iterations": null,
+      "pointer": "/cases/18/Y_certificate_ladder/2",
+      "reason": "the connected window has no polynomial with a proven contour bound below one",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": false,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": null,
+      "old_iterations": null,
+      "pointer": "/cases/18/Y_certificate_selected",
+      "reason": "the connected window has no polynomial with a proven contour bound below one",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": false,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": null,
+      "old_iterations": null,
+      "pointer": "/cases/19/Y_certificate_ladder/0",
+      "reason": "spectrum connectivity reaches the origin-exclusion threshold",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": false,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": null,
+      "old_iterations": null,
+      "pointer": "/cases/19/Y_certificate_ladder/1",
+      "reason": "spectrum connectivity reaches the origin-exclusion threshold",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": false,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": null,
+      "old_iterations": null,
+      "pointer": "/cases/19/Y_certificate_ladder/2",
+      "reason": "spectrum connectivity reaches the origin-exclusion threshold",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": false,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": null,
+      "old_iterations": null,
+      "pointer": "/cases/19/Y_certificate_selected",
+      "reason": "spectrum connectivity reaches the origin-exclusion threshold",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 504,
+      "old_iterations": 504,
+      "pointer": "/cases/20/Y_certificate_ladder/0",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 504,
+      "old_iterations": 504,
+      "pointer": "/cases/20/Y_certificate_selected",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 24,
+      "old_iterations": 24,
+      "pointer": "/direct_regularized_full_MJ_certificates/0/certificate_ladder/0",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 48,
+      "old_iterations": 48,
+      "pointer": "/direct_regularized_full_MJ_certificates/1/certificate_ladder/0",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    },
+    {
+      "certified": true,
+      "file": "tau_blend_active_block.json",
+      "new_iterations_from_recorded_evidence": 72,
+      "old_iterations": 72,
+      "pointer": "/direct_regularized_full_MJ_certificates/2/certificate_ladder/0",
+      "reason": "connected pseudospectral window excludes the origin",
+      "status": "unaffected_at_recorded_evidence"
+    }
+  ]
+}

@@ -4,6 +4,25 @@ All notable changes to moljax are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **An experimental PME DST τ-blend preconditioner.** It blends
+  constant-coefficient DST-I Helmholtz inverses with spatial weights for
+  the node-centred Dirichlet porous-medium Jacobian.
+- **An experimental PME inexact-Newton driver.** It uses Eisenstat–Walker
+  forcing for the inner GMRES tolerance and records linear work and
+  residuals for backward-Euler solves.
+- **An experimental dense pseudospectral criterion.** It checks for a
+  connected window that excludes the origin, then looks for a polynomial
+  with a proven contour bound below one.
+- **An experimental matrix-free pseudospectral estimator.** It tests paths
+  between spectral anchors with shifted smallest-singular-value estimates,
+  without materialising a dense matrix or providing a polynomial rate bound.
+- **Experimental τ-blend active-block diagnostics.** They extract the
+  active and inactive blocks, evaluate the block iteration bound and compare
+  measured GMRES counts under different residual stopping rules.
+- **τ-blend benchmark scripts and recorded results** under `benchmarks/`.
+
 ### Changed
 
 - **`numerical_range` compiles its support computation once per call.**
@@ -26,6 +45,15 @@ All notable changes to moljax are documented here.
 
 ### Fixed
 
+- **The experimental dense pseudospectral contour bound accounts for its
+  floating-point arithmetic.** Complex Horner evaluation uses a
+  `gamma_{4n}` allowance; the absolute and translation sums, sample
+  positions, derivative enclosures and final sum have upward allowances.
+  At each sample the origin and centred enclosures are combined by their
+  pointwise minimum. Centred translation and differentiation fail closed
+  when a nonzero product, quotient or power falls below the normal-range guard.
+  The origin derivative bound also encloses gradual underflow, and the
+  contour bound requires a finite positive scale.
 - **`phi2` and `phi3` stay correct for a stiff mode in single precision.**
   Above the series threshold the two functions divided by `z*z` and
   `z**3`. In float32 these powers overflow above `|z| = 1.8e19` and

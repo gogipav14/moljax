@@ -1,0 +1,1809 @@
+{
+  "complete": true,
+  "config": {
+    "analysis_dt": 0.02,
+    "epsilon": 1e-05,
+    "halfwidth": 3.0,
+    "krylov_tol": 1e-08,
+    "large_n_threshold": 1024,
+    "large_n_timing_repetitions": 7,
+    "m_values": [
+      2,
+      4,
+      8
+    ],
+    "max_krylov_iters": 400,
+    "nx_values": [
+      256,
+      512,
+      1024
+    ],
+    "output_path": "benchmarks/results/pme_dst_tau_blend_validation.json",
+    "reference_count": 3,
+    "stress_dt": 2.0,
+    "stress_m": 8,
+    "t0": 0.1,
+    "timing_repetitions": 31,
+    "timing_warmups": 2,
+    "trajectory_max_newton_iters": 12,
+    "trajectory_nx": 512,
+    "trajectory_sample_steps": [
+      0,
+      2,
+      5,
+      8
+    ],
+    "trajectory_solver_preconditioner": "frozen_bulk",
+    "trajectory_state_dt": 0.01,
+    "trajectory_steps": 8,
+    "x_max": 4.0,
+    "x_min": -4.0
+  },
+  "device": {
+    "default_backend": "cpu",
+    "devices": [
+      {
+        "device_kind": "cpu",
+        "platform": "cpu"
+      }
+    ]
+  },
+  "provenance": {
+    "base_revision": "v1.2.1",
+    "base_revision_source": "describe-tags",
+    "repository_head": "39f40910839326d376f669d7d242d6ab9be56e08"
+  },
+  "runtime_seconds": 1855.5381739209988,
+  "scaling_records": [
+    {
+      "analysis_dt": 0.02,
+      "case": "m2_wide",
+      "coefficient": {
+        "active_d95_over_d05": 158170.99320230656,
+        "active_node_count": 256,
+        "literal_contrast": 161562.41472262656,
+        "maximum": 3.2312482944525316,
+        "minimum": 2e-05
+      },
+      "m": 2,
+      "methods": {
+        "frozen_bulk": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 2.958319610198576,
+            "final_relative_residual": 9.63744438818164e-09,
+            "iterations": 79
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.004982361977454275,
+            "iteration_values": [
+              79
+            ],
+            "max_final_relative_residual": 9.63744438818164e-09,
+            "median_seconds": 0.20553863496752456,
+            "q1_seconds": 0.203654546989128,
+            "q3_seconds": 0.20863690896658227,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        },
+        "frozen_mean": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 0.7529367802544086,
+            "final_relative_residual": 9.324179729740457e-09,
+            "iterations": 91
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.010755577008239925,
+            "iteration_values": [
+              91
+            ],
+            "max_final_relative_residual": 9.324179729740457e-09,
+            "median_seconds": 0.2508587089832872,
+            "q1_seconds": 0.24580124695785344,
+            "q3_seconds": 0.25655682396609336,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        },
+        "identity": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 0.0,
+            "final_relative_residual": 3.86319179956293e-09,
+            "iterations": 57
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.0018755840719677508,
+            "iteration_values": [
+              57
+            ],
+            "max_final_relative_residual": 3.86319179956293e-09,
+            "median_seconds": 0.11991755804046988,
+            "q1_seconds": 0.11898179695708677,
+            "q3_seconds": 0.12085738102905452,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        },
+        "tau_blend": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "final_relative_residual": 6.886835574960828e-09,
+            "iterations": 26
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.007592905953060836,
+            "iteration_values": [
+              26
+            ],
+            "max_final_relative_residual": 6.886835574960828e-09,
+            "median_seconds": 0.12772387301083654,
+            "q1_seconds": 0.12483509699814022,
+            "q3_seconds": 0.13242800295120105,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        }
+      },
+      "nx": 256,
+      "state_kind": "wide_front_barenblatt_initial_first_newton_system"
+    },
+    {
+      "analysis_dt": 0.02,
+      "case": "m2_wide",
+      "coefficient": {
+        "active_d95_over_d05": 158126.2676128541,
+        "active_node_count": 512,
+        "literal_contrast": 161577.53530262338,
+        "maximum": 3.231550706052468,
+        "minimum": 2e-05
+      },
+      "m": 2,
+      "methods": {
+        "frozen_bulk": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 2.965987512824764,
+            "final_relative_residual": 9.462394603876136e-09,
+            "iterations": 166
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.09866783901816234,
+            "iteration_values": [
+              166
+            ],
+            "max_final_relative_residual": 9.462394603876136e-09,
+            "median_seconds": 1.1216567470110022,
+            "q1_seconds": 1.0822054829914123,
+            "q3_seconds": 1.1808733220095746,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        },
+        "frozen_mean": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 0.7514644989772038,
+            "final_relative_residual": 9.988298846629133e-09,
+            "iterations": 181
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.07845565100433305,
+            "iteration_values": [
+              181
+            ],
+            "max_final_relative_residual": 9.988298846629133e-09,
+            "median_seconds": 1.3194778080214746,
+            "q1_seconds": 1.279538445000071,
+            "q3_seconds": 1.3579940960044041,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        },
+        "identity": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 0.0,
+            "final_relative_residual": 5.566736834098875e-09,
+            "iterations": 121
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.05148333800025284,
+            "iteration_values": [
+              121
+            ],
+            "max_final_relative_residual": 5.566736834098875e-09,
+            "median_seconds": 0.5876436390099116,
+            "q1_seconds": 0.5698780450038612,
+            "q3_seconds": 0.621361383004114,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        },
+        "tau_blend": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "final_relative_residual": 8.292782602154267e-09,
+            "iterations": 50
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.009339245967566967,
+            "iteration_values": [
+              50
+            ],
+            "max_final_relative_residual": 8.292782602154267e-09,
+            "median_seconds": 0.22284565202426165,
+            "q1_seconds": 0.21956469002179801,
+            "q3_seconds": 0.22890393598936498,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        }
+      },
+      "nx": 512,
+      "state_kind": "wide_front_barenblatt_initial_first_newton_system"
+    },
+    {
+      "analysis_dt": 0.02,
+      "case": "m2_wide",
+      "coefficient": {
+        "active_d95_over_d05": 158242.11395067288,
+        "active_node_count": 1024,
+        "literal_contrast": 161581.33266962404,
+        "maximum": 3.2316266533924813,
+        "minimum": 2e-05
+      },
+      "m": 2,
+      "methods": {
+        "frozen_bulk": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 2.962377397003104,
+            "final_relative_residual": 9.771951853982256e-09,
+            "iterations": 321
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.07487566903000697,
+            "iteration_values": [
+              321
+            ],
+            "max_final_relative_residual": 9.771951853982256e-09,
+            "median_seconds": 3.645041259005666,
+            "q1_seconds": 3.578171652974561,
+            "q3_seconds": 3.653047322004568,
+            "repetitions": 7,
+            "warmups_excluded": 2
+          }
+        },
+        "frozen_mean": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 0.7507293899637684,
+            "final_relative_residual": 9.895977699897346e-09,
+            "iterations": 353
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.17625126300845295,
+            "iteration_values": [
+              353
+            ],
+            "max_final_relative_residual": 9.895977699897346e-09,
+            "median_seconds": 4.326097397017293,
+            "q1_seconds": 4.273639058985282,
+            "q3_seconds": 4.449890321993735,
+            "repetitions": 7,
+            "warmups_excluded": 2
+          }
+        },
+        "identity": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 0.0,
+            "final_relative_residual": 9.808221930450535e-09,
+            "iterations": 253
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.04987733898451552,
+            "iteration_values": [
+              253
+            ],
+            "max_final_relative_residual": 9.808221930450535e-09,
+            "median_seconds": 2.0519672259688377,
+            "q1_seconds": 2.012777258991264,
+            "q3_seconds": 2.0626545979757793,
+            "repetitions": 7,
+            "warmups_excluded": 2
+          }
+        },
+        "tau_blend": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "final_relative_residual": 8.563772145670226e-09,
+            "iterations": 105
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.00919552001869306,
+            "iteration_values": [
+              105
+            ],
+            "max_final_relative_residual": 8.563772145670226e-09,
+            "median_seconds": 0.4335511679528281,
+            "q1_seconds": 0.4290712050278671,
+            "q3_seconds": 0.43826672504656017,
+            "repetitions": 7,
+            "warmups_excluded": 2
+          }
+        }
+      },
+      "nx": 1024,
+      "state_kind": "wide_front_barenblatt_initial_first_newton_system"
+    },
+    {
+      "analysis_dt": 0.02,
+      "case": "m4_wide",
+      "coefficient": {
+        "active_d95_over_d05": 2656518924464639.0,
+        "active_node_count": 256,
+        "literal_contrast": 2687041718148908.5,
+        "maximum": 10.748166872595638,
+        "minimum": 4.000000000000001e-15
+      },
+      "m": 4,
+      "methods": {
+        "frozen_bulk": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 10.256848829905016,
+            "final_relative_residual": 9.942019602840687e-09,
+            "iterations": 130
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.010367680981289595,
+            "iteration_values": [
+              130
+            ],
+            "max_final_relative_residual": 9.942019602840687e-09,
+            "median_seconds": 0.4158516089664772,
+            "q1_seconds": 0.4119721879833378,
+            "q3_seconds": 0.4223398689646274,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        },
+        "frozen_mean": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 0.6878968100992594,
+            "final_relative_residual": 9.774008185187278e-09,
+            "iterations": 150
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.0076753710163757205,
+            "iteration_values": [
+              150
+            ],
+            "max_final_relative_residual": 9.774008185187278e-09,
+            "median_seconds": 0.5167508050217293,
+            "q1_seconds": 0.5141748629976064,
+            "q3_seconds": 0.5218502340139821,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        },
+        "identity": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 0.0,
+            "final_relative_residual": 4.209645182979167e-09,
+            "iterations": 76
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.002949822985101491,
+            "iteration_values": [
+              76
+            ],
+            "max_final_relative_residual": 4.209645182979167e-09,
+            "median_seconds": 0.1753450270043686,
+            "q1_seconds": 0.17430912499548867,
+            "q3_seconds": 0.17725894798059016,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        },
+        "tau_blend": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "final_relative_residual": 2.003921715625053e-09,
+            "iterations": 14
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.0052084040362387896,
+            "iteration_values": [
+              14
+            ],
+            "max_final_relative_residual": 2.003921715625053e-09,
+            "median_seconds": 0.11813107802299783,
+            "q1_seconds": 0.11574404395651072,
+            "q3_seconds": 0.12095244799274951,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        }
+      },
+      "nx": 256,
+      "state_kind": "wide_front_barenblatt_initial_first_newton_system"
+    },
+    {
+      "analysis_dt": 0.02,
+      "case": "m4_wide",
+      "coefficient": {
+        "active_d95_over_d05": 2656116394159547.5,
+        "active_node_count": 512,
+        "literal_contrast": 2687177803368885.5,
+        "maximum": 10.748711213475545,
+        "minimum": 4.000000000000001e-15
+      },
+      "m": 4,
+      "methods": {
+        "frozen_bulk": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 10.270693254743108,
+            "final_relative_residual": 9.677086190715237e-09,
+            "iterations": 245
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.14289654995081946,
+            "iteration_values": [
+              245
+            ],
+            "max_final_relative_residual": 9.677086190715237e-09,
+            "median_seconds": 2.3964024300221354,
+            "q1_seconds": 2.3080058130435646,
+            "q3_seconds": 2.450902362994384,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        },
+        "frozen_mean": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 0.6813363387189465,
+            "final_relative_residual": 9.974130374492325e-09,
+            "iterations": 285
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.10474475804949179,
+            "iteration_values": [
+              285
+            ],
+            "max_final_relative_residual": 9.974130374492325e-09,
+            "median_seconds": 3.234723010973539,
+            "q1_seconds": 3.2018771799630485,
+            "q3_seconds": 3.3066219380125403,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        },
+        "identity": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 0.0,
+            "final_relative_residual": 8.104749140909187e-09,
+            "iterations": 156
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.07404356397455558,
+            "iteration_values": [
+              156
+            ],
+            "max_final_relative_residual": 8.104749140909187e-09,
+            "median_seconds": 0.9497204599902034,
+            "q1_seconds": 0.9158224560087547,
+            "q3_seconds": 0.9898660199833103,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        },
+        "tau_blend": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "final_relative_residual": 1.8401723347446454e-09,
+            "iterations": 15
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.00487488805083558,
+            "iteration_values": [
+              15
+            ],
+            "max_final_relative_residual": 1.8401723347446454e-09,
+            "median_seconds": 0.12420516205020249,
+            "q1_seconds": 0.12246460496680811,
+            "q3_seconds": 0.1273394930176437,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        }
+      },
+      "nx": 512,
+      "state_kind": "wide_front_barenblatt_initial_first_newton_system"
+    },
+    {
+      "analysis_dt": 0.02,
+      "case": "m4_wide",
+      "coefficient": {
+        "active_d95_over_d05": 2657159011199965.0,
+        "active_node_count": 1024,
+        "literal_contrast": 2687211979671893.5,
+        "maximum": 10.748847918687577,
+        "minimum": 4.000000000000001e-15
+      },
+      "m": 4,
+      "methods": {
+        "frozen_bulk": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": false,
+            "d0": 10.264199257163838,
+            "final_relative_residual": 2.9770471285003213e-08,
+            "iterations": 401
+          },
+          "wall_clock": {
+            "all_converged": false,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.2335741849965416,
+            "iteration_values": [
+              401
+            ],
+            "max_final_relative_residual": 2.9770471285003213e-08,
+            "median_seconds": 5.39307915198151,
+            "q1_seconds": 5.317580497008748,
+            "q3_seconds": 5.55115468200529,
+            "repetitions": 7,
+            "warmups_excluded": 2
+          }
+        },
+        "frozen_mean": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": false,
+            "d0": 0.6802619210952275,
+            "final_relative_residual": 7.320762175424804e-07,
+            "iterations": 401
+          },
+          "wall_clock": {
+            "all_converged": false,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.07025565695948899,
+            "iteration_values": [
+              401
+            ],
+            "max_final_relative_residual": 7.320762175424804e-07,
+            "median_seconds": 5.397273687995039,
+            "q1_seconds": 5.3827773600351065,
+            "q3_seconds": 5.4530330169945955,
+            "repetitions": 7,
+            "warmups_excluded": 2
+          }
+        },
+        "identity": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 0.0,
+            "final_relative_residual": 6.4743422628145204e-09,
+            "iterations": 330
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.07316625001840293,
+            "iteration_values": [
+              330
+            ],
+            "max_final_relative_residual": 6.4743422628145204e-09,
+            "median_seconds": 3.174506220035255,
+            "q1_seconds": 3.1278190260054544,
+            "q3_seconds": 3.2009852760238573,
+            "repetitions": 7,
+            "warmups_excluded": 2
+          }
+        },
+        "tau_blend": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "final_relative_residual": 8.75874806465601e-09,
+            "iterations": 55
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.004643037973437458,
+            "iteration_values": [
+              55
+            ],
+            "max_final_relative_residual": 8.75874806465601e-09,
+            "median_seconds": 0.22035575000336394,
+            "q1_seconds": 0.21813208097591996,
+            "q3_seconds": 0.22277511894935742,
+            "repetitions": 7,
+            "warmups_excluded": 2
+          }
+        }
+      },
+      "nx": 1024,
+      "state_kind": "wide_front_barenblatt_initial_first_newton_system"
+    },
+    {
+      "analysis_dt": 0.02,
+      "case": "m8_wide",
+      "coefficient": {
+        "active_d95_over_d05": 2.6028425459445672e+35,
+        "active_node_count": 256,
+        "literal_contrast": 2.622625838150578e+35,
+        "maximum": 20.981006705204635,
+        "minimum": 8.000000000000004e-35
+      },
+      "m": 8,
+      "methods": {
+        "frozen_bulk": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 20.344122555230676,
+            "final_relative_residual": 9.791763242048309e-09,
+            "iterations": 150
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.01073021802585572,
+            "iteration_values": [
+              150
+            ],
+            "max_final_relative_residual": 9.791763242048309e-09,
+            "median_seconds": 0.5320300839957781,
+            "q1_seconds": 0.5280912430025637,
+            "q3_seconds": 0.5388214610284194,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        },
+        "frozen_mean": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 0.27611215750105994,
+            "final_relative_residual": 3.874777384394057e-09,
+            "iterations": 175
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.015089628053829074,
+            "iteration_values": [
+              175
+            ],
+            "max_final_relative_residual": 3.874777384394057e-09,
+            "median_seconds": 0.6808387630153447,
+            "q1_seconds": 0.6765427499776706,
+            "q3_seconds": 0.6916323780314997,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        },
+        "identity": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 0.0,
+            "final_relative_residual": 9.688259680750553e-09,
+            "iterations": 96
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.005834317009430379,
+            "iteration_values": [
+              96
+            ],
+            "max_final_relative_residual": 9.688259680750553e-09,
+            "median_seconds": 0.251497721998021,
+            "q1_seconds": 0.24898633698467165,
+            "q3_seconds": 0.25482065399410203,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        },
+        "tau_blend": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "final_relative_residual": 7.981019462903936e-09,
+            "iterations": 18
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.0028745440649800003,
+            "iteration_values": [
+              18
+            ],
+            "max_final_relative_residual": 7.981019462903936e-09,
+            "median_seconds": 0.13227998604997993,
+            "q1_seconds": 0.13110177096677944,
+            "q3_seconds": 0.13397631503175944,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        }
+      },
+      "nx": 256,
+      "state_kind": "wide_front_barenblatt_initial_first_newton_system"
+    },
+    {
+      "analysis_dt": 0.02,
+      "case": "m8_wide",
+      "coefficient": {
+        "active_d95_over_d05": 2.6025816466727044e+35,
+        "active_node_count": 512,
+        "literal_contrast": 2.622714041533909e+35,
+        "maximum": 20.981712332271282,
+        "minimum": 8.000000000000004e-35
+      },
+      "m": 8,
+      "methods": {
+        "frozen_bulk": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 20.362060294451606,
+            "final_relative_residual": 9.779345357235089e-09,
+            "iterations": 277
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.14923349500168115,
+            "iteration_values": [
+              277
+            ],
+            "max_final_relative_residual": 9.779345357235089e-09,
+            "median_seconds": 3.187724261020776,
+            "q1_seconds": 3.1290808760095388,
+            "q3_seconds": 3.27831437101122,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        },
+        "frozen_mean": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 0.26898143264111085,
+            "final_relative_residual": 8.620378391154946e-09,
+            "iterations": 334
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.1250060710008256,
+            "iteration_values": [
+              334
+            ],
+            "max_final_relative_residual": 8.620378391154946e-09,
+            "median_seconds": 4.749607333040331,
+            "q1_seconds": 4.681563657009974,
+            "q3_seconds": 4.8065697280108,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        },
+        "identity": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 0.0,
+            "final_relative_residual": 9.868107238472882e-09,
+            "iterations": 196
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.12690825399477035,
+            "iteration_values": [
+              196
+            ],
+            "max_final_relative_residual": 9.868107238472882e-09,
+            "median_seconds": 1.5349566289805807,
+            "q1_seconds": 1.4786497320164926,
+            "q3_seconds": 1.605557986011263,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        },
+        "tau_blend": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "final_relative_residual": 6.160490490512779e-09,
+            "iterations": 17
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.007100075017660856,
+            "iteration_values": [
+              17
+            ],
+            "max_final_relative_residual": 6.160490490512779e-09,
+            "median_seconds": 0.13828731997637078,
+            "q1_seconds": 0.13510552397929132,
+            "q3_seconds": 0.14220559899695218,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        }
+      },
+      "nx": 512,
+      "state_kind": "wide_front_barenblatt_initial_first_newton_system"
+    },
+    {
+      "analysis_dt": 0.02,
+      "case": "m8_wide",
+      "coefficient": {
+        "active_d95_over_d05": 2.6032574169767904e+35,
+        "active_node_count": 1024,
+        "literal_contrast": 2.6227361928414214e+35,
+        "maximum": 20.981889542731384,
+        "minimum": 8.000000000000004e-35
+      },
+      "m": 8,
+      "methods": {
+        "frozen_bulk": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": false,
+            "d0": 20.35364127768994,
+            "final_relative_residual": 5.528143697269319e-07,
+            "iterations": 401
+          },
+          "wall_clock": {
+            "all_converged": false,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.07265151396859437,
+            "iteration_values": [
+              401
+            ],
+            "max_final_relative_residual": 5.528143697269319e-07,
+            "median_seconds": 5.466868718038313,
+            "q1_seconds": 5.399259712023195,
+            "q3_seconds": 5.471911225991789,
+            "repetitions": 7,
+            "warmups_excluded": 2
+          }
+        },
+        "frozen_mean": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": false,
+            "d0": 0.2674116637957875,
+            "final_relative_residual": 2.4323129982966892e-05,
+            "iterations": 401
+          },
+          "wall_clock": {
+            "all_converged": false,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.10188801196636632,
+            "iteration_values": [
+              401
+            ],
+            "max_final_relative_residual": 2.4323129982966892e-05,
+            "median_seconds": 5.491893162950873,
+            "q1_seconds": 5.468364917032886,
+            "q3_seconds": 5.570252928999253,
+            "repetitions": 7,
+            "warmups_excluded": 2
+          }
+        },
+        "identity": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": false,
+            "d0": 0.0,
+            "final_relative_residual": 4.2007321392220726e-07,
+            "iterations": 401
+          },
+          "wall_clock": {
+            "all_converged": false,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.09797488601179793,
+            "iteration_values": [
+              401
+            ],
+            "max_final_relative_residual": 4.2007321392220726e-07,
+            "median_seconds": 4.666145341005176,
+            "q1_seconds": 4.611626965983305,
+            "q3_seconds": 4.709601851995103,
+            "repetitions": 7,
+            "warmups_excluded": 2
+          }
+        },
+        "tau_blend": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "final_relative_residual": 5.659868626630363e-09,
+            "iterations": 33
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.004718050011433661,
+            "iteration_values": [
+              33
+            ],
+            "max_final_relative_residual": 5.659868626630363e-09,
+            "median_seconds": 0.1738527289708145,
+            "q1_seconds": 0.1711730959941633,
+            "q3_seconds": 0.17589114600559697,
+            "repetitions": 7,
+            "warmups_excluded": 2
+          }
+        }
+      },
+      "nx": 1024,
+      "state_kind": "wide_front_barenblatt_initial_first_newton_system"
+    },
+    {
+      "analysis_dt": 2.0,
+      "case": "m8_wide_stiff",
+      "coefficient": {
+        "active_d95_over_d05": 2.6028425459445672e+35,
+        "active_node_count": 256,
+        "literal_contrast": 2.622625838150578e+35,
+        "maximum": 20.981006705204635,
+        "minimum": 8.000000000000004e-35
+      },
+      "m": 8,
+      "methods": {
+        "frozen_bulk": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 20.344122555230676,
+            "final_relative_residual": 7.39003707451849e-09,
+            "iterations": 178
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.022569237044081092,
+            "iteration_values": [
+              178
+            ],
+            "max_final_relative_residual": 7.39003707451849e-09,
+            "median_seconds": 0.7120247019920498,
+            "q1_seconds": 0.7025872849626467,
+            "q3_seconds": 0.7251565220067278,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        },
+        "frozen_mean": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 0.27611215750105994,
+            "final_relative_residual": 4.041747701482273e-09,
+            "iterations": 181
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.014314238040242344,
+            "iteration_values": [
+              181
+            ],
+            "max_final_relative_residual": 4.041747701482273e-09,
+            "median_seconds": 0.7270483169704676,
+            "q1_seconds": 0.7196518519776873,
+            "q3_seconds": 0.7339660900179297,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        },
+        "identity": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 0.0,
+            "final_relative_residual": 1.325113760694032e-09,
+            "iterations": 99
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.004477036010939628,
+            "iteration_values": [
+              99
+            ],
+            "max_final_relative_residual": 1.325113760694032e-09,
+            "median_seconds": 0.2618116169469431,
+            "q1_seconds": 0.26044605899369344,
+            "q3_seconds": 0.26492309500463307,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        },
+        "tau_blend": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "final_relative_residual": 3.2013627167836822e-09,
+            "iterations": 14
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.010327228985261172,
+            "iteration_values": [
+              14
+            ],
+            "max_final_relative_residual": 3.2013627167836822e-09,
+            "median_seconds": 0.13080280600115657,
+            "q1_seconds": 0.12748548900708556,
+            "q3_seconds": 0.13781271799234673,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        }
+      },
+      "nx": 256,
+      "state_kind": "wide_front_barenblatt_initial_first_newton_system"
+    },
+    {
+      "analysis_dt": 2.0,
+      "case": "m8_wide_stiff",
+      "coefficient": {
+        "active_d95_over_d05": 2.6025816466727044e+35,
+        "active_node_count": 512,
+        "literal_contrast": 2.622714041533909e+35,
+        "maximum": 20.981712332271282,
+        "minimum": 8.000000000000004e-35
+      },
+      "m": 8,
+      "methods": {
+        "frozen_bulk": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 20.362060294451606,
+            "final_relative_residual": 7.728612532998355e-09,
+            "iterations": 330
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.168167351919692,
+            "iteration_values": [
+              330
+            ],
+            "max_final_relative_residual": 7.728612532998355e-09,
+            "median_seconds": 4.62833546201,
+            "q1_seconds": 4.569671236036811,
+            "q3_seconds": 4.737838587956503,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        },
+        "frozen_mean": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 0.26898143264111085,
+            "final_relative_residual": 8.700511960887864e-09,
+            "iterations": 341
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.18410672404570505,
+            "iteration_values": [
+              341
+            ],
+            "max_final_relative_residual": 8.700511960887864e-09,
+            "median_seconds": 4.948288835003041,
+            "q1_seconds": 4.862340125953779,
+            "q3_seconds": 5.046446849999484,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        },
+        "identity": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "d0": 0.0,
+            "final_relative_residual": 4.875938446747074e-09,
+            "iterations": 200
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.10494343598838896,
+            "iteration_values": [
+              200
+            ],
+            "max_final_relative_residual": 4.875938446747074e-09,
+            "median_seconds": 1.5500589330331422,
+            "q1_seconds": 1.518693585996516,
+            "q3_seconds": 1.623637021984905,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        },
+        "tau_blend": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "final_relative_residual": 4.325330091980881e-09,
+            "iterations": 14
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.007571992056909949,
+            "iteration_values": [
+              14
+            ],
+            "max_final_relative_residual": 4.325330091980881e-09,
+            "median_seconds": 0.13542806304758415,
+            "q1_seconds": 0.13210691895801574,
+            "q3_seconds": 0.1396789110149257,
+            "repetitions": 31,
+            "warmups_excluded": 2
+          }
+        }
+      },
+      "nx": 512,
+      "state_kind": "wide_front_barenblatt_initial_first_newton_system"
+    },
+    {
+      "analysis_dt": 2.0,
+      "case": "m8_wide_stiff",
+      "coefficient": {
+        "active_d95_over_d05": 2.6032574169767904e+35,
+        "active_node_count": 1024,
+        "literal_contrast": 2.6227361928414214e+35,
+        "maximum": 20.981889542731384,
+        "minimum": 8.000000000000004e-35
+      },
+      "m": 8,
+      "methods": {
+        "frozen_bulk": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": false,
+            "d0": 20.35364127768994,
+            "final_relative_residual": 2.3840118488048072e-06,
+            "iterations": 401
+          },
+          "wall_clock": {
+            "all_converged": false,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.08905332902213559,
+            "iteration_values": [
+              401
+            ],
+            "max_final_relative_residual": 2.3840118488048072e-06,
+            "median_seconds": 5.283013153006323,
+            "q1_seconds": 5.210143322998192,
+            "q3_seconds": 5.299196652020328,
+            "repetitions": 7,
+            "warmups_excluded": 2
+          }
+        },
+        "frozen_mean": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": false,
+            "d0": 0.2674116637957875,
+            "final_relative_residual": 9.687367456588824e-06,
+            "iterations": 401
+          },
+          "wall_clock": {
+            "all_converged": false,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.1578200299409218,
+            "iteration_values": [
+              401
+            ],
+            "max_final_relative_residual": 9.687367456588824e-06,
+            "median_seconds": 5.2844284099992365,
+            "q1_seconds": 5.175602207018528,
+            "q3_seconds": 5.33342223695945,
+            "repetitions": 7,
+            "warmups_excluded": 2
+          }
+        },
+        "identity": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": false,
+            "d0": 0.0,
+            "final_relative_residual": 2.5350856469554582e-05,
+            "iterations": 401
+          },
+          "wall_clock": {
+            "all_converged": false,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.09092163504101336,
+            "iteration_values": [
+              401
+            ],
+            "max_final_relative_residual": 2.5350856469554582e-05,
+            "median_seconds": 4.557142453966662,
+            "q1_seconds": 4.50977637298638,
+            "q3_seconds": 4.600698008027393,
+            "repetitions": 7,
+            "warmups_excluded": 2
+          }
+        },
+        "tau_blend": {
+          "actual_gmres": {
+            "breakdown": false,
+            "converged": true,
+            "final_relative_residual": 6.1254868122431035e-09,
+            "iterations": 22
+          },
+          "wall_clock": {
+            "all_converged": true,
+            "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+            "iqr_seconds": 0.007902695972006768,
+            "iteration_values": [
+              22
+            ],
+            "max_final_relative_residual": 6.1254868122431035e-09,
+            "median_seconds": 0.14379170397296548,
+            "q1_seconds": 0.14322691003326327,
+            "q3_seconds": 0.15112960600527003,
+            "repetitions": 7,
+            "warmups_excluded": 2
+          }
+        }
+      },
+      "nx": 1024,
+      "state_kind": "wide_front_barenblatt_initial_first_newton_system"
+    }
+  ],
+  "schema": "pme_dst_tau_blend_validation_v1",
+  "scope": "Experimental one-dimensional scaling, solve-time, and evolved-state validation; it is not a public solver component.",
+  "timing_protocol": "Two JIT warmups excluded; synchronized full linearization/preconditioner construction plus counted GMRES; median and IQR over the reported repetitions.",
+  "trajectory_records": [
+    {
+      "advance_to_state": null,
+      "coefficient": {
+        "active_d95_over_d05": 158126.2676128541,
+        "active_node_count": 512,
+        "literal_contrast": 161577.53530262338,
+        "maximum": 3.231550706052468,
+        "minimum": 2e-05
+      },
+      "developedness_max_abs_from_initial": 0.0,
+      "m": 2,
+      "methods": {
+        "frozen_bulk": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 2.965987512824764,
+          "final_relative_residual": 9.462394603876136e-09,
+          "iterations": 166
+        },
+        "frozen_mean": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.7514644989772038,
+          "final_relative_residual": 9.988298846629133e-09,
+          "iterations": 181
+        },
+        "identity": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.0,
+          "final_relative_residual": 5.566736834098875e-09,
+          "iterations": 121
+        },
+        "tau_blend": {
+          "breakdown": false,
+          "converged": true,
+          "final_relative_residual": 8.292782602154267e-09,
+          "iterations": 50
+        }
+      },
+      "step": 0,
+      "time": 0.1
+    },
+    {
+      "advance_to_state": {
+        "configured_krylov_budget_total": 2000,
+        "converged": true,
+        "d0": 2.892530369820941,
+        "final_residual_l2": 2.58267190697243e-09,
+        "newton_iters": 5
+      },
+      "coefficient": {
+        "active_d95_over_d05": 149581.58843772442,
+        "active_node_count": 512,
+        "literal_contrast": 152496.93729373504,
+        "maximum": 3.049938745874701,
+        "minimum": 2e-05
+      },
+      "developedness_max_abs_from_initial": 0.1633002660052815,
+      "m": 2,
+      "methods": {
+        "frozen_bulk": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 2.825613254427579,
+          "final_relative_residual": 9.554386533979595e-09,
+          "iterations": 131
+        },
+        "frozen_mean": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.7514644989772039,
+          "final_relative_residual": 9.686981303141872e-09,
+          "iterations": 140
+        },
+        "identity": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.0,
+          "final_relative_residual": 5.030413292422575e-09,
+          "iterations": 146
+        },
+        "tau_blend": {
+          "breakdown": false,
+          "converged": true,
+          "final_relative_residual": 7.521355753753641e-09,
+          "iterations": 54
+        }
+      },
+      "step": 2,
+      "time": 0.12000000000000001
+    },
+    {
+      "advance_to_state": {
+        "configured_krylov_budget_total": 2000,
+        "converged": true,
+        "d0": 2.7078740309132434,
+        "final_residual_l2": 3.442946227194684e-12,
+        "newton_iters": 5
+      },
+      "coefficient": {
+        "active_d95_over_d05": 139498.04546740127,
+        "active_node_count": 512,
+        "literal_contrast": 141856.1296025029,
+        "maximum": 2.837122592050058,
+        "minimum": 2e-05
+      },
+      "developedness_max_abs_from_initial": 0.3184597893320247,
+      "m": 2,
+      "methods": {
+        "frozen_bulk": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 2.655683513388081,
+          "final_relative_residual": 9.32155053165548e-09,
+          "iterations": 134
+        },
+        "frozen_mean": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.751464498977204,
+          "final_relative_residual": 8.066826738519658e-09,
+          "iterations": 141
+        },
+        "identity": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.0,
+          "final_relative_residual": 9.722875796317953e-09,
+          "iterations": 152
+        },
+        "tau_blend": {
+          "breakdown": false,
+          "converged": true,
+          "final_relative_residual": 9.126574493375143e-09,
+          "iterations": 49
+        }
+      },
+      "step": 5,
+      "time": 0.15000000000000002
+    },
+    {
+      "advance_to_state": {
+        "configured_krylov_budget_total": 2000,
+        "converged": true,
+        "d0": 2.5620737108561884,
+        "final_residual_l2": 2.358573246604419e-13,
+        "newton_iters": 5
+      },
+      "coefficient": {
+        "active_d95_over_d05": 131615.39540316965,
+        "active_node_count": 512,
+        "literal_contrast": 133590.36552002703,
+        "maximum": 2.671807310400541,
+        "minimum": 2e-05
+      },
+      "developedness_max_abs_from_initial": 0.41494050443688235,
+      "m": 2,
+      "methods": {
+        "frozen_bulk": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 2.519858981735644,
+          "final_relative_residual": 9.448199619253632e-09,
+          "iterations": 135
+        },
+        "frozen_mean": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.751464498977204,
+          "final_relative_residual": 7.409411012732096e-09,
+          "iterations": 144
+        },
+        "identity": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.0,
+          "final_relative_residual": 3.974059921430483e-09,
+          "iterations": 159
+        },
+        "tau_blend": {
+          "breakdown": false,
+          "converged": true,
+          "final_relative_residual": 7.327976340135872e-09,
+          "iterations": 48
+        }
+      },
+      "step": 8,
+      "time": 0.18
+    },
+    {
+      "advance_to_state": null,
+      "coefficient": {
+        "active_d95_over_d05": 2.6025816466727044e+35,
+        "active_node_count": 512,
+        "literal_contrast": 2.622714041533909e+35,
+        "maximum": 20.981712332271282,
+        "minimum": 8.000000000000004e-35
+      },
+      "developedness_max_abs_from_initial": 0.0,
+      "m": 8,
+      "methods": {
+        "frozen_bulk": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 20.362060294451606,
+          "final_relative_residual": 9.779345357235089e-09,
+          "iterations": 277
+        },
+        "frozen_mean": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.26898143264111085,
+          "final_relative_residual": 8.620378391154946e-09,
+          "iterations": 334
+        },
+        "identity": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.0,
+          "final_relative_residual": 9.868107238472882e-09,
+          "iterations": 196
+        },
+        "tau_blend": {
+          "breakdown": false,
+          "converged": true,
+          "final_relative_residual": 6.160490490512779e-09,
+          "iterations": 17
+        }
+      },
+      "step": 0,
+      "time": 0.1
+    },
+    {
+      "advance_to_state": {
+        "configured_krylov_budget_total": 2800,
+        "converged": true,
+        "d0": 18.98347752259909,
+        "final_residual_l2": 2.693648800054728e-10,
+        "newton_iters": 7
+      },
+      "coefficient": {
+        "active_d95_over_d05": 2.272768386814758e+35,
+        "active_node_count": 512,
+        "literal_contrast": 2.289696304831423e+35,
+        "maximum": 18.317570438651394,
+        "minimum": 8.000000000000004e-35
+      },
+      "developedness_max_abs_from_initial": 0.6671804961204808,
+      "m": 8,
+      "methods": {
+        "frozen_bulk": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 17.79653525859029,
+          "final_relative_residual": 7.724326496497967e-09,
+          "iterations": 275
+        },
+        "frozen_mean": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.2689814326411051,
+          "final_relative_residual": 9.369827216726341e-09,
+          "iterations": 331
+        },
+        "identity": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.0,
+          "final_relative_residual": 5.8663972540361206e-09,
+          "iterations": 210
+        },
+        "tau_blend": {
+          "breakdown": false,
+          "converged": true,
+          "final_relative_residual": 5.869614209530538e-09,
+          "iterations": 20
+        }
+      },
+      "step": 2,
+      "time": 0.12000000000000001
+    },
+    {
+      "advance_to_state": {
+        "configured_krylov_budget_total": 2400,
+        "converged": true,
+        "d0": 15.854185059609973,
+        "final_residual_l2": 5.113137790453694e-11,
+        "newton_iters": 6
+      },
+      "coefficient": {
+        "active_d95_over_d05": 1.9199455877284377e+35,
+        "active_node_count": 512,
+        "literal_contrast": 1.933600893486763e+35,
+        "maximum": 15.468807147894113,
+        "minimum": 8.000000000000004e-35
+      },
+      "developedness_max_abs_from_initial": 0.75455534270848,
+      "m": 8,
+      "methods": {
+        "frozen_bulk": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 15.048495624408377,
+          "final_relative_residual": 9.71869774667584e-09,
+          "iterations": 260
+        },
+        "frozen_mean": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.26898143264110397,
+          "final_relative_residual": 9.861146099786455e-09,
+          "iterations": 324
+        },
+        "identity": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.0,
+          "final_relative_residual": 5.728305313514899e-09,
+          "iterations": 216
+        },
+        "tau_blend": {
+          "breakdown": false,
+          "converged": true,
+          "final_relative_residual": 4.1417177240384205e-09,
+          "iterations": 26
+        }
+      },
+      "step": 5,
+      "time": 0.15000000000000002
+    },
+    {
+      "advance_to_state": {
+        "configured_krylov_budget_total": 2400,
+        "converged": true,
+        "d0": 13.682276092385466,
+        "final_residual_l2": 1.2634824589175284e-09,
+        "newton_iters": 6
+      },
+      "coefficient": {
+        "active_d95_over_d05": 1.6697384452467643e+35,
+        "active_node_count": 512,
+        "literal_contrast": 1.6811630455904336e+35,
+        "maximum": 13.449304364723476,
+        "minimum": 8.000000000000004e-35
+      },
+      "developedness_max_abs_from_initial": 0.7845518964612203,
+      "m": 8,
+      "methods": {
+        "frozen_bulk": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 13.097662286869236,
+          "final_relative_residual": 9.319151273657825e-09,
+          "iterations": 259
+        },
+        "frozen_mean": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.2689814326411489,
+          "final_relative_residual": 9.488636426159678e-09,
+          "iterations": 327
+        },
+        "identity": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.0,
+          "final_relative_residual": 4.704284498210084e-09,
+          "iterations": 219
+        },
+        "tau_blend": {
+          "breakdown": false,
+          "converged": true,
+          "final_relative_residual": 3.065469747484119e-09,
+          "iterations": 22
+        }
+      },
+      "step": 8,
+      "time": 0.18
+    }
+  ],
+  "wall_clock_crossover": {
+    "m2_wide": {
+      "first_tau_faster_than_identity_nx": 512,
+      "tau_faster_than_frozen_nx_values": {
+        "frozen_bulk": [
+          256,
+          512,
+          1024
+        ],
+        "frozen_mean": [
+          256,
+          512,
+          1024
+        ]
+      },
+      "tau_faster_than_identity_nx_values": [
+        512,
+        1024
+      ]
+    },
+    "m4_wide": {
+      "first_tau_faster_than_identity_nx": 256,
+      "tau_faster_than_frozen_nx_values": {
+        "frozen_bulk": [
+          256,
+          512,
+          1024
+        ],
+        "frozen_mean": [
+          256,
+          512,
+          1024
+        ]
+      },
+      "tau_faster_than_identity_nx_values": [
+        256,
+        512,
+        1024
+      ]
+    },
+    "m8_wide": {
+      "first_tau_faster_than_identity_nx": 256,
+      "tau_faster_than_frozen_nx_values": {
+        "frozen_bulk": [
+          256,
+          512,
+          1024
+        ],
+        "frozen_mean": [
+          256,
+          512,
+          1024
+        ]
+      },
+      "tau_faster_than_identity_nx_values": [
+        256,
+        512,
+        1024
+      ]
+    },
+    "m8_wide_stiff": {
+      "first_tau_faster_than_identity_nx": 256,
+      "tau_faster_than_frozen_nx_values": {
+        "frozen_bulk": [
+          256,
+          512,
+          1024
+        ],
+        "frozen_mean": [
+          256,
+          512,
+          1024
+        ]
+      },
+      "tau_faster_than_identity_nx_values": [
+        256,
+        512,
+        1024
+      ]
+    }
+  }
+}

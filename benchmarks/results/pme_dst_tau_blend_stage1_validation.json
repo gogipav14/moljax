@@ -1,0 +1,3983 @@
+{
+  "complete": true,
+  "config": {
+    "active_absolute_floor": 1e-14,
+    "active_relative_floor": 1e-06,
+    "analysis_dt": 0.02,
+    "epsilon": 1e-05,
+    "evolved_m_values": [
+      2,
+      8
+    ],
+    "evolved_max_newton_iters": 12,
+    "evolved_nx": 512,
+    "evolved_sample_steps": [
+      0,
+      2,
+      5,
+      8
+    ],
+    "evolved_state_dt": 0.01,
+    "evolved_steps": 8,
+    "max_krylov_iters": 400,
+    "output_path": "benchmarks/results/pme_dst_tau_blend_stage1_validation.json",
+    "positivity_absolute_floor": 1e-14,
+    "positivity_relative_floor": 1e-08,
+    "reference_count": 3,
+    "source_state_cache_dir": "/tmp/moljax-tau-blend-source-states-v4",
+    "t0": 0.1,
+    "timing_repetitions_1024": 3,
+    "timing_repetitions_512": 7,
+    "timing_warmups": 2,
+    "work_m_values": [
+      2,
+      4,
+      8
+    ],
+    "work_nx_values": [
+      512,
+      1024
+    ],
+    "work_tolerances": [
+      0.01,
+      0.0001,
+      1e-06,
+      1e-08,
+      1e-10
+    ],
+    "x_max": 4.0,
+    "x_min": -4.0
+  },
+  "evolved_records": [
+    {
+      "advance_to_state": null,
+      "coefficient": {
+        "active_d95_over_d05": 158126.2676128541,
+        "active_node_count": 512,
+        "active_threshold": 3.231550706052468e-06,
+        "literal_contrast": 161577.53530262338,
+        "maximum": 3.231550706052468,
+        "minimum": 2e-05
+      },
+      "developedness_max_abs_from_initial": 0.0,
+      "m": 2,
+      "methods": {
+        "frozen_bulk": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 2.965987512824764,
+          "final_relative_residual": 9.462394603876136e-09,
+          "iterations": 166
+        },
+        "frozen_mean": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.7514644989772038,
+          "final_relative_residual": 9.988298846629133e-09,
+          "iterations": 181
+        },
+        "identity": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.0,
+          "final_relative_residual": 5.566736834098875e-09,
+          "iterations": 121
+        },
+        "tau_blend": {
+          "breakdown": false,
+          "converged": true,
+          "final_relative_residual": 8.292782602154267e-09,
+          "iterations": 50
+        }
+      },
+      "record_config": {
+        "analysis_dt": 0.02,
+        "epsilon": 1e-05,
+        "generation_fingerprint": {
+          "epsilon": 1e-05,
+          "grid": {
+            "boundary": "homogeneous_dirichlet",
+            "centering": "node",
+            "nx": 512,
+            "x_max": 4.0,
+            "x_min": -4.0
+          },
+          "initial_state": {
+            "halfwidth": 3.0,
+            "kind": "barenblatt_wide_front",
+            "time": 0.1
+          },
+          "label": "projected-wide-front-m2-n512",
+          "m": 2,
+          "model_version": "v1.2.1",
+          "positivity_projection": {
+            "absolute_floor": 1e-14,
+            "relative_floor": 1e-08
+          },
+          "schema": "pme_tau_blend_generation_fingerprint_v4",
+          "solver": {
+            "krylov_tol": 1e-08,
+            "max_backtrack": 8,
+            "max_krylov_iters": 400,
+            "max_newton_iters": 12,
+            "newton_tol": 1e-08,
+            "preconditioner": "frozen_bulk"
+          },
+          "state_dt": 0.01,
+          "steps": 8,
+          "study": "pme_tau_blend_projected_evolved_trajectory"
+        },
+        "grid": {
+          "boundary": "homogeneous_dirichlet",
+          "centering": "node",
+          "nx": 512,
+          "x_max": 4.0,
+          "x_min": -4.0
+        },
+        "m": 2,
+        "reference_count": 3,
+        "step": 0
+      },
+      "source_state_artifact": {
+        "converged": true,
+        "generation_fingerprint": {
+          "epsilon": 1e-05,
+          "grid": {
+            "boundary": "homogeneous_dirichlet",
+            "centering": "node",
+            "nx": 512,
+            "x_max": 4.0,
+            "x_min": -4.0
+          },
+          "initial_state": {
+            "halfwidth": 3.0,
+            "kind": "barenblatt_wide_front",
+            "time": 0.1
+          },
+          "label": "projected-wide-front-m2-n512",
+          "m": 2,
+          "model_version": "v1.2.1",
+          "positivity_projection": {
+            "absolute_floor": 1e-14,
+            "relative_floor": 1e-08
+          },
+          "schema": "pme_tau_blend_generation_fingerprint_v4",
+          "solver": {
+            "krylov_tol": 1e-08,
+            "max_backtrack": 8,
+            "max_krylov_iters": 400,
+            "max_newton_iters": 12,
+            "newton_tol": 1e-08,
+            "preconditioner": "frozen_bulk"
+          },
+          "state_dt": 0.01,
+          "steps": 8,
+          "study": "pme_tau_blend_projected_evolved_trajectory"
+        },
+        "relative_path": "projected_wide_front_m2_n512-90bed36edd18682a22eb.npz",
+        "sample_position": 0,
+        "schema": "pme_tau_blend_source_states_v4",
+        "source_state_identity": {
+          "dtype": "<f8",
+          "sha256": "71b2b3744b46ae475d62ed79e010a98cf92ca493e6b339d51a9b96f1fcf655da",
+          "shape": [
+            512
+          ]
+        }
+      },
+      "source_state_cache_reused": false,
+      "step": 0,
+      "time": 0.1
+    },
+    {
+      "advance_to_state": {
+        "converged": true,
+        "final_residual_l2": 2.5826718375508353e-09,
+        "frozen_bulk_d0": 2.892530369820941,
+        "newton_iters": 5,
+        "positivity_projection": {
+          "maximum_negative_undershoot_before_projection": 3.5373576659996114e-14,
+          "minimum_state_after_projection": 0.0,
+          "projected_to_zero_node_count": 310,
+          "support_cutoff": 1.524969372904563e-08
+        }
+      },
+      "coefficient": {
+        "active_d95_over_d05": 149581.58843772442,
+        "active_node_count": 512,
+        "active_threshold": 3.049938745874701e-06,
+        "literal_contrast": 152496.93729373504,
+        "maximum": 3.049938745874701,
+        "minimum": 2e-05
+      },
+      "developedness_max_abs_from_initial": 0.16330026600526892,
+      "m": 2,
+      "methods": {
+        "frozen_bulk": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 2.825613254427579,
+          "final_relative_residual": 9.709264480020822e-09,
+          "iterations": 131
+        },
+        "frozen_mean": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.7514644989739035,
+          "final_relative_residual": 9.738910170847101e-09,
+          "iterations": 140
+        },
+        "identity": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.0,
+          "final_relative_residual": 3.889066886256008e-09,
+          "iterations": 146
+        },
+        "tau_blend": {
+          "breakdown": false,
+          "converged": true,
+          "final_relative_residual": 7.595886112645438e-09,
+          "iterations": 54
+        }
+      },
+      "record_config": {
+        "analysis_dt": 0.02,
+        "epsilon": 1e-05,
+        "generation_fingerprint": {
+          "epsilon": 1e-05,
+          "grid": {
+            "boundary": "homogeneous_dirichlet",
+            "centering": "node",
+            "nx": 512,
+            "x_max": 4.0,
+            "x_min": -4.0
+          },
+          "initial_state": {
+            "halfwidth": 3.0,
+            "kind": "barenblatt_wide_front",
+            "time": 0.1
+          },
+          "label": "projected-wide-front-m2-n512",
+          "m": 2,
+          "model_version": "v1.2.1",
+          "positivity_projection": {
+            "absolute_floor": 1e-14,
+            "relative_floor": 1e-08
+          },
+          "schema": "pme_tau_blend_generation_fingerprint_v4",
+          "solver": {
+            "krylov_tol": 1e-08,
+            "max_backtrack": 8,
+            "max_krylov_iters": 400,
+            "max_newton_iters": 12,
+            "newton_tol": 1e-08,
+            "preconditioner": "frozen_bulk"
+          },
+          "state_dt": 0.01,
+          "steps": 8,
+          "study": "pme_tau_blend_projected_evolved_trajectory"
+        },
+        "grid": {
+          "boundary": "homogeneous_dirichlet",
+          "centering": "node",
+          "nx": 512,
+          "x_max": 4.0,
+          "x_min": -4.0
+        },
+        "m": 2,
+        "reference_count": 3,
+        "step": 2
+      },
+      "source_state_artifact": {
+        "converged": true,
+        "generation_fingerprint": {
+          "epsilon": 1e-05,
+          "grid": {
+            "boundary": "homogeneous_dirichlet",
+            "centering": "node",
+            "nx": 512,
+            "x_max": 4.0,
+            "x_min": -4.0
+          },
+          "initial_state": {
+            "halfwidth": 3.0,
+            "kind": "barenblatt_wide_front",
+            "time": 0.1
+          },
+          "label": "projected-wide-front-m2-n512",
+          "m": 2,
+          "model_version": "v1.2.1",
+          "positivity_projection": {
+            "absolute_floor": 1e-14,
+            "relative_floor": 1e-08
+          },
+          "schema": "pme_tau_blend_generation_fingerprint_v4",
+          "solver": {
+            "krylov_tol": 1e-08,
+            "max_backtrack": 8,
+            "max_krylov_iters": 400,
+            "max_newton_iters": 12,
+            "newton_tol": 1e-08,
+            "preconditioner": "frozen_bulk"
+          },
+          "state_dt": 0.01,
+          "steps": 8,
+          "study": "pme_tau_blend_projected_evolved_trajectory"
+        },
+        "relative_path": "projected_wide_front_m2_n512-90bed36edd18682a22eb.npz",
+        "sample_position": 2,
+        "schema": "pme_tau_blend_source_states_v4",
+        "source_state_identity": {
+          "dtype": "<f8",
+          "sha256": "c29ca3a5f28a7ed68ff1c15a34c753435ccffc5bf75cf3384868631d06746cba",
+          "shape": [
+            512
+          ]
+        }
+      },
+      "source_state_cache_reused": false,
+      "step": 2,
+      "time": 0.12000000000000001
+    },
+    {
+      "advance_to_state": {
+        "converged": true,
+        "final_residual_l2": 3.4426384427411002e-12,
+        "frozen_bulk_d0": 2.7078740309132425,
+        "newton_iters": 5,
+        "positivity_projection": {
+          "maximum_negative_undershoot_before_projection": 1.1307629371008171e-14,
+          "minimum_state_after_projection": 0.0,
+          "projected_to_zero_node_count": 296,
+          "support_cutoff": 1.4185612959897815e-08
+        }
+      },
+      "coefficient": {
+        "active_d95_over_d05": 139498.0454674012,
+        "active_node_count": 512,
+        "active_threshold": 2.837122592050057e-06,
+        "literal_contrast": 141856.12960250283,
+        "maximum": 2.837122592050057,
+        "minimum": 2e-05
+      },
+      "developedness_max_abs_from_initial": 0.3184597893292895,
+      "m": 2,
+      "methods": {
+        "frozen_bulk": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 2.6556835133880785,
+          "final_relative_residual": 9.321547966288931e-09,
+          "iterations": 134
+        },
+        "frozen_mean": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.7514644989430461,
+          "final_relative_residual": 7.924599510021673e-09,
+          "iterations": 141
+        },
+        "identity": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.0,
+          "final_relative_residual": 2.910039075453356e-09,
+          "iterations": 153
+        },
+        "tau_blend": {
+          "breakdown": false,
+          "converged": true,
+          "final_relative_residual": 9.233576757886573e-09,
+          "iterations": 49
+        }
+      },
+      "record_config": {
+        "analysis_dt": 0.02,
+        "epsilon": 1e-05,
+        "generation_fingerprint": {
+          "epsilon": 1e-05,
+          "grid": {
+            "boundary": "homogeneous_dirichlet",
+            "centering": "node",
+            "nx": 512,
+            "x_max": 4.0,
+            "x_min": -4.0
+          },
+          "initial_state": {
+            "halfwidth": 3.0,
+            "kind": "barenblatt_wide_front",
+            "time": 0.1
+          },
+          "label": "projected-wide-front-m2-n512",
+          "m": 2,
+          "model_version": "v1.2.1",
+          "positivity_projection": {
+            "absolute_floor": 1e-14,
+            "relative_floor": 1e-08
+          },
+          "schema": "pme_tau_blend_generation_fingerprint_v4",
+          "solver": {
+            "krylov_tol": 1e-08,
+            "max_backtrack": 8,
+            "max_krylov_iters": 400,
+            "max_newton_iters": 12,
+            "newton_tol": 1e-08,
+            "preconditioner": "frozen_bulk"
+          },
+          "state_dt": 0.01,
+          "steps": 8,
+          "study": "pme_tau_blend_projected_evolved_trajectory"
+        },
+        "grid": {
+          "boundary": "homogeneous_dirichlet",
+          "centering": "node",
+          "nx": 512,
+          "x_max": 4.0,
+          "x_min": -4.0
+        },
+        "m": 2,
+        "reference_count": 3,
+        "step": 5
+      },
+      "source_state_artifact": {
+        "converged": true,
+        "generation_fingerprint": {
+          "epsilon": 1e-05,
+          "grid": {
+            "boundary": "homogeneous_dirichlet",
+            "centering": "node",
+            "nx": 512,
+            "x_max": 4.0,
+            "x_min": -4.0
+          },
+          "initial_state": {
+            "halfwidth": 3.0,
+            "kind": "barenblatt_wide_front",
+            "time": 0.1
+          },
+          "label": "projected-wide-front-m2-n512",
+          "m": 2,
+          "model_version": "v1.2.1",
+          "positivity_projection": {
+            "absolute_floor": 1e-14,
+            "relative_floor": 1e-08
+          },
+          "schema": "pme_tau_blend_generation_fingerprint_v4",
+          "solver": {
+            "krylov_tol": 1e-08,
+            "max_backtrack": 8,
+            "max_krylov_iters": 400,
+            "max_newton_iters": 12,
+            "newton_tol": 1e-08,
+            "preconditioner": "frozen_bulk"
+          },
+          "state_dt": 0.01,
+          "steps": 8,
+          "study": "pme_tau_blend_projected_evolved_trajectory"
+        },
+        "relative_path": "projected_wide_front_m2_n512-90bed36edd18682a22eb.npz",
+        "sample_position": 5,
+        "schema": "pme_tau_blend_source_states_v4",
+        "source_state_identity": {
+          "dtype": "<f8",
+          "sha256": "16925c997d6100ff6fd44d9badc53d85139d3075cfe563eb4af5d9ff5dfc98b9",
+          "shape": [
+            512
+          ]
+        }
+      },
+      "source_state_cache_reused": false,
+      "step": 5,
+      "time": 0.15000000000000002
+    },
+    {
+      "advance_to_state": {
+        "converged": true,
+        "final_residual_l2": 2.0633281293883052e-13,
+        "frozen_bulk_d0": 2.562073710856169,
+        "newton_iters": 5,
+        "positivity_projection": {
+          "maximum_negative_undershoot_before_projection": 7.112135453496591e-15,
+          "minimum_state_after_projection": 0.0,
+          "projected_to_zero_node_count": 284,
+          "support_cutoff": 1.3359036551628365e-08
+        }
+      },
+      "coefficient": {
+        "active_d95_over_d05": 131615.39540316872,
+        "active_node_count": 512,
+        "active_threshold": 2.6718073104005285e-06,
+        "literal_contrast": 133590.36552002642,
+        "maximum": 2.6718073104005287,
+        "minimum": 2e-05
+      },
+      "developedness_max_abs_from_initial": 0.41494050442903535,
+      "m": 2,
+      "methods": {
+        "frozen_bulk": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 2.519858981735602,
+          "final_relative_residual": 9.448197990592557e-09,
+          "iterations": 135
+        },
+        "frozen_mean": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.7514644987633482,
+          "final_relative_residual": 7.40952807629447e-09,
+          "iterations": 144
+        },
+        "identity": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.0,
+          "final_relative_residual": 2.9957108865814456e-09,
+          "iterations": 159
+        },
+        "tau_blend": {
+          "breakdown": false,
+          "converged": true,
+          "final_relative_residual": 7.476315934189292e-09,
+          "iterations": 48
+        }
+      },
+      "record_config": {
+        "analysis_dt": 0.02,
+        "epsilon": 1e-05,
+        "generation_fingerprint": {
+          "epsilon": 1e-05,
+          "grid": {
+            "boundary": "homogeneous_dirichlet",
+            "centering": "node",
+            "nx": 512,
+            "x_max": 4.0,
+            "x_min": -4.0
+          },
+          "initial_state": {
+            "halfwidth": 3.0,
+            "kind": "barenblatt_wide_front",
+            "time": 0.1
+          },
+          "label": "projected-wide-front-m2-n512",
+          "m": 2,
+          "model_version": "v1.2.1",
+          "positivity_projection": {
+            "absolute_floor": 1e-14,
+            "relative_floor": 1e-08
+          },
+          "schema": "pme_tau_blend_generation_fingerprint_v4",
+          "solver": {
+            "krylov_tol": 1e-08,
+            "max_backtrack": 8,
+            "max_krylov_iters": 400,
+            "max_newton_iters": 12,
+            "newton_tol": 1e-08,
+            "preconditioner": "frozen_bulk"
+          },
+          "state_dt": 0.01,
+          "steps": 8,
+          "study": "pme_tau_blend_projected_evolved_trajectory"
+        },
+        "grid": {
+          "boundary": "homogeneous_dirichlet",
+          "centering": "node",
+          "nx": 512,
+          "x_max": 4.0,
+          "x_min": -4.0
+        },
+        "m": 2,
+        "reference_count": 3,
+        "step": 8
+      },
+      "source_state_artifact": {
+        "converged": true,
+        "generation_fingerprint": {
+          "epsilon": 1e-05,
+          "grid": {
+            "boundary": "homogeneous_dirichlet",
+            "centering": "node",
+            "nx": 512,
+            "x_max": 4.0,
+            "x_min": -4.0
+          },
+          "initial_state": {
+            "halfwidth": 3.0,
+            "kind": "barenblatt_wide_front",
+            "time": 0.1
+          },
+          "label": "projected-wide-front-m2-n512",
+          "m": 2,
+          "model_version": "v1.2.1",
+          "positivity_projection": {
+            "absolute_floor": 1e-14,
+            "relative_floor": 1e-08
+          },
+          "schema": "pme_tau_blend_generation_fingerprint_v4",
+          "solver": {
+            "krylov_tol": 1e-08,
+            "max_backtrack": 8,
+            "max_krylov_iters": 400,
+            "max_newton_iters": 12,
+            "newton_tol": 1e-08,
+            "preconditioner": "frozen_bulk"
+          },
+          "state_dt": 0.01,
+          "steps": 8,
+          "study": "pme_tau_blend_projected_evolved_trajectory"
+        },
+        "relative_path": "projected_wide_front_m2_n512-90bed36edd18682a22eb.npz",
+        "sample_position": 8,
+        "schema": "pme_tau_blend_source_states_v4",
+        "source_state_identity": {
+          "dtype": "<f8",
+          "sha256": "be2c23fa57d2bf75579c30f3b4f90fda65b78ee4af69a0e99628badddfbf0e64",
+          "shape": [
+            512
+          ]
+        }
+      },
+      "source_state_cache_reused": false,
+      "step": 8,
+      "time": 0.18
+    },
+    {
+      "advance_to_state": null,
+      "coefficient": {
+        "active_d95_over_d05": 10.228362476007796,
+        "active_node_count": 298,
+        "active_threshold": 2.098171233227128e-05,
+        "literal_contrast": 2.622714041533909e+35,
+        "maximum": 20.981712332271282,
+        "minimum": 8.000000000000004e-35
+      },
+      "developedness_max_abs_from_initial": 0.0,
+      "m": 8,
+      "methods": {
+        "frozen_bulk": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 20.362060294451606,
+          "final_relative_residual": 9.779345357235089e-09,
+          "iterations": 277
+        },
+        "frozen_mean": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.26898143264111085,
+          "final_relative_residual": 8.620378391154946e-09,
+          "iterations": 334
+        },
+        "identity": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.0,
+          "final_relative_residual": 9.868107238472882e-09,
+          "iterations": 196
+        },
+        "tau_blend": {
+          "breakdown": false,
+          "converged": true,
+          "final_relative_residual": 6.160490490512779e-09,
+          "iterations": 17
+        }
+      },
+      "record_config": {
+        "analysis_dt": 0.02,
+        "epsilon": 1e-05,
+        "generation_fingerprint": {
+          "epsilon": 1e-05,
+          "grid": {
+            "boundary": "homogeneous_dirichlet",
+            "centering": "node",
+            "nx": 512,
+            "x_max": 4.0,
+            "x_min": -4.0
+          },
+          "initial_state": {
+            "halfwidth": 3.0,
+            "kind": "barenblatt_wide_front",
+            "time": 0.1
+          },
+          "label": "projected-wide-front-m8-n512",
+          "m": 8,
+          "model_version": "v1.2.1",
+          "positivity_projection": {
+            "absolute_floor": 1e-14,
+            "relative_floor": 1e-08
+          },
+          "schema": "pme_tau_blend_generation_fingerprint_v4",
+          "solver": {
+            "krylov_tol": 1e-08,
+            "max_backtrack": 8,
+            "max_krylov_iters": 400,
+            "max_newton_iters": 12,
+            "newton_tol": 1e-08,
+            "preconditioner": "frozen_bulk"
+          },
+          "state_dt": 0.01,
+          "steps": 8,
+          "study": "pme_tau_blend_projected_evolved_trajectory"
+        },
+        "grid": {
+          "boundary": "homogeneous_dirichlet",
+          "centering": "node",
+          "nx": 512,
+          "x_max": 4.0,
+          "x_min": -4.0
+        },
+        "m": 8,
+        "reference_count": 3,
+        "step": 0
+      },
+      "source_state_artifact": {
+        "converged": true,
+        "generation_fingerprint": {
+          "epsilon": 1e-05,
+          "grid": {
+            "boundary": "homogeneous_dirichlet",
+            "centering": "node",
+            "nx": 512,
+            "x_max": 4.0,
+            "x_min": -4.0
+          },
+          "initial_state": {
+            "halfwidth": 3.0,
+            "kind": "barenblatt_wide_front",
+            "time": 0.1
+          },
+          "label": "projected-wide-front-m8-n512",
+          "m": 8,
+          "model_version": "v1.2.1",
+          "positivity_projection": {
+            "absolute_floor": 1e-14,
+            "relative_floor": 1e-08
+          },
+          "schema": "pme_tau_blend_generation_fingerprint_v4",
+          "solver": {
+            "krylov_tol": 1e-08,
+            "max_backtrack": 8,
+            "max_krylov_iters": 400,
+            "max_newton_iters": 12,
+            "newton_tol": 1e-08,
+            "preconditioner": "frozen_bulk"
+          },
+          "state_dt": 0.01,
+          "steps": 8,
+          "study": "pme_tau_blend_projected_evolved_trajectory"
+        },
+        "relative_path": "projected_wide_front_m8_n512-b052dd09ba6d4a12192f.npz",
+        "sample_position": 0,
+        "schema": "pme_tau_blend_source_states_v4",
+        "source_state_identity": {
+          "dtype": "<f8",
+          "sha256": "343505576ebd14a744e3e29696184f2e2a2f0fe30849f49d6f0d425ccad301cc",
+          "shape": [
+            512
+          ]
+        }
+      },
+      "source_state_cache_reused": false,
+      "step": 0,
+      "time": 0.1
+    },
+    {
+      "advance_to_state": {
+        "converged": true,
+        "final_residual_l2": 2.8073026275456127e-10,
+        "frozen_bulk_d0": 18.98347752259909,
+        "newton_iters": 7,
+        "positivity_projection": {
+          "maximum_negative_undershoot_before_projection": 1.0083154368037034e-10,
+          "minimum_state_after_projection": 0.0,
+          "projected_to_zero_node_count": 204,
+          "support_cutoff": 1.1256330614144136e-08
+        }
+      },
+      "coefficient": {
+        "active_d95_over_d05": 10.845432489508568,
+        "active_node_count": 304,
+        "active_threshold": 1.8317570438651414e-05,
+        "literal_contrast": 2.2896963048314257e+35,
+        "maximum": 18.317570438651416,
+        "minimum": 8.000000000000004e-35
+      },
+      "developedness_max_abs_from_initial": 0.6671804961204715,
+      "m": 8,
+      "methods": {
+        "frozen_bulk": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 17.79653525859029,
+          "final_relative_residual": 8.820404428375374e-09,
+          "iterations": 272
+        },
+        "frozen_mean": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.2689814326413497,
+          "final_relative_residual": 9.891708951988598e-09,
+          "iterations": 331
+        },
+        "identity": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.0,
+          "final_relative_residual": 4.990983164001878e-09,
+          "iterations": 210
+        },
+        "tau_blend": {
+          "breakdown": false,
+          "converged": true,
+          "final_relative_residual": 5.869614203215683e-09,
+          "iterations": 20
+        }
+      },
+      "record_config": {
+        "analysis_dt": 0.02,
+        "epsilon": 1e-05,
+        "generation_fingerprint": {
+          "epsilon": 1e-05,
+          "grid": {
+            "boundary": "homogeneous_dirichlet",
+            "centering": "node",
+            "nx": 512,
+            "x_max": 4.0,
+            "x_min": -4.0
+          },
+          "initial_state": {
+            "halfwidth": 3.0,
+            "kind": "barenblatt_wide_front",
+            "time": 0.1
+          },
+          "label": "projected-wide-front-m8-n512",
+          "m": 8,
+          "model_version": "v1.2.1",
+          "positivity_projection": {
+            "absolute_floor": 1e-14,
+            "relative_floor": 1e-08
+          },
+          "schema": "pme_tau_blend_generation_fingerprint_v4",
+          "solver": {
+            "krylov_tol": 1e-08,
+            "max_backtrack": 8,
+            "max_krylov_iters": 400,
+            "max_newton_iters": 12,
+            "newton_tol": 1e-08,
+            "preconditioner": "frozen_bulk"
+          },
+          "state_dt": 0.01,
+          "steps": 8,
+          "study": "pme_tau_blend_projected_evolved_trajectory"
+        },
+        "grid": {
+          "boundary": "homogeneous_dirichlet",
+          "centering": "node",
+          "nx": 512,
+          "x_max": 4.0,
+          "x_min": -4.0
+        },
+        "m": 8,
+        "reference_count": 3,
+        "step": 2
+      },
+      "source_state_artifact": {
+        "converged": true,
+        "generation_fingerprint": {
+          "epsilon": 1e-05,
+          "grid": {
+            "boundary": "homogeneous_dirichlet",
+            "centering": "node",
+            "nx": 512,
+            "x_max": 4.0,
+            "x_min": -4.0
+          },
+          "initial_state": {
+            "halfwidth": 3.0,
+            "kind": "barenblatt_wide_front",
+            "time": 0.1
+          },
+          "label": "projected-wide-front-m8-n512",
+          "m": 8,
+          "model_version": "v1.2.1",
+          "positivity_projection": {
+            "absolute_floor": 1e-14,
+            "relative_floor": 1e-08
+          },
+          "schema": "pme_tau_blend_generation_fingerprint_v4",
+          "solver": {
+            "krylov_tol": 1e-08,
+            "max_backtrack": 8,
+            "max_krylov_iters": 400,
+            "max_newton_iters": 12,
+            "newton_tol": 1e-08,
+            "preconditioner": "frozen_bulk"
+          },
+          "state_dt": 0.01,
+          "steps": 8,
+          "study": "pme_tau_blend_projected_evolved_trajectory"
+        },
+        "relative_path": "projected_wide_front_m8_n512-b052dd09ba6d4a12192f.npz",
+        "sample_position": 2,
+        "schema": "pme_tau_blend_source_states_v4",
+        "source_state_identity": {
+          "dtype": "<f8",
+          "sha256": "a7a7073d241cd1c13b9e313edfcc1243796d27403fec9a626c1cc27010829d71",
+          "shape": [
+            512
+          ]
+        }
+      },
+      "source_state_cache_reused": false,
+      "step": 2,
+      "time": 0.12000000000000001
+    },
+    {
+      "advance_to_state": {
+        "converged": true,
+        "final_residual_l2": 5.110172978954126e-11,
+        "frozen_bulk_d0": 15.854185059609922,
+        "newton_iters": 6,
+        "positivity_projection": {
+          "maximum_negative_undershoot_before_projection": 1.8645194067830658e-11,
+          "minimum_state_after_projection": 0.0,
+          "projected_to_zero_node_count": 198,
+          "support_cutoff": 1.0987769702612139e-08
+        }
+      },
+      "coefficient": {
+        "active_d95_over_d05": 10.960586610324007,
+        "active_node_count": 312,
+        "active_threshold": 1.5468807147894052e-05,
+        "literal_contrast": 1.9336008934867555e+35,
+        "maximum": 15.468807147894053,
+        "minimum": 8.000000000000004e-35
+      },
+      "developedness_max_abs_from_initial": 0.7545553427085595,
+      "m": 8,
+      "methods": {
+        "frozen_bulk": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 15.04849562440829,
+          "final_relative_residual": 7.97080420599295e-09,
+          "iterations": 263
+        },
+        "frozen_mean": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.26898143262269014,
+          "final_relative_residual": 9.563317449158533e-09,
+          "iterations": 324
+        },
+        "identity": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.0,
+          "final_relative_residual": 6.569765587022304e-09,
+          "iterations": 216
+        },
+        "tau_blend": {
+          "breakdown": false,
+          "converged": true,
+          "final_relative_residual": 4.141717773352548e-09,
+          "iterations": 26
+        }
+      },
+      "record_config": {
+        "analysis_dt": 0.02,
+        "epsilon": 1e-05,
+        "generation_fingerprint": {
+          "epsilon": 1e-05,
+          "grid": {
+            "boundary": "homogeneous_dirichlet",
+            "centering": "node",
+            "nx": 512,
+            "x_max": 4.0,
+            "x_min": -4.0
+          },
+          "initial_state": {
+            "halfwidth": 3.0,
+            "kind": "barenblatt_wide_front",
+            "time": 0.1
+          },
+          "label": "projected-wide-front-m8-n512",
+          "m": 8,
+          "model_version": "v1.2.1",
+          "positivity_projection": {
+            "absolute_floor": 1e-14,
+            "relative_floor": 1e-08
+          },
+          "schema": "pme_tau_blend_generation_fingerprint_v4",
+          "solver": {
+            "krylov_tol": 1e-08,
+            "max_backtrack": 8,
+            "max_krylov_iters": 400,
+            "max_newton_iters": 12,
+            "newton_tol": 1e-08,
+            "preconditioner": "frozen_bulk"
+          },
+          "state_dt": 0.01,
+          "steps": 8,
+          "study": "pme_tau_blend_projected_evolved_trajectory"
+        },
+        "grid": {
+          "boundary": "homogeneous_dirichlet",
+          "centering": "node",
+          "nx": 512,
+          "x_max": 4.0,
+          "x_min": -4.0
+        },
+        "m": 8,
+        "reference_count": 3,
+        "step": 5
+      },
+      "source_state_artifact": {
+        "converged": true,
+        "generation_fingerprint": {
+          "epsilon": 1e-05,
+          "grid": {
+            "boundary": "homogeneous_dirichlet",
+            "centering": "node",
+            "nx": 512,
+            "x_max": 4.0,
+            "x_min": -4.0
+          },
+          "initial_state": {
+            "halfwidth": 3.0,
+            "kind": "barenblatt_wide_front",
+            "time": 0.1
+          },
+          "label": "projected-wide-front-m8-n512",
+          "m": 8,
+          "model_version": "v1.2.1",
+          "positivity_projection": {
+            "absolute_floor": 1e-14,
+            "relative_floor": 1e-08
+          },
+          "schema": "pme_tau_blend_generation_fingerprint_v4",
+          "solver": {
+            "krylov_tol": 1e-08,
+            "max_backtrack": 8,
+            "max_krylov_iters": 400,
+            "max_newton_iters": 12,
+            "newton_tol": 1e-08,
+            "preconditioner": "frozen_bulk"
+          },
+          "state_dt": 0.01,
+          "steps": 8,
+          "study": "pme_tau_blend_projected_evolved_trajectory"
+        },
+        "relative_path": "projected_wide_front_m8_n512-b052dd09ba6d4a12192f.npz",
+        "sample_position": 5,
+        "schema": "pme_tau_blend_source_states_v4",
+        "source_state_identity": {
+          "dtype": "<f8",
+          "sha256": "43f6fa942298646f4cf34895a0e58a69da4f91956dc953f1e34501ed27083a2c",
+          "shape": [
+            512
+          ]
+        }
+      },
+      "source_state_cache_reused": false,
+      "step": 5,
+      "time": 0.15000000000000002
+    },
+    {
+      "advance_to_state": {
+        "converged": true,
+        "final_residual_l2": 1.29799185261443e-09,
+        "frozen_bulk_d0": 13.682276092385566,
+        "newton_iters": 6,
+        "positivity_projection": {
+          "maximum_negative_undershoot_before_projection": 4.919197068652463e-10,
+          "minimum_state_after_projection": 0.0,
+          "projected_to_zero_node_count": 190,
+          "support_cutoff": 1.077035396250354e-08
+        }
+      },
+      "coefficient": {
+        "active_d95_over_d05": 10.476522077316151,
+        "active_node_count": 318,
+        "active_threshold": 1.344930436472318e-05,
+        "literal_contrast": 1.6811630455903967e+35,
+        "maximum": 13.44930436472318,
+        "minimum": 8.000000000000004e-35
+      },
+      "developedness_max_abs_from_initial": 0.7845518964530065,
+      "m": 8,
+      "methods": {
+        "frozen_bulk": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 13.097662286868784,
+          "final_relative_residual": 9.993098528233045e-09,
+          "iterations": 257
+        },
+        "frozen_mean": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.26898143264378455,
+          "final_relative_residual": 7.628485744946253e-09,
+          "iterations": 328
+        },
+        "identity": {
+          "breakdown": false,
+          "converged": true,
+          "d0": 0.0,
+          "final_relative_residual": 3.684891102152109e-09,
+          "iterations": 219
+        },
+        "tau_blend": {
+          "breakdown": false,
+          "converged": true,
+          "final_relative_residual": 3.0654698335200076e-09,
+          "iterations": 22
+        }
+      },
+      "record_config": {
+        "analysis_dt": 0.02,
+        "epsilon": 1e-05,
+        "generation_fingerprint": {
+          "epsilon": 1e-05,
+          "grid": {
+            "boundary": "homogeneous_dirichlet",
+            "centering": "node",
+            "nx": 512,
+            "x_max": 4.0,
+            "x_min": -4.0
+          },
+          "initial_state": {
+            "halfwidth": 3.0,
+            "kind": "barenblatt_wide_front",
+            "time": 0.1
+          },
+          "label": "projected-wide-front-m8-n512",
+          "m": 8,
+          "model_version": "v1.2.1",
+          "positivity_projection": {
+            "absolute_floor": 1e-14,
+            "relative_floor": 1e-08
+          },
+          "schema": "pme_tau_blend_generation_fingerprint_v4",
+          "solver": {
+            "krylov_tol": 1e-08,
+            "max_backtrack": 8,
+            "max_krylov_iters": 400,
+            "max_newton_iters": 12,
+            "newton_tol": 1e-08,
+            "preconditioner": "frozen_bulk"
+          },
+          "state_dt": 0.01,
+          "steps": 8,
+          "study": "pme_tau_blend_projected_evolved_trajectory"
+        },
+        "grid": {
+          "boundary": "homogeneous_dirichlet",
+          "centering": "node",
+          "nx": 512,
+          "x_max": 4.0,
+          "x_min": -4.0
+        },
+        "m": 8,
+        "reference_count": 3,
+        "step": 8
+      },
+      "source_state_artifact": {
+        "converged": true,
+        "generation_fingerprint": {
+          "epsilon": 1e-05,
+          "grid": {
+            "boundary": "homogeneous_dirichlet",
+            "centering": "node",
+            "nx": 512,
+            "x_max": 4.0,
+            "x_min": -4.0
+          },
+          "initial_state": {
+            "halfwidth": 3.0,
+            "kind": "barenblatt_wide_front",
+            "time": 0.1
+          },
+          "label": "projected-wide-front-m8-n512",
+          "m": 8,
+          "model_version": "v1.2.1",
+          "positivity_projection": {
+            "absolute_floor": 1e-14,
+            "relative_floor": 1e-08
+          },
+          "schema": "pme_tau_blend_generation_fingerprint_v4",
+          "solver": {
+            "krylov_tol": 1e-08,
+            "max_backtrack": 8,
+            "max_krylov_iters": 400,
+            "max_newton_iters": 12,
+            "newton_tol": 1e-08,
+            "preconditioner": "frozen_bulk"
+          },
+          "state_dt": 0.01,
+          "steps": 8,
+          "study": "pme_tau_blend_projected_evolved_trajectory"
+        },
+        "relative_path": "projected_wide_front_m8_n512-b052dd09ba6d4a12192f.npz",
+        "sample_position": 8,
+        "schema": "pme_tau_blend_source_states_v4",
+        "source_state_identity": {
+          "dtype": "<f8",
+          "sha256": "0446567d1bbf5bd88e0327bdbb771e9bb03a630d9024b403939b29436ebbb749",
+          "shape": [
+            512
+          ]
+        }
+      },
+      "source_state_cache_reused": false,
+      "step": 8,
+      "time": 0.18
+    }
+  ],
+  "matched_accuracy_summary": [
+    {
+      "comparisons": {
+        "frozen_bulk": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 1.3764979449207142
+        },
+        "frozen_mean": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 1.306379336120886
+        },
+        "identity": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 1.1757664046912324
+        }
+      },
+      "m": 2,
+      "nx": 512,
+      "requested_relative_residual": 0.01
+    },
+    {
+      "comparisons": {
+        "frozen_bulk": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.5521620548138412
+        },
+        "frozen_mean": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.4078765181962036
+        },
+        "identity": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.37212520934231547
+        }
+      },
+      "m": 2,
+      "nx": 512,
+      "requested_relative_residual": 0.0001
+    },
+    {
+      "comparisons": {
+        "frozen_bulk": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.2769779319262451
+        },
+        "frozen_mean": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.22991968862988058
+        },
+        "identity": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.32292017345750623
+        }
+      },
+      "m": 2,
+      "nx": 512,
+      "requested_relative_residual": 1e-06
+    },
+    {
+      "comparisons": {
+        "frozen_bulk": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.18397600304960193
+        },
+        "frozen_mean": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.164466711666646
+        },
+        "identity": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.32941610066639865
+        }
+      },
+      "m": 2,
+      "nx": 512,
+      "requested_relative_residual": 1e-08
+    },
+    {
+      "comparisons": {
+        "frozen_bulk": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.1496220921901629
+        },
+        "frozen_mean": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.12724489610227996
+        },
+        "identity": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.41389749365950823
+        }
+      },
+      "m": 2,
+      "nx": 512,
+      "requested_relative_residual": 1e-10
+    },
+    {
+      "comparisons": {
+        "frozen_bulk": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 1.2299459058291258
+        },
+        "frozen_mean": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.6198685834178658
+        },
+        "identity": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.35533896051501257
+        }
+      },
+      "m": 4,
+      "nx": 512,
+      "requested_relative_residual": 0.01
+    },
+    {
+      "comparisons": {
+        "frozen_bulk": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.19948438958814402
+        },
+        "frozen_mean": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.12799665224247536
+        },
+        "identity": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.1258974221247182
+        }
+      },
+      "m": 4,
+      "nx": 512,
+      "requested_relative_residual": 0.0001
+    },
+    {
+      "comparisons": {
+        "frozen_bulk": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.07802655600601305
+        },
+        "frozen_mean": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.05092223753806485
+        },
+        "identity": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.1157866618225666
+        }
+      },
+      "m": 4,
+      "nx": 512,
+      "requested_relative_residual": 1e-06
+    },
+    {
+      "comparisons": {
+        "frozen_bulk": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.048096527110359215
+        },
+        "frozen_mean": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.03482186499816375
+        },
+        "identity": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.12412764480372158
+        }
+      },
+      "m": 4,
+      "nx": 512,
+      "requested_relative_residual": 1e-08
+    },
+    {
+      "comparisons": {
+        "frozen_bulk": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.03511472133735988
+        },
+        "frozen_mean": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.03061417609147994
+        },
+        "identity": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.11572545000555824
+        }
+      },
+      "m": 4,
+      "nx": 512,
+      "requested_relative_residual": 1e-10
+    },
+    {
+      "comparisons": {
+        "frozen_bulk": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 1.2171261565236366
+        },
+        "frozen_mean": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.31987217067407286
+        },
+        "identity": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.2480990004957393
+        }
+      },
+      "m": 8,
+      "nx": 512,
+      "requested_relative_residual": 0.01
+    },
+    {
+      "comparisons": {
+        "frozen_bulk": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.1724914852009827
+        },
+        "frozen_mean": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.0590812218276382
+        },
+        "identity": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.08350182277758668
+        }
+      },
+      "m": 8,
+      "nx": 512,
+      "requested_relative_residual": 0.0001
+    },
+    {
+      "comparisons": {
+        "frozen_bulk": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.05992787447842736
+        },
+        "frozen_mean": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.0354203136812886
+        },
+        "identity": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.08350092662351667
+        }
+      },
+      "m": 8,
+      "nx": 512,
+      "requested_relative_residual": 1e-06
+    },
+    {
+      "comparisons": {
+        "frozen_bulk": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.041143602949919915
+        },
+        "frozen_mean": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.02783019021822694
+        },
+        "identity": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.08518070948136484
+        }
+      },
+      "m": 8,
+      "nx": 512,
+      "requested_relative_residual": 1e-08
+    },
+    {
+      "comparisons": {
+        "frozen_bulk": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.030017837193677916
+        },
+        "frozen_mean": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.02480433814629311
+        },
+        "identity": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.08037919432464116
+        }
+      },
+      "m": 8,
+      "nx": 512,
+      "requested_relative_residual": 1e-10
+    },
+    {
+      "comparisons": {
+        "frozen_bulk": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 1.566018139321589
+        },
+        "frozen_mean": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 1.487087604256533
+        },
+        "identity": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.9930047294979031
+        }
+      },
+      "m": 2,
+      "nx": 1024,
+      "requested_relative_residual": 0.01
+    },
+    {
+      "comparisons": {
+        "frozen_bulk": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.4977338044065936
+        },
+        "frozen_mean": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.28896303961244807
+        },
+        "identity": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.21859146160406612
+        }
+      },
+      "m": 2,
+      "nx": 1024,
+      "requested_relative_residual": 0.0001
+    },
+    {
+      "comparisons": {
+        "frozen_bulk": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.16251715587184065
+        },
+        "frozen_mean": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.12871013203847578
+        },
+        "identity": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.14413317592396582
+        }
+      },
+      "m": 2,
+      "nx": 1024,
+      "requested_relative_residual": 1e-06
+    },
+    {
+      "comparisons": {
+        "frozen_bulk": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.1105819842944012
+        },
+        "frozen_mean": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.09931301898401425
+        },
+        "identity": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.19632110926106314
+        }
+      },
+      "m": 2,
+      "nx": 1024,
+      "requested_relative_residual": 1e-08
+    },
+    {
+      "comparisons": {
+        "frozen_bulk": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.12791225235440756
+        },
+        "frozen_mean": {
+          "both_reach_requested_target": false,
+          "tau_time_ratio_over_baseline": null
+        },
+        "identity": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.29825394823200646
+        }
+      },
+      "m": 2,
+      "nx": 1024,
+      "requested_relative_residual": 1e-10
+    },
+    {
+      "comparisons": {
+        "frozen_bulk": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 1.2922316022572267
+        },
+        "frozen_mean": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.7585843105461912
+        },
+        "identity": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.0888629339458754
+        }
+      },
+      "m": 4,
+      "nx": 1024,
+      "requested_relative_residual": 0.01
+    },
+    {
+      "comparisons": {
+        "frozen_bulk": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.23581361546670052
+        },
+        "frozen_mean": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.083136933638258
+        },
+        "identity": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.04709999890999602
+        }
+      },
+      "m": 4,
+      "nx": 1024,
+      "requested_relative_residual": 0.0001
+    },
+    {
+      "comparisons": {
+        "frozen_bulk": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.051217359731624494
+        },
+        "frozen_mean": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.03255370652783201
+        },
+        "identity": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.05482666413153431
+        }
+      },
+      "m": 4,
+      "nx": 1024,
+      "requested_relative_residual": 1e-06
+    },
+    {
+      "comparisons": {
+        "frozen_bulk": {
+          "both_reach_requested_target": false,
+          "tau_time_ratio_over_baseline": null
+        },
+        "frozen_mean": {
+          "both_reach_requested_target": false,
+          "tau_time_ratio_over_baseline": null
+        },
+        "identity": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.06690960228809477
+        }
+      },
+      "m": 4,
+      "nx": 1024,
+      "requested_relative_residual": 1e-08
+    },
+    {
+      "comparisons": {
+        "frozen_bulk": {
+          "both_reach_requested_target": false,
+          "tau_time_ratio_over_baseline": null
+        },
+        "frozen_mean": {
+          "both_reach_requested_target": false,
+          "tau_time_ratio_over_baseline": null
+        },
+        "identity": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.08203413309167835
+        }
+      },
+      "m": 4,
+      "nx": 1024,
+      "requested_relative_residual": 1e-10
+    },
+    {
+      "comparisons": {
+        "frozen_bulk": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 1.3168472614349356
+        },
+        "frozen_mean": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.2531332773571566
+        },
+        "identity": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.13950934525608438
+        }
+      },
+      "m": 8,
+      "nx": 1024,
+      "requested_relative_residual": 0.01
+    },
+    {
+      "comparisons": {
+        "frozen_bulk": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.10486600618034113
+        },
+        "frozen_mean": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.029053241088496627
+        },
+        "identity": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.03146304652069354
+        }
+      },
+      "m": 8,
+      "nx": 1024,
+      "requested_relative_residual": 0.0001
+    },
+    {
+      "comparisons": {
+        "frozen_bulk": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.03199497617763397
+        },
+        "frozen_mean": {
+          "both_reach_requested_target": false,
+          "tau_time_ratio_over_baseline": null
+        },
+        "identity": {
+          "both_reach_requested_target": true,
+          "tau_time_ratio_over_baseline": 0.03493516186168028
+        }
+      },
+      "m": 8,
+      "nx": 1024,
+      "requested_relative_residual": 1e-06
+    },
+    {
+      "comparisons": {
+        "frozen_bulk": {
+          "both_reach_requested_target": false,
+          "tau_time_ratio_over_baseline": null
+        },
+        "frozen_mean": {
+          "both_reach_requested_target": false,
+          "tau_time_ratio_over_baseline": null
+        },
+        "identity": {
+          "both_reach_requested_target": false,
+          "tau_time_ratio_over_baseline": null
+        }
+      },
+      "m": 8,
+      "nx": 1024,
+      "requested_relative_residual": 1e-08
+    },
+    {
+      "comparisons": {
+        "frozen_bulk": {
+          "both_reach_requested_target": false,
+          "tau_time_ratio_over_baseline": null
+        },
+        "frozen_mean": {
+          "both_reach_requested_target": false,
+          "tau_time_ratio_over_baseline": null
+        },
+        "identity": {
+          "both_reach_requested_target": false,
+          "tau_time_ratio_over_baseline": null
+        }
+      },
+      "m": 8,
+      "nx": 1024,
+      "requested_relative_residual": 1e-10
+    }
+  ],
+  "positivity_policy": "After each converged backward-Euler update, values below max(1e-14, 1e-8 * max(u)) are set to exactly zero.  Coefficient contrast is computed only over D > max(1e-14, 1e-6 * max(D)).",
+  "provenance": {
+    "base_revision": "v1.2.1",
+    "base_revision_source": "describe-tags",
+    "repository_head": "39f40910839326d376f669d7d242d6ab9be56e08"
+  },
+  "runtime_seconds": 1500.3617863420513,
+  "schema": "pme_dst_tau_blend_stage1_validation_v1",
+  "scope": "Experimental one-dimensional preconditioned linear-solve validation. It does not establish full nonlinear time-integration work precision.",
+  "timing_protocol": "Two warmups excluded; synchronized full linearization/preconditioner construction plus counted GMRES; median and IQR over reported repetitions.",
+  "work_precision_records": [
+    {
+      "analysis_dt": 0.02,
+      "coefficient": {
+        "active_d95_over_d05": 158126.2676128541,
+        "active_node_count": 512,
+        "active_threshold": 3.231550706052468e-06,
+        "literal_contrast": 161577.53530262338,
+        "maximum": 3.231550706052468,
+        "minimum": 2e-05
+      },
+      "m": 2,
+      "methods": {
+        "frozen_bulk": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.005286696017719805,
+          "iterations": [
+            7
+          ],
+          "max_final_relative_residual": 0.009798264613468378,
+          "median_seconds": 0.07899258000543341,
+          "q1_seconds": 0.07711008802289143,
+          "q3_seconds": 0.08239678404061124,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "frozen_mean": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.004249154939316213,
+          "iterations": [
+            13
+          ],
+          "max_final_relative_residual": 0.0093159019772717,
+          "median_seconds": 0.08323242800543085,
+          "q1_seconds": 0.0823584400350228,
+          "q3_seconds": 0.08660759497433901,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "identity": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.011001012986525893,
+          "iterations": [
+            29
+          ],
+          "max_final_relative_residual": 0.009089429451551181,
+          "median_seconds": 0.09247850900283083,
+          "q1_seconds": 0.08774083899334073,
+          "q3_seconds": 0.09874185197986662,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "tau_blend": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.0056991479941643775,
+          "iterations": [
+            8
+          ],
+          "max_final_relative_residual": 0.008741744821465182,
+          "median_seconds": 0.10873312404146418,
+          "q1_seconds": 0.10495047201402485,
+          "q3_seconds": 0.11064962000818923,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        }
+      },
+      "nx": 512,
+      "requested_relative_residual": 0.01
+    },
+    {
+      "analysis_dt": 0.02,
+      "coefficient": {
+        "active_d95_over_d05": 158126.2676128541,
+        "active_node_count": 512,
+        "active_threshold": 3.231550706052468e-06,
+        "literal_contrast": 161577.53530262338,
+        "maximum": 3.231550706052468,
+        "minimum": 2e-05
+      },
+      "m": 2,
+      "methods": {
+        "frozen_bulk": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.02994811098324135,
+          "iterations": [
+            67
+          ],
+          "max_final_relative_residual": 9.451324984547717e-05,
+          "median_seconds": 0.24890134297311306,
+          "q1_seconds": 0.2398676389711909,
+          "q3_seconds": 0.26981574995443225,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "frozen_mean": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.037914696033112705,
+          "iterations": [
+            80
+          ],
+          "max_final_relative_residual": 9.556449912884921e-05,
+          "median_seconds": 0.3369497160310857,
+          "q1_seconds": 0.3022532509639859,
+          "q3_seconds": 0.3401679469970986,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "identity": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.0756975170224905,
+          "iterations": [
+            89
+          ],
+          "max_final_relative_residual": 9.881558203025274e-05,
+          "median_seconds": 0.36932159803109244,
+          "q1_seconds": 0.35048270801780745,
+          "q3_seconds": 0.42618022504029796,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "tau_blend": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.005098122986964881,
+          "iterations": [
+            21
+          ],
+          "max_final_relative_residual": 8.724048991101198e-05,
+          "median_seconds": 0.13743387698195875,
+          "q1_seconds": 0.13466272701043636,
+          "q3_seconds": 0.13976084999740124,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        }
+      },
+      "nx": 512,
+      "requested_relative_residual": 0.0001
+    },
+    {
+      "analysis_dt": 0.02,
+      "coefficient": {
+        "active_d95_over_d05": 158126.2676128541,
+        "active_node_count": 512,
+        "active_threshold": 3.231550706052468e-06,
+        "literal_contrast": 161577.53530262338,
+        "maximum": 3.231550706052468,
+        "minimum": 2e-05
+      },
+      "m": 2,
+      "methods": {
+        "frozen_bulk": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.025501577008981258,
+          "iterations": [
+            119
+          ],
+          "max_final_relative_residual": 9.833096876188292e-07,
+          "median_seconds": 0.6440696510253474,
+          "q1_seconds": 0.6354920369922183,
+          "q3_seconds": 0.6609936140011996,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "frozen_mean": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.05738636199384928,
+          "iterations": [
+            128
+          ],
+          "max_final_relative_residual": 7.760760488170321e-07,
+          "median_seconds": 0.7758930129930377,
+          "q1_seconds": 0.729725415003486,
+          "q3_seconds": 0.7871117769973353,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "identity": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.08248976699542254,
+          "iterations": [
+            113
+          ],
+          "max_final_relative_residual": 7.135579874286631e-07,
+          "median_seconds": 0.552437086997088,
+          "q1_seconds": 0.5156312480103225,
+          "q3_seconds": 0.598121015005745,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "tau_blend": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.016459977021440864,
+          "iterations": [
+            35
+          ],
+          "max_final_relative_residual": 9.321901884415473e-07,
+          "median_seconds": 0.17839307995745912,
+          "q1_seconds": 0.17038456699810922,
+          "q3_seconds": 0.18684454401955009,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        }
+      },
+      "nx": 512,
+      "requested_relative_residual": 1e-06
+    },
+    {
+      "analysis_dt": 0.02,
+      "coefficient": {
+        "active_d95_over_d05": 158126.2676128541,
+        "active_node_count": 512,
+        "active_threshold": 3.231550706052468e-06,
+        "literal_contrast": 161577.53530262338,
+        "maximum": 3.231550706052468,
+        "minimum": 2e-05
+      },
+      "m": 2,
+      "methods": {
+        "frozen_bulk": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.06772463902598247,
+          "iterations": [
+            166
+          ],
+          "max_final_relative_residual": 9.462394603876136e-09,
+          "median_seconds": 1.255298866017256,
+          "q1_seconds": 1.2337802139809355,
+          "q3_seconds": 1.301504853006918,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "frozen_mean": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.11695071397116408,
+          "iterations": [
+            181
+          ],
+          "max_final_relative_residual": 9.988298846629133e-09,
+          "median_seconds": 1.4042043259833008,
+          "q1_seconds": 1.394863678026013,
+          "q3_seconds": 1.5118143919971772,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "identity": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.11527598602697253,
+          "iterations": [
+            121
+          ],
+          "max_final_relative_residual": 5.566736834098875e-09,
+          "median_seconds": 0.7010734069626778,
+          "q1_seconds": 0.6225633639842272,
+          "q3_seconds": 0.7378393500111997,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "tau_blend": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.010679085971787572,
+          "iterations": [
+            50
+          ],
+          "max_final_relative_residual": 8.292782602154267e-09,
+          "median_seconds": 0.23094486800255254,
+          "q1_seconds": 0.22829428798286244,
+          "q3_seconds": 0.23897337395465001,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        }
+      },
+      "nx": 512,
+      "requested_relative_residual": 1e-08
+    },
+    {
+      "analysis_dt": 0.02,
+      "coefficient": {
+        "active_d95_over_d05": 158126.2676128541,
+        "active_node_count": 512,
+        "active_threshold": 3.231550706052468e-06,
+        "literal_contrast": 161577.53530262338,
+        "maximum": 3.231550706052468,
+        "minimum": 2e-05
+      },
+      "m": 2,
+      "methods": {
+        "frozen_bulk": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.10230264603160322,
+          "iterations": [
+            219
+          ],
+          "max_final_relative_residual": 9.78057850449288e-11,
+          "median_seconds": 2.0172500170301646,
+          "q1_seconds": 1.9377723800134845,
+          "q3_seconds": 2.0400750260450877,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "frozen_mean": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.1558120219851844,
+          "iterations": [
+            237
+          ],
+          "max_final_relative_residual": 8.8928899338054e-11,
+          "median_seconds": 2.3720021569752134,
+          "q1_seconds": 2.3246093780035153,
+          "q3_seconds": 2.4804213999886997,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "identity": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.09133804100565612,
+          "iterations": [
+            130
+          ],
+          "max_final_relative_residual": 3.4051724063577284e-11,
+          "median_seconds": 0.7292268560267985,
+          "q1_seconds": 0.6628462710068561,
+          "q3_seconds": 0.7541843120125122,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "tau_blend": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.032640139979775995,
+          "iterations": [
+            64
+          ],
+          "max_final_relative_residual": 9.536966036562735e-11,
+          "median_seconds": 0.30182516801869497,
+          "q1_seconds": 0.2986957909888588,
+          "q3_seconds": 0.3313359309686348,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        }
+      },
+      "nx": 512,
+      "requested_relative_residual": 1e-10
+    },
+    {
+      "analysis_dt": 0.02,
+      "coefficient": {
+        "active_d95_over_d05": 9.051973543941406,
+        "active_node_count": 242,
+        "active_threshold": 1.0748711213475545e-05,
+        "literal_contrast": 2687177803368885.5,
+        "maximum": 10.748711213475545,
+        "minimum": 4.000000000000001e-15
+      },
+      "m": 4,
+      "methods": {
+        "frozen_bulk": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.005566971958614886,
+          "iterations": [
+            16
+          ],
+          "max_final_relative_residual": 0.009506131334337774,
+          "median_seconds": 0.08953390101669356,
+          "q1_seconds": 0.0870662770466879,
+          "q3_seconds": 0.09263324900530279,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "frozen_mean": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.019428369007073343,
+          "iterations": [
+            48
+          ],
+          "max_final_relative_residual": 0.009838091471252123,
+          "median_seconds": 0.17765355098526925,
+          "q1_seconds": 0.16706181998597458,
+          "q3_seconds": 0.18649018899304792,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "identity": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.04029124602675438,
+          "iterations": [
+            82
+          ],
+          "max_final_relative_residual": 0.00965871157133907,
+          "median_seconds": 0.3099065040005371,
+          "q1_seconds": 0.29599854396656156,
+          "q3_seconds": 0.33628978999331594,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "tau_blend": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.010316051018889993,
+          "iterations": [
+            4
+          ],
+          "max_final_relative_residual": 0.005098604601491505,
+          "median_seconds": 0.11012185498839244,
+          "q1_seconds": 0.10820164700271562,
+          "q3_seconds": 0.11851769802160561,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        }
+      },
+      "nx": 512,
+      "requested_relative_residual": 0.01
+    },
+    {
+      "analysis_dt": 0.02,
+      "coefficient": {
+        "active_d95_over_d05": 9.051973543941406,
+        "active_node_count": 242,
+        "active_threshold": 1.0748711213475545e-05,
+        "literal_contrast": 2687177803368885.5,
+        "maximum": 10.748711213475545,
+        "minimum": 4.000000000000001e-15
+      },
+      "m": 4,
+      "methods": {
+        "frozen_bulk": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.030911928974092007,
+          "iterations": [
+            112
+          ],
+          "max_final_relative_residual": 8.93244513619908e-05,
+          "median_seconds": 0.5711150140268728,
+          "q1_seconds": 0.5528299470315687,
+          "q3_seconds": 0.5837418760056607,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "frozen_mean": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.07747370499419048,
+          "iterations": [
+            141
+          ],
+          "max_final_relative_residual": 9.771645800738238e-05,
+          "median_seconds": 0.8900899200234562,
+          "q1_seconds": 0.8654320440255105,
+          "q3_seconds": 0.942905749019701,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "identity": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.1217308989726007,
+          "iterations": [
+            147
+          ],
+          "max_final_relative_residual": 8.785253635211266e-05,
+          "median_seconds": 0.9049313960131258,
+          "q1_seconds": 0.8530820630257949,
+          "q3_seconds": 0.9748129619983956,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "tau_blend": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.008771245018579066,
+          "iterations": [
+            9
+          ],
+          "max_final_relative_residual": 2.6315937123374216e-05,
+          "median_seconds": 0.11392852995777503,
+          "q1_seconds": 0.1124171229894273,
+          "q3_seconds": 0.12118836800800636,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        }
+      },
+      "nx": 512,
+      "requested_relative_residual": 0.0001
+    },
+    {
+      "analysis_dt": 0.02,
+      "coefficient": {
+        "active_d95_over_d05": 9.051973543941406,
+        "active_node_count": 242,
+        "active_threshold": 1.0748711213475545e-05,
+        "literal_contrast": 2687177803368885.5,
+        "maximum": 10.748711213475545,
+        "minimum": 4.000000000000001e-15
+      },
+      "m": 4,
+      "methods": {
+        "frozen_bulk": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.10786269104573876,
+          "iterations": [
+            181
+          ],
+          "max_final_relative_residual": 9.9655397083354e-07,
+          "median_seconds": 1.4963441800209694,
+          "q1_seconds": 1.4745743879466318,
+          "q3_seconds": 1.5824370789923705,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "frozen_mean": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.08214671001769602,
+          "iterations": [
+            226
+          ],
+          "max_final_relative_residual": 9.74108923178113e-07,
+          "median_seconds": 2.292801506991964,
+          "q1_seconds": 2.233743468998,
+          "q3_seconds": 2.315890179015696,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "identity": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.09456294897245243,
+          "iterations": [
+            153
+          ],
+          "max_final_relative_residual": 3.864775206478328e-07,
+          "median_seconds": 1.0083595219766721,
+          "q1_seconds": 0.9662012049811892,
+          "q3_seconds": 1.0607641539536417,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "tau_blend": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.011493450030684471,
+          "iterations": [
+            12
+          ],
+          "max_final_relative_residual": 2.7687903399969186e-07,
+          "median_seconds": 0.11675458296667784,
+          "q1_seconds": 0.11538735096110031,
+          "q3_seconds": 0.12688080099178478,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        }
+      },
+      "nx": 512,
+      "requested_relative_residual": 1e-06
+    },
+    {
+      "analysis_dt": 0.02,
+      "coefficient": {
+        "active_d95_over_d05": 9.051973543941406,
+        "active_node_count": 242,
+        "active_threshold": 1.0748711213475545e-05,
+        "literal_contrast": 2687177803368885.5,
+        "maximum": 10.748711213475545,
+        "minimum": 4.000000000000001e-15
+      },
+      "m": 4,
+      "methods": {
+        "frozen_bulk": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.3641647089389153,
+          "iterations": [
+            245
+          ],
+          "max_final_relative_residual": 9.677086190715237e-09,
+          "median_seconds": 2.6946036189910956,
+          "q1_seconds": 2.59308514703298,
+          "q3_seconds": 2.957249855971895,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "frozen_mean": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.310747342009563,
+          "iterations": [
+            285
+          ],
+          "max_final_relative_residual": 9.974130374492325e-09,
+          "median_seconds": 3.7218304079724476,
+          "q1_seconds": 3.6027369300136343,
+          "q3_seconds": 3.9134842720231973,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "identity": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.11397474398836493,
+          "iterations": [
+            156
+          ],
+          "max_final_relative_residual": 8.104749140909187e-09,
+          "median_seconds": 1.0440951829659753,
+          "q1_seconds": 0.9717493260395713,
+          "q3_seconds": 1.0857240700279362,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "tau_blend": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.00476422201609239,
+          "iterations": [
+            15
+          ],
+          "max_final_relative_residual": 1.8401723347446454e-09,
+          "median_seconds": 0.12960107601247728,
+          "q1_seconds": 0.12497426295885816,
+          "q3_seconds": 0.12973848497495055,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        }
+      },
+      "nx": 512,
+      "requested_relative_residual": 1e-08
+    },
+    {
+      "analysis_dt": 0.02,
+      "coefficient": {
+        "active_d95_over_d05": 9.051973543941406,
+        "active_node_count": 242,
+        "active_threshold": 1.0748711213475545e-05,
+        "literal_contrast": 2687177803368885.5,
+        "maximum": 10.748711213475545,
+        "minimum": 4.000000000000001e-15
+      },
+      "m": 4,
+      "methods": {
+        "frozen_bulk": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.14321540499804541,
+          "iterations": [
+            285
+          ],
+          "max_final_relative_residual": 6.870178786005531e-11,
+          "median_seconds": 3.840091845020652,
+          "q1_seconds": 3.7506322680274025,
+          "q3_seconds": 3.893847673025448,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "frozen_mean": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.4269672989612445,
+          "iterations": [
+            305
+          ],
+          "max_final_relative_residual": 8.429726581232336e-11,
+          "median_seconds": 4.404618130007293,
+          "q1_seconds": 4.293026388040744,
+          "q3_seconds": 4.719993687001988,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "identity": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.04720086703309789,
+          "iterations": [
+            160
+          ],
+          "max_final_relative_residual": 2.906638049064725e-11,
+          "median_seconds": 1.1652039809850976,
+          "q1_seconds": 1.1248387299710885,
+          "q3_seconds": 1.1720395970041864,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "tau_blend": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.00964051199844107,
+          "iterations": [
+            17
+          ],
+          "max_final_relative_residual": 5.734156588822972e-11,
+          "median_seconds": 0.13484375504776835,
+          "q1_seconds": 0.12706038099713624,
+          "q3_seconds": 0.1367008929955773,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        }
+      },
+      "nx": 512,
+      "requested_relative_residual": 1e-10
+    },
+    {
+      "analysis_dt": 0.02,
+      "coefficient": {
+        "active_d95_over_d05": 10.228362476007796,
+        "active_node_count": 298,
+        "active_threshold": 2.098171233227128e-05,
+        "literal_contrast": 2.622714041533909e+35,
+        "maximum": 20.981712332271282,
+        "minimum": 8.000000000000004e-35
+      },
+      "m": 8,
+      "methods": {
+        "frozen_bulk": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.006042278953827918,
+          "iterations": [
+            18
+          ],
+          "max_final_relative_residual": 0.009324124757219937,
+          "median_seconds": 0.10383881599409506,
+          "q1_seconds": 0.102490094024688,
+          "q3_seconds": 0.10853237297851592,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "frozen_mean": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.04997686401475221,
+          "iterations": [
+            84
+          ],
+          "max_final_relative_residual": 0.009887816079141193,
+          "median_seconds": 0.3951107679749839,
+          "q1_seconds": 0.38112743699457496,
+          "q3_seconds": 0.4311043010093272,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "identity": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.07588015397777781,
+          "iterations": [
+            102
+          ],
+          "max_final_relative_residual": 0.009791960596341766,
+          "median_seconds": 0.5094133340171538,
+          "q1_seconds": 0.5036664640065283,
+          "q3_seconds": 0.5795466179843061,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "tau_blend": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.005040603980887681,
+          "iterations": [
+            5
+          ],
+          "max_final_relative_residual": 0.007250450377111982,
+          "median_seconds": 0.12638493900885805,
+          "q1_seconds": 0.12548994302051142,
+          "q3_seconds": 0.1305305470013991,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        }
+      },
+      "nx": 512,
+      "requested_relative_residual": 0.01
+    },
+    {
+      "analysis_dt": 0.02,
+      "coefficient": {
+        "active_d95_over_d05": 10.228362476007796,
+        "active_node_count": 298,
+        "active_threshold": 2.098171233227128e-05,
+        "literal_contrast": 2.622714041533909e+35,
+        "maximum": 20.981712332271282,
+        "minimum": 8.000000000000004e-35
+      },
+      "m": 8,
+      "methods": {
+        "frozen_bulk": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.06094416993437335,
+          "iterations": [
+            125
+          ],
+          "max_final_relative_residual": 9.978008620568439e-05,
+          "median_seconds": 0.7723828270100057,
+          "q1_seconds": 0.7577933850116096,
+          "q3_seconds": 0.818737554945983,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "frozen_mean": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.11863930994877592,
+          "iterations": [
+            203
+          ],
+          "max_final_relative_residual": 9.740609789749105e-05,
+          "median_seconds": 2.255022100987844,
+          "q1_seconds": 2.1823994200094603,
+          "q3_seconds": 2.301038729958236,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "identity": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.13664212194271386,
+          "iterations": [
+            188
+          ],
+          "max_final_relative_residual": 5.293835222050638e-05,
+          "median_seconds": 1.59552757703932,
+          "q1_seconds": 1.5573176500038244,
+          "q3_seconds": 1.6939597719465382,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "tau_blend": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.012133322947192937,
+          "iterations": [
+            10
+          ],
+          "max_final_relative_residual": 6.557778134128333e-05,
+          "median_seconds": 0.13322946097468957,
+          "q1_seconds": 0.12748605804517865,
+          "q3_seconds": 0.1396193809923716,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        }
+      },
+      "nx": 512,
+      "requested_relative_residual": 0.0001
+    },
+    {
+      "analysis_dt": 0.02,
+      "coefficient": {
+        "active_d95_over_d05": 10.228362476007796,
+        "active_node_count": 298,
+        "active_threshold": 2.098171233227128e-05,
+        "literal_contrast": 2.622714041533909e+35,
+        "maximum": 20.981712332271282,
+        "minimum": 8.000000000000004e-35
+      },
+      "m": 8,
+      "methods": {
+        "frozen_bulk": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.11629526200704277,
+          "iterations": [
+            220
+          ],
+          "max_final_relative_residual": 8.765598662086912e-07,
+          "median_seconds": 2.2112618230166845,
+          "q1_seconds": 2.157555773970671,
+          "q3_seconds": 2.2738510359777138,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "frozen_mean": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.2465929269674234,
+          "iterations": [
+            285
+          ],
+          "max_final_relative_residual": 9.688358706655913e-07,
+          "median_seconds": 3.7412492210278288,
+          "q1_seconds": 3.636824360000901,
+          "q3_seconds": 3.8834172869683243,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "identity": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.09060176293132827,
+          "iterations": [
+            192
+          ],
+          "max_final_relative_residual": 9.891934992092938e-07,
+          "median_seconds": 1.58700299897464,
+          "q1_seconds": 1.5408867340302095,
+          "q3_seconds": 1.6314884969615377,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "tau_blend": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.009046930994372815,
+          "iterations": [
+            14
+          ],
+          "max_final_relative_residual": 3.3551379694539033e-07,
+          "median_seconds": 0.13251622096868232,
+          "q1_seconds": 0.1285434450255707,
+          "q3_seconds": 0.1375903760199435,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        }
+      },
+      "nx": 512,
+      "requested_relative_residual": 1e-06
+    },
+    {
+      "analysis_dt": 0.02,
+      "coefficient": {
+        "active_d95_over_d05": 10.228362476007796,
+        "active_node_count": 298,
+        "active_threshold": 2.098171233227128e-05,
+        "literal_contrast": 2.622714041533909e+35,
+        "maximum": 20.981712332271282,
+        "minimum": 8.000000000000004e-35
+      },
+      "m": 8,
+      "methods": {
+        "frozen_bulk": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.1196008599945344,
+          "iterations": [
+            277
+          ],
+          "max_final_relative_residual": 9.779345357235089e-09,
+          "median_seconds": 3.4620436429977417,
+          "q1_seconds": 3.395978456013836,
+          "q3_seconds": 3.5155793160083704,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "frozen_mean": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.23193888401146978,
+          "iterations": [
+            334
+          ],
+          "max_final_relative_residual": 8.620378391154946e-09,
+          "median_seconds": 5.11821686901385,
+          "q1_seconds": 4.95871980296215,
+          "q3_seconds": 5.19065868697362,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "identity": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.018578223942313343,
+          "iterations": [
+            196
+          ],
+          "max_final_relative_residual": 9.868107238472882e-09,
+          "median_seconds": 1.6722207400016487,
+          "q1_seconds": 1.6574326560366899,
+          "q3_seconds": 1.6760108799790032,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "tau_blend": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.006781501055229455,
+          "iterations": [
+            17
+          ],
+          "max_final_relative_residual": 6.160490490512779e-09,
+          "median_seconds": 0.14244094904279336,
+          "q1_seconds": 0.13916437199804932,
+          "q3_seconds": 0.14594587305327877,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        }
+      },
+      "nx": 512,
+      "requested_relative_residual": 1e-08
+    },
+    {
+      "analysis_dt": 0.02,
+      "coefficient": {
+        "active_d95_over_d05": 10.228362476007796,
+        "active_node_count": 298,
+        "active_threshold": 2.098171233227128e-05,
+        "literal_contrast": 2.622714041533909e+35,
+        "maximum": 20.981712332271282,
+        "minimum": 8.000000000000004e-35
+      },
+      "m": 8,
+      "methods": {
+        "frozen_bulk": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.48422143305651844,
+          "iterations": [
+            316
+          ],
+          "max_final_relative_residual": 9.641803654695788e-11,
+          "median_seconds": 4.877439172996674,
+          "q1_seconds": 4.6696437249775045,
+          "q3_seconds": 5.153865158034023,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "frozen_mean": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.4235034570447169,
+          "iterations": [
+            353
+          ],
+          "max_final_relative_residual": 9.796070784162075e-11,
+          "median_seconds": 5.902603574970271,
+          "q1_seconds": 5.8516263799974695,
+          "q3_seconds": 6.275129837042186,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "identity": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.22895399801200256,
+          "iterations": [
+            200
+          ],
+          "max_final_relative_residual": 8.494930876423985e-11,
+          "median_seconds": 1.821493438037578,
+          "q1_seconds": 1.6873564629931934,
+          "q3_seconds": 1.916310461005196,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        },
+        "tau_blend": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.009936826943885535,
+          "iterations": [
+            20
+          ],
+          "max_final_relative_residual": 8.040306626444942e-11,
+          "median_seconds": 0.1464101750170812,
+          "q1_seconds": 0.14292438002303243,
+          "q3_seconds": 0.15286120696691796,
+          "repetitions": 7,
+          "warmups_excluded": 2
+        }
+      },
+      "nx": 512,
+      "requested_relative_residual": 1e-10
+    },
+    {
+      "analysis_dt": 0.02,
+      "coefficient": {
+        "active_d95_over_d05": 158242.11395067288,
+        "active_node_count": 1024,
+        "active_threshold": 3.2316266533924813e-06,
+        "literal_contrast": 161581.33266962404,
+        "maximum": 3.2316266533924813,
+        "minimum": 2e-05
+      },
+      "m": 2,
+      "methods": {
+        "frozen_bulk": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.001569452986586839,
+          "iterations": [
+            7
+          ],
+          "max_final_relative_residual": 0.009898445029945576,
+          "median_seconds": 0.08184725500177592,
+          "q1_seconds": 0.08080299099674448,
+          "q3_seconds": 0.08237244398333132,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "frozen_mean": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.0031813959940336645,
+          "iterations": [
+            12
+          ],
+          "max_final_relative_residual": 0.009997252848124642,
+          "median_seconds": 0.08619148301659152,
+          "q1_seconds": 0.08433002000674605,
+          "q3_seconds": 0.08751141600077972,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "identity": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.015177121968008578,
+          "iterations": [
+            50
+          ],
+          "max_final_relative_residual": 0.00971420855740576,
+          "median_seconds": 0.12907721602823585,
+          "q1_seconds": 0.125656369025819,
+          "q3_seconds": 0.14083349099382758,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "tau_blend": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.004054285993333906,
+          "iterations": [
+            18
+          ],
+          "max_final_relative_residual": 0.008943302947314777,
+          "median_seconds": 0.12817428598646075,
+          "q1_seconds": 0.1268698750063777,
+          "q3_seconds": 0.1309241609997116,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        }
+      },
+      "nx": 1024,
+      "requested_relative_residual": 0.01
+    },
+    {
+      "analysis_dt": 0.02,
+      "coefficient": {
+        "active_d95_over_d05": 158242.11395067288,
+        "active_node_count": 1024,
+        "active_threshold": 3.2316266533924813e-06,
+        "literal_contrast": 161581.33266962404,
+        "maximum": 3.2316266533924813,
+        "minimum": 2e-05
+      },
+      "m": 2,
+      "methods": {
+        "frozen_bulk": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.017942120030056685,
+          "iterations": [
+            100
+          ],
+          "max_final_relative_residual": 9.787692680823626e-05,
+          "median_seconds": 0.3675902870018035,
+          "q1_seconds": 0.36722646799171343,
+          "q3_seconds": 0.3851685880217701,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "frozen_mean": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.057231232000049204,
+          "iterations": [
+            132
+          ],
+          "max_final_relative_residual": 9.647768242536424e-05,
+          "median_seconds": 0.6331678690039553,
+          "q1_seconds": 0.6048356749815866,
+          "q3_seconds": 0.6620669069816358,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "identity": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.04550202301470563,
+          "iterations": [
+            164
+          ],
+          "max_final_relative_residual": 9.701160074033157e-05,
+          "median_seconds": 0.8370048430515453,
+          "q1_seconds": 0.8363094250089489,
+          "q3_seconds": 0.8818114480236545,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "tau_blend": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.002764306962490082,
+          "iterations": [
+            45
+          ],
+          "max_final_relative_residual": 9.449549889816788e-05,
+          "median_seconds": 0.18296211201231927,
+          "q1_seconds": 0.18163051799638197,
+          "q3_seconds": 0.18439482495887205,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        }
+      },
+      "nx": 1024,
+      "requested_relative_residual": 0.0001
+    },
+    {
+      "analysis_dt": 0.02,
+      "coefficient": {
+        "active_d95_over_d05": 158242.11395067288,
+        "active_node_count": 1024,
+        "active_threshold": 3.2316266533924813e-06,
+        "literal_contrast": 161581.33266962404,
+        "maximum": 3.2316266533924813,
+        "minimum": 2e-05
+      },
+      "m": 2,
+      "methods": {
+        "frozen_bulk": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.15587978495750576,
+          "iterations": [
+            207
+          ],
+          "max_final_relative_residual": 9.951842944075378e-07,
+          "median_seconds": 1.8990672419895418,
+          "q1_seconds": 1.8495986770140007,
+          "q3_seconds": 2.0054784619715065,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "frozen_mean": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.2586142829968594,
+          "iterations": [
+            232
+          ],
+          "max_final_relative_residual": 9.557526485899214e-07,
+          "median_seconds": 2.3978765470092185,
+          "q1_seconds": 2.226479869976174,
+          "q3_seconds": 2.4850941529730335,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "identity": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.057422326994128525,
+          "iterations": [
+            242
+          ],
+          "max_final_relative_residual": 3.4742000490946545e-07,
+          "median_seconds": 2.1412905460456386,
+          "q1_seconds": 2.1020942740142345,
+          "q3_seconds": 2.159516601008363,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "tau_blend": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.017438606009818614,
+          "iterations": [
+            76
+          ],
+          "max_final_relative_residual": 8.88633000919844e-07,
+          "median_seconds": 0.3086310069775209,
+          "q1_seconds": 0.29127056000288576,
+          "q3_seconds": 0.3087091660127044,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        }
+      },
+      "nx": 1024,
+      "requested_relative_residual": 1e-06
+    },
+    {
+      "analysis_dt": 0.02,
+      "coefficient": {
+        "active_d95_over_d05": 158242.11395067288,
+        "active_node_count": 1024,
+        "active_threshold": 3.2316266533924813e-06,
+        "literal_contrast": 161581.33266962404,
+        "maximum": 3.2316266533924813,
+        "minimum": 2e-05
+      },
+      "m": 2,
+      "methods": {
+        "frozen_bulk": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.13873936102027074,
+          "iterations": [
+            321
+          ],
+          "max_final_relative_residual": 9.771951853982256e-09,
+          "median_seconds": 4.2698813829920255,
+          "q1_seconds": 4.212003346008714,
+          "q3_seconds": 4.350742707028985,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "frozen_mean": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.42216837004525587,
+          "iterations": [
+            353
+          ],
+          "max_final_relative_residual": 9.895977699897346e-09,
+          "median_seconds": 4.754381256992929,
+          "q1_seconds": 4.581837743986398,
+          "q3_seconds": 5.004006114031654,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "identity": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.24435311899287626,
+          "iterations": [
+            253
+          ],
+          "max_final_relative_residual": 9.808221930450535e-09,
+          "median_seconds": 2.4051002860069275,
+          "q1_seconds": 2.171379871026147,
+          "q3_seconds": 2.4157329900190234,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "tau_blend": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.014577576017472893,
+          "iterations": [
+            105
+          ],
+          "max_final_relative_residual": 8.563772145670226e-09,
+          "median_seconds": 0.47217195603298023,
+          "q1_seconds": 0.4597555290092714,
+          "q3_seconds": 0.4743331050267443,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        }
+      },
+      "nx": 1024,
+      "requested_relative_residual": 1e-08
+    },
+    {
+      "analysis_dt": 0.02,
+      "coefficient": {
+        "active_d95_over_d05": 158242.11395067288,
+        "active_node_count": 1024,
+        "active_threshold": 3.2316266533924813e-06,
+        "literal_contrast": 161581.33266962404,
+        "maximum": 3.2316266533924813,
+        "minimum": 2e-05
+      },
+      "m": 2,
+      "methods": {
+        "frozen_bulk": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.40321858396055177,
+          "iterations": [
+            397
+          ],
+          "max_final_relative_residual": 8.952620847176332e-11,
+          "median_seconds": 5.957008363038767,
+          "q1_seconds": 5.699084452004172,
+          "q3_seconds": 6.102303035964724,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "frozen_mean": {
+          "all_converged": false,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.727292152994778,
+          "iterations": [
+            401
+          ],
+          "max_final_relative_residual": 6.461048540030141e-10,
+          "median_seconds": 6.001059369998984,
+          "q1_seconds": 5.451108914974611,
+          "q3_seconds": 6.178401067969389,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "identity": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.2689888150198385,
+          "iterations": [
+            271
+          ],
+          "max_final_relative_residual": 8.109911030049709e-11,
+          "median_seconds": 2.554783805971965,
+          "q1_seconds": 2.3253538649878465,
+          "q3_seconds": 2.594342680007685,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "tau_blend": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.03150715498486534,
+          "iterations": [
+            133
+          ],
+          "max_final_relative_residual": 8.796072792033646e-11,
+          "median_seconds": 0.761974357010331,
+          "q1_seconds": 0.7391986239817925,
+          "q3_seconds": 0.7707057789666578,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        }
+      },
+      "nx": 1024,
+      "requested_relative_residual": 1e-10
+    },
+    {
+      "analysis_dt": 0.02,
+      "coefficient": {
+        "active_d95_over_d05": 10.313697562431281,
+        "active_node_count": 486,
+        "active_threshold": 1.0748847918687577e-05,
+        "literal_contrast": 2687211979671893.5,
+        "maximum": 10.748847918687577,
+        "minimum": 4.000000000000001e-15
+      },
+      "m": 4,
+      "methods": {
+        "frozen_bulk": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.0062964000389911234,
+          "iterations": [
+            15
+          ],
+          "max_final_relative_residual": 0.009956635859370783,
+          "median_seconds": 0.09397958597401157,
+          "q1_seconds": 0.092177364975214,
+          "q3_seconds": 0.09847376501420513,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "frozen_mean": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.009238004975486547,
+          "iterations": [
+            47
+          ],
+          "max_final_relative_residual": 0.009984868288542075,
+          "median_seconds": 0.16009214700898156,
+          "q1_seconds": 0.1514877179870382,
+          "q3_seconds": 0.16072572296252474,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "identity": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.16051656799390912,
+          "iterations": [
+            196
+          ],
+          "max_final_relative_residual": 0.009728343469212858,
+          "median_seconds": 1.3666371969738975,
+          "q1_seconds": 1.2613615629961714,
+          "q3_seconds": 1.4218781309900805,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "tau_blend": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.003530654008500278,
+          "iterations": [
+            11
+          ],
+          "max_final_relative_residual": 0.008157907248853223,
+          "median_seconds": 0.12144339096266776,
+          "q1_seconds": 0.12119826598791406,
+          "q3_seconds": 0.12472891999641433,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        }
+      },
+      "nx": 1024,
+      "requested_relative_residual": 0.01
+    },
+    {
+      "analysis_dt": 0.02,
+      "coefficient": {
+        "active_d95_over_d05": 10.313697562431281,
+        "active_node_count": 486,
+        "active_threshold": 1.0748847918687577e-05,
+        "literal_contrast": 2687211979671893.5,
+        "maximum": 10.748847918687577,
+        "minimum": 4.000000000000001e-15
+      },
+      "m": 4,
+      "methods": {
+        "frozen_bulk": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.03556164598558098,
+          "iterations": [
+            137
+          ],
+          "max_final_relative_residual": 9.967222792226617e-05,
+          "median_seconds": 0.6471942119533196,
+          "q1_seconds": 0.6335225980146788,
+          "q3_seconds": 0.6690842440002598,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "frozen_mean": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.1957744380342774,
+          "iterations": [
+            213
+          ],
+          "max_final_relative_residual": 9.680650213828384e-05,
+          "median_seconds": 1.8357329330174252,
+          "q1_seconds": 1.7099953169818036,
+          "q3_seconds": 1.905769755016081,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "identity": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.40512481395853683,
+          "iterations": [
+            319
+          ],
+          "max_final_relative_residual": 9.473592514450252e-05,
+          "median_seconds": 3.240280479018111,
+          "q1_seconds": 3.038569758995436,
+          "q3_seconds": 3.443694572953973,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "tau_blend": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.009243668057024479,
+          "iterations": [
+            25
+          ],
+          "max_final_relative_residual": 6.613804240865278e-05,
+          "median_seconds": 0.1526172070298344,
+          "q1_seconds": 0.14775041595567018,
+          "q3_seconds": 0.15699408401269466,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        }
+      },
+      "nx": 1024,
+      "requested_relative_residual": 0.0001
+    },
+    {
+      "analysis_dt": 0.02,
+      "coefficient": {
+        "active_d95_over_d05": 10.313697562431281,
+        "active_node_count": 486,
+        "active_threshold": 1.0748847918687577e-05,
+        "literal_contrast": 2687211979671893.5,
+        "maximum": 10.748847918687577,
+        "minimum": 4.000000000000001e-15
+      },
+      "m": 4,
+      "methods": {
+        "frozen_bulk": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.132240733015351,
+          "iterations": [
+            310
+          ],
+          "max_final_relative_residual": 9.857422263543188e-07,
+          "median_seconds": 3.3835283369990066,
+          "q1_seconds": 3.383007352997083,
+          "q3_seconds": 3.515248086012434,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "frozen_mean": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.2732998790452257,
+          "iterations": [
+            394
+          ],
+          "max_final_relative_residual": 8.746407743083407e-07,
+          "median_seconds": 5.323368871991988,
+          "q1_seconds": 5.1446353839710355,
+          "q3_seconds": 5.417935263016261,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "identity": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.09898863290436566,
+          "iterations": [
+            325
+          ],
+          "max_final_relative_residual": 6.309770850438868e-07,
+          "median_seconds": 3.160786649037618,
+          "q1_seconds": 3.157741340051871,
+          "q3_seconds": 3.2567299729562365,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "tau_blend": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.008763748046476394,
+          "iterations": [
+            40
+          ],
+          "max_final_relative_residual": 8.712136723184493e-07,
+          "median_seconds": 0.1732953879982233,
+          "q1_seconds": 0.17114421498263255,
+          "q3_seconds": 0.17990796302910894,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        }
+      },
+      "nx": 1024,
+      "requested_relative_residual": 1e-06
+    },
+    {
+      "analysis_dt": 0.02,
+      "coefficient": {
+        "active_d95_over_d05": 10.313697562431281,
+        "active_node_count": 486,
+        "active_threshold": 1.0748847918687577e-05,
+        "literal_contrast": 2687211979671893.5,
+        "maximum": 10.748847918687577,
+        "minimum": 4.000000000000001e-15
+      },
+      "m": 4,
+      "methods": {
+        "frozen_bulk": {
+          "all_converged": false,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.29167612292803824,
+          "iterations": [
+            401
+          ],
+          "max_final_relative_residual": 2.9770471285003213e-08,
+          "median_seconds": 5.4218163540354,
+          "q1_seconds": 5.322998000017833,
+          "q3_seconds": 5.614674122945871,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "frozen_mean": {
+          "all_converged": false,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.3055153149180114,
+          "iterations": [
+            401
+          ],
+          "max_final_relative_residual": 7.320762175424804e-07,
+          "median_seconds": 5.545400950999465,
+          "q1_seconds": 5.289085402037017,
+          "q3_seconds": 5.5946007169550285,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "identity": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.18854291801108047,
+          "iterations": [
+            330
+          ],
+          "max_final_relative_residual": 6.4743422628145204e-09,
+          "median_seconds": 3.2577601060038432,
+          "q1_seconds": 3.1035174099961296,
+          "q3_seconds": 3.29206032800721,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "tau_blend": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.005057275004219264,
+          "iterations": [
+            55
+          ],
+          "max_final_relative_residual": 8.75874806465601e-09,
+          "median_seconds": 0.2179754330427386,
+          "q1_seconds": 0.21534520795103163,
+          "q3_seconds": 0.2204024829552509,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        }
+      },
+      "nx": 1024,
+      "requested_relative_residual": 1e-08
+    },
+    {
+      "analysis_dt": 0.02,
+      "coefficient": {
+        "active_d95_over_d05": 10.313697562431281,
+        "active_node_count": 486,
+        "active_threshold": 1.0748847918687577e-05,
+        "literal_contrast": 2687211979671893.5,
+        "maximum": 10.748847918687577,
+        "minimum": 4.000000000000001e-15
+      },
+      "m": 4,
+      "methods": {
+        "frozen_bulk": {
+          "all_converged": false,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.10390175896463916,
+          "iterations": [
+            401
+          ],
+          "max_final_relative_residual": 2.9770471285003213e-08,
+          "median_seconds": 5.491324772010557,
+          "q1_seconds": 5.430610825016629,
+          "q3_seconds": 5.534512583981268,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "frozen_mean": {
+          "all_converged": false,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.059298602980561554,
+          "iterations": [
+            401
+          ],
+          "max_final_relative_residual": 7.320762175424804e-07,
+          "median_seconds": 5.508177465992048,
+          "q1_seconds": 5.45289913500892,
+          "q3_seconds": 5.5121977379894815,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "identity": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.10808882798301056,
+          "iterations": [
+            335
+          ],
+          "max_final_relative_residual": 5.3838599412497824e-11,
+          "median_seconds": 3.3727516409708187,
+          "q1_seconds": 3.3001824599923566,
+          "q3_seconds": 3.408271287975367,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "tau_blend": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.014118691033218056,
+          "iterations": [
+            69
+          ],
+          "max_final_relative_residual": 7.94529092762596e-11,
+          "median_seconds": 0.2766807570005767,
+          "q1_seconds": 0.2693797809770331,
+          "q3_seconds": 0.28349847201025113,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        }
+      },
+      "nx": 1024,
+      "requested_relative_residual": 1e-10
+    },
+    {
+      "analysis_dt": 0.02,
+      "coefficient": {
+        "active_d95_over_d05": 10.244960611931628,
+        "active_node_count": 596,
+        "active_threshold": 2.0981889542731384e-05,
+        "literal_contrast": 2.6227361928414214e+35,
+        "maximum": 20.981889542731384,
+        "minimum": 8.000000000000004e-35
+      },
+      "m": 8,
+      "methods": {
+        "frozen_bulk": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.002974662056658417,
+          "iterations": [
+            19
+          ],
+          "max_final_relative_residual": 0.009456397406744433,
+          "median_seconds": 0.09920157701708376,
+          "q1_seconds": 0.09788220998598263,
+          "q3_seconds": 0.10085687204264104,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "frozen_mean": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.13761957600945607,
+          "iterations": [
+            119
+          ],
+          "max_final_relative_residual": 0.009826926746108324,
+          "median_seconds": 0.5160653960192576,
+          "q1_seconds": 0.5011083129793406,
+          "q3_seconds": 0.6387278889887966,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "identity": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.03253416204825044,
+          "iterations": [
+            170
+          ],
+          "max_final_relative_residual": 0.009885056146355094,
+          "median_seconds": 0.9363768770126626,
+          "q1_seconds": 0.9126774339820258,
+          "q3_seconds": 0.9452115960302763,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "tau_blend": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.0052122140768915415,
+          "iterations": [
+            8
+          ],
+          "max_final_relative_residual": 0.007034280610371636,
+          "median_seconds": 0.1306333250249736,
+          "q1_seconds": 0.12869198294356465,
+          "q3_seconds": 0.1339041970204562,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        }
+      },
+      "nx": 1024,
+      "requested_relative_residual": 0.01
+    },
+    {
+      "analysis_dt": 0.02,
+      "coefficient": {
+        "active_d95_over_d05": 10.244960611931628,
+        "active_node_count": 596,
+        "active_threshold": 2.0981889542731384e-05,
+        "literal_contrast": 2.6227361928414214e+35,
+        "maximum": 20.981889542731384,
+        "minimum": 8.000000000000004e-35
+      },
+      "m": 8,
+      "methods": {
+        "frozen_bulk": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.11210504901828244,
+          "iterations": [
+            193
+          ],
+          "max_final_relative_residual": 9.243266519801684e-05,
+          "median_seconds": 1.3233378389850259,
+          "q1_seconds": 1.3076566119561903,
+          "q3_seconds": 1.4197616609744728,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "frozen_mean": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.9160552230314352,
+          "iterations": [
+            347
+          ],
+          "max_final_relative_residual": 9.707886801014473e-05,
+          "median_seconds": 4.776511976029724,
+          "q1_seconds": 4.143050181970466,
+          "q3_seconds": 5.059105405001901,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "identity": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.24641268805135041,
+          "iterations": [
+            370
+          ],
+          "max_final_relative_residual": 9.938085011560692e-05,
+          "median_seconds": 4.410671226971317,
+          "q1_seconds": 4.182888547948096,
+          "q3_seconds": 4.429301235999446,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "tau_blend": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.010036221006885171,
+          "iterations": [
+            18
+          ],
+          "max_final_relative_residual": 4.7960576512314906e-05,
+          "median_seconds": 0.138773154001683,
+          "q1_seconds": 0.13526017597177997,
+          "q3_seconds": 0.14529639697866514,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        }
+      },
+      "nx": 1024,
+      "requested_relative_residual": 0.0001
+    },
+    {
+      "analysis_dt": 0.02,
+      "coefficient": {
+        "active_d95_over_d05": 10.244960611931628,
+        "active_node_count": 596,
+        "active_threshold": 2.0981889542731384e-05,
+        "literal_contrast": 2.6227361928414214e+35,
+        "maximum": 20.981889542731384,
+        "minimum": 8.000000000000004e-35
+      },
+      "m": 8,
+      "methods": {
+        "frozen_bulk": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.1276845459942706,
+          "iterations": [
+            382
+          ],
+          "max_final_relative_residual": 9.853557617395274e-07,
+          "median_seconds": 4.853468997986056,
+          "q1_seconds": 4.840448584000114,
+          "q3_seconds": 4.968133129994385,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "frozen_mean": {
+          "all_converged": false,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.1255219120066613,
+          "iterations": [
+            401
+          ],
+          "max_final_relative_residual": 2.4323129982966892e-05,
+          "median_seconds": 5.480382081004791,
+          "q1_seconds": 5.438797104987316,
+          "q3_seconds": 5.564319016993977,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "identity": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.14118520106421784,
+          "iterations": [
+            391
+          ],
+          "max_final_relative_residual": 8.365083387741261e-07,
+          "median_seconds": 4.444995147990994,
+          "q1_seconds": 4.4158725799643435,
+          "q3_seconds": 4.557057781028561,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "tau_blend": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.0071354060200974345,
+          "iterations": [
+            25
+          ],
+          "max_final_relative_residual": 8.387298787963833e-07,
+          "median_seconds": 0.1552866249694489,
+          "q1_seconds": 0.14997988898539916,
+          "q3_seconds": 0.1571152950054966,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        }
+      },
+      "nx": 1024,
+      "requested_relative_residual": 1e-06
+    },
+    {
+      "analysis_dt": 0.02,
+      "coefficient": {
+        "active_d95_over_d05": 10.244960611931628,
+        "active_node_count": 596,
+        "active_threshold": 2.0981889542731384e-05,
+        "literal_contrast": 2.6227361928414214e+35,
+        "maximum": 20.981889542731384,
+        "minimum": 8.000000000000004e-35
+      },
+      "m": 8,
+      "methods": {
+        "frozen_bulk": {
+          "all_converged": false,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.07192192500224337,
+          "iterations": [
+            401
+          ],
+          "max_final_relative_residual": 5.528143697269319e-07,
+          "median_seconds": 5.384749847988132,
+          "q1_seconds": 5.323494271025993,
+          "q3_seconds": 5.395416196028236,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "frozen_mean": {
+          "all_converged": false,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.20098391803912818,
+          "iterations": [
+            401
+          ],
+          "max_final_relative_residual": 2.4323129982966892e-05,
+          "median_seconds": 5.328232008032501,
+          "q1_seconds": 5.302238015981857,
+          "q3_seconds": 5.503221934020985,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "identity": {
+          "all_converged": false,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.1893495789845474,
+          "iterations": [
+            401
+          ],
+          "max_final_relative_residual": 4.2007321392220726e-07,
+          "median_seconds": 4.693941261968575,
+          "q1_seconds": 4.515625177009497,
+          "q3_seconds": 4.704974755994044,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "tau_blend": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.01029322698013857,
+          "iterations": [
+            33
+          ],
+          "max_final_relative_residual": 5.659868626630363e-09,
+          "median_seconds": 0.17370463401312009,
+          "q1_seconds": 0.16879208001773804,
+          "q3_seconds": 0.17908530699787661,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        }
+      },
+      "nx": 1024,
+      "requested_relative_residual": 1e-08
+    },
+    {
+      "analysis_dt": 0.02,
+      "coefficient": {
+        "active_d95_over_d05": 10.244960611931628,
+        "active_node_count": 596,
+        "active_threshold": 2.0981889542731384e-05,
+        "literal_contrast": 2.6227361928414214e+35,
+        "maximum": 20.981889542731384,
+        "minimum": 8.000000000000004e-35
+      },
+      "m": 8,
+      "methods": {
+        "frozen_bulk": {
+          "all_converged": false,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.17044194706249982,
+          "iterations": [
+            401
+          ],
+          "max_final_relative_residual": 5.528143697269319e-07,
+          "median_seconds": 5.324586083006579,
+          "q1_seconds": 5.241852837963961,
+          "q3_seconds": 5.412294785026461,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "frozen_mean": {
+          "all_converged": false,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.11659998499089852,
+          "iterations": [
+            401
+          ],
+          "max_final_relative_residual": 2.4323129982966892e-05,
+          "median_seconds": 5.2723175719729625,
+          "q1_seconds": 5.23780208802782,
+          "q3_seconds": 5.3544020730187185,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "identity": {
+          "all_converged": false,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.27463679696666077,
+          "iterations": [
+            401
+          ],
+          "max_final_relative_residual": 4.2007321392220726e-07,
+          "median_seconds": 4.718698970042169,
+          "q1_seconds": 4.533977172046434,
+          "q3_seconds": 4.808613969013095,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        },
+        "tau_blend": {
+          "all_converged": true,
+          "includes": "fresh linearization and preconditioner construction plus counted GMRES",
+          "iqr_seconds": 0.004764481040183455,
+          "iterations": [
+            40
+          ],
+          "max_final_relative_residual": 8.666334978109423e-11,
+          "median_seconds": 0.18555649096379057,
+          "q1_seconds": 0.18192250397987664,
+          "q3_seconds": 0.1866869850200601,
+          "repetitions": 3,
+          "warmups_excluded": 2
+        }
+      },
+      "nx": 1024,
+      "requested_relative_residual": 1e-10
+    }
+  ]
+}
