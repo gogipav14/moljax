@@ -838,3 +838,37 @@ class TestIMEXSplitValidation:
         state = model.create_initial_state(fill_values={'u': 1.0, 'v': 0.0})
         with pytest.raises(ValueError, match="which the model does not have"):
             imex_euler_step(model, state, 0.0, 0.01, fft_cache, {'w': 0.16})
+
+
+class TestIMEXSmallDiffusivity:
+    """A small diffusivity on a fine grid is not dropped from the IMEX step.
+
+    The FFT solves skipped a field when D <= 1e-14, an absolute test that
+    ignores the grid spacing. With Du = Dv = 1e-14 and dx = dy = 1e-7,
+    D/dx^2 is 1, but an IMEX Euler step of dt = 1 on the mode
+    u = (-1)^i gave 1.0 and not 1/(1 + 4) = 0.2. IMEX Strang gave 1.0 and
+    not exp(-4) = 0.0183156. Only D = 0 skips the solve now.
+    """
+
+    def _alternating_mode_step(self, dx, D, stepper):
+        grid = Grid2D.uniform(4, 4, 0.0, 4 * dx, 0.0, 4 * dx)
+        model, fft_cache, diffusivities = create_gray_scott_periodic_fft(
+            grid, Du=D, Dv=D, F=0.0, k=0.0)
+        ng = grid.n_ghost
+        u_interior = jnp.tile(jnp.array([1.0, -1.0, 1.0, -1.0]), (4, 1))
+        y = {'u': jnp.pad(u_interior, ng), 'v': jnp.zeros((4 + 2 * ng, 4 + 2 * ng))}
+        y = model.apply_bcs(y, 0.0)
+        y_new = stepper(model, y, 0.0, 1.0, fft_cache, diffusivities)
+        return float(extract_interior(y_new['u'], grid)[0, 0])
+
+    @pytest.mark.parametrize("stepper, expected", [
+        (imex_euler_step, 0.2),
+        (imex_strang_step, float(np.exp(-4.0))),
+    ])
+    def test_small_diffusivity_on_a_fine_grid(self, stepper, expected):
+        value = self._alternating_mode_step(1e-7, 1e-14, stepper)
+        assert value == pytest.approx(expected, rel=1e-6)
+
+    @pytest.mark.parametrize("stepper", [imex_euler_step, imex_strang_step])
+    def test_zero_diffusivity_still_skips(self, stepper):
+        assert self._alternating_mode_step(1.0, 0.0, stepper) == 1.0

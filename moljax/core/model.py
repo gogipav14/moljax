@@ -61,12 +61,19 @@ def static_cache_key(obj: Any, _depth: int = 0) -> Any:
     would miss the cache on every call, so those are walked field by field
     and keyed by their contents.
 
-    What cannot be keyed by value is keyed by identity: arrays (walking
+    What cannot be keyed by value is keyed by identity: JAX arrays (walking
     every element of an FFT cache would cost more than the compilation it
     saves), callables, and anything else that is neither a container nor
-    hashable. Scalars carry their Python type alongside their value
-    because the type is part of the trace: a np.float32 dt is strongly
-    typed and promotes differently from a Python float of the same value.
+    hashable. A JAX array is immutable, so its id is a sound key. A NumPy
+    array is mutable, and a write in place keeps its id. A NumPy array is
+    therefore keyed by its shape, its dtype and a hash of its bytes. This
+    costs one copy and one hash of the array on each call; moljax itself
+    keeps its arrays (FFT caches, grids) as JAX arrays, so only NumPy
+    arrays from the caller pay this cost.
+
+    Scalars carry their Python type alongside their value because the type
+    is part of the trace: a np.float32 dt is strongly typed and promotes
+    differently from a Python float of the same value.
 
     Keying by identity is sound here only because every cache entry holds
     a reference to the objects its key was built from, so an id in a live
@@ -81,7 +88,11 @@ def static_cache_key(obj: Any, _depth: int = 0) -> Any:
         return (type(obj).__name__, obj)
     if isinstance(obj, np.generic):
         return (type(obj).__name__, obj.item())
-    if isinstance(obj, (jax.Array, np.ndarray)):
+    if isinstance(obj, np.ndarray):
+        # A NumPy array is mutable: a write in place keeps its id. Key it by
+        # its content, so that a changed value misses the cache and retraces.
+        return ('ndarray', obj.shape, str(obj.dtype), hash(obj.tobytes()))
+    if isinstance(obj, jax.Array):
         return ('array', type(obj).__name__, id(obj), obj.shape, str(obj.dtype))
     if _depth < _CACHE_KEY_MAX_DEPTH:
         if isinstance(obj, dict):

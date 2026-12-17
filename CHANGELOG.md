@@ -35,6 +35,30 @@ All notable changes to moljax are documented here.
   `phi_{n+1}(z) = (phi_n(z) - 1/n!) / z`, with one division by `z` for each
   level. The rounding error is the same where the old form was finite, and
   the float64 results change only at the level of rounding.
+- **A NumPy parameter that changes in place does not give the old compiled
+  result.** The driver cache keyed a NumPy array by its id, shape and
+  dtype. A write in place keeps the id, so `u' = source` with `source`
+  changed from 1 to 2 gave 1.0 after one Euler step of `dt = 1`, not 2.0.
+  `static_cache_key` now keys a NumPy array by its shape, its dtype and a
+  hash of its bytes. A JAX array is immutable and keeps its id key.
+- **A 2D boundary value of an unsupported shape raises a `ValueError`.**
+  A 2D Dirichlet value or Neumann flux must be a scalar or a dict of
+  edges. An array of a different shape became zero boundary data with no
+  message: the value `ones_like(X)` on an interior of 1 gave a ghost value
+  of -1, not 1. Such an array now raises a `ValueError`.
+- **The IMEX FFT solves skip diffusion only for `D = 0`.** The solves
+  skipped a field when `D <= 1e-14`, an absolute test that ignores the grid
+  spacing. With `Du = 1e-14` and `dx = dy = 1e-7` (`D/dx^2 = 1`), one IMEX
+  Euler step of `dt = 1` gave 1.0, not 0.2, and IMEX Strang gave 1.0, not
+  0.0183156. The four FFT solves and the IMEX split validation now test
+  `D > 0`. A negative `D` still skips, as before.
+- **The first adaptive step obeys `dt_min` and `dt_max`, and `dt0` must be
+  positive.** `adaptive_integrate` and `adaptive_integrate_imex` took the
+  first step from `dt0` and the CFL limit only. With `u' = 1`,
+  `dt0 = 0.5` and `PIDParams(dt_max=0.1)`, the first step was 0.5. A
+  `dt0` of -0.1 ran the clock backward and the run reported `SUCCESS`. The
+  two drivers now clip the first step to `[dt_min, dt_max]`, and a `dt0`
+  that is not positive and finite raises a `ValueError`.
 
 ## [1.3.1] - 2026-11-18
 

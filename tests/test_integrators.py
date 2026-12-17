@@ -1416,6 +1416,46 @@ class TestDriverCacheDiscriminates:
         self._run(model, y0)
         assert len(traces) > before, "a mutated params dict reused a stale loop"
 
+    def test_writing_a_numpy_param_in_place_retraces(self):
+        """A NumPy parameter changed in place must not give the old result.
+
+        The key held the id of a NumPy array. A write in place keeps the id,
+        so u' = source with source changed from 1 to 2 gave 1.0 after one
+        Euler step of dt = 1, not 2.0. A NumPy array is now keyed by its
+        content. An equal array that is a different object reuses the loop.
+        """
+        grid = Grid1D.uniform(4, 0.0, 1.0)
+        traces = []
+
+        def source_rhs(state, g, t, params):
+            traces.append(1)
+            return {'u': jnp.asarray(params['source'][0]) * jnp.ones_like(state['u'])}
+
+        source = np.ones(1)
+        model = MOLModel(
+            grid=grid,
+            bc_spec={'u': FieldBCSpec.periodic()},
+            params={'dtype': jnp.float64, 'source': source},
+            linear_ops=(),
+            nonlinear_ops=(NonlinearOp(name="source", apply=source_rhs),)
+        )
+        y0 = {'u': jnp.zeros(grid.nx_total)}
+        ng = grid.n_ghost
+
+        def final_value():
+            result = integrate_fixed_dt(
+                model, y0, 0.0, 1.0, 1.0, method=IntegratorType.EULER)
+            return float(result[2]['u'][ng])
+
+        clear_compiled_drivers()
+        assert final_value() == pytest.approx(1.0)
+        source[:] = 2.0
+        assert final_value() == pytest.approx(2.0), "an in-place write reused a stale loop"
+        before = len(traces)
+        model.params['source'] = np.full(1, 2.0)
+        assert final_value() == pytest.approx(2.0)
+        assert len(traces) == before, "an equal NumPy array retraced the loop"
+
     def test_clear_compiled_drivers_forces_a_rebuild(self):
         model, y0, traces = counting_cubic_model()
         clear_compiled_drivers()
@@ -1588,6 +1628,60 @@ class TestReusedDriversAreFasterAndUnchanged:
         assert elapsed[2] * 5 < elapsed[0], (
             f"the third call was not meaningfully cheaper than the first: {elapsed}"
         )
+
+
+class TestFirstAdaptiveStep:
+    """The first adaptive step obeys the PID limits, and dt0 must be positive.
+
+    The two adaptive drivers took the first step from dt0 and the CFL limit
+    only. With u' = 1, dt0 = 0.5 and PIDParams(dt_max=0.1), the first
+    accepted step was 0.5. A dt0 of -0.1 ran the clock backward to -0.1 and
+    the run reported SUCCESS. The first step is now clipped to
+    [dt_min, dt_max], and a dt0 that is not positive and finite raises.
+    """
+
+    def _model(self):
+        grid = Grid1D.uniform(1, 0.0, 1.0)
+        model = MOLModel(
+            grid=grid,
+            bc_spec={'u': FieldBCSpec.periodic()},
+            params={'dtype': jnp.float64},
+            linear_ops=(),
+            nonlinear_ops=(NonlinearOp(name="one", apply=lambda s, g, t, p: {
+                'u': jnp.ones_like(s['u'])}),)
+        )
+        return model, {'u': jnp.zeros(grid.nx_total)}
+
+    def _run(self, dt0, pid_params, method):
+        from moljax.core.fft_solvers import create_fft_cache
+        model, y0 = self._model()
+        big = CFLParams(dt_max=1e30)
+        if method == "imex":
+            result = adaptive_integrate_imex(
+                model, y0, 0.0, 0.5, dt0, create_fft_cache(model.grid), {'u': 0.0},
+                save_every=1, cfl_params=big, pid_params=pid_params)
+        else:
+            result = adaptive_integrate(
+                model, y0, 0.0, 0.5, dt0, method=method, save_every=1,
+                cfl_params=big, pid_params=pid_params)
+        n = int(result.n_accepted)
+        return np.diff(np.asarray(result.t_history)[:n + 1])
+
+    @pytest.mark.parametrize("method", [IntegratorType.EULER, IntegratorType.BE, "imex"])
+    def test_first_step_obeys_dt_max(self, method):
+        steps = self._run(0.5, PIDParams(dt_max=0.1), method)
+        assert steps.max() <= 0.1 * (1 + 1e-12), f"accepted steps {steps}"
+
+    @pytest.mark.parametrize("method", [IntegratorType.EULER, "imex"])
+    def test_first_step_below_dt_min_starts_at_dt_min(self, method):
+        steps = self._run(0.01, PIDParams(dt_min=0.1), method)
+        assert steps[0] == pytest.approx(0.1)
+
+    @pytest.mark.parametrize("dt0", [-0.1, 0.0, float("nan"), float("inf")])
+    @pytest.mark.parametrize("method", [IntegratorType.EULER, "imex"])
+    def test_dt0_not_positive_and_finite_raises(self, dt0, method):
+        with pytest.raises(ValueError, match="dt0 must be positive and finite"):
+            self._run(dt0, PIDParams(), method)
 
 
 if __name__ == "__main__":
