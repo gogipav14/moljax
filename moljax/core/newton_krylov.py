@@ -170,9 +170,11 @@ def _jvp_matvec(
 def _gmres_cycle(matvec, r0, x0, m: int, tol_abs):
     """One GMRES cycle of at most m iterations that stops at the tolerance.
 
-    Arnoldi with modified Gram-Schmidt, one reorthogonalization pass and
-    Givens rotations, so the residual norm is known after each iteration and
-    the loop stops when it is at most tol_abs. r0 is the residual b -
+    Arnoldi with classical Gram-Schmidt and one reorthogonalization pass
+    (CGS2), and Givens rotations, so the residual norm is known after each
+    iteration and the loop stops when it is at most tol_abs. Each pass
+    computes all projection coefficients from the same vector in one matrix
+    product and subtracts them in another. r0 is the residual b -
     matvec(x0) of the start vector. The caller computes it, so the cycle
     does not use an operator product for it. Returns (x, iterations).
     r0 and x0 are flat vectors. They can be real or complex.
