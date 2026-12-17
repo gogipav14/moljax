@@ -949,6 +949,26 @@ def create_schnakenberg_periodic_fft(
     """
     Create Schnakenberg model with periodic BCs and precomputed FFT cache.
 
+    Newton-Krylov settings. At the default gamma = 1000, the CN and BDF2
+    integrators with the FFT diffusion preconditioner need
+    NKParams(restart=max_krylov_iters), so that GMRES uses its budget in
+    one cycle without a restart. With the default NKParams (restart 20,
+    max_krylov_iters 50), about half of the adaptive step attempts at
+    64 x 64 and rtol 1e-4 are rejected, almost all of them because the
+    Newton-Krylov solve failed: the restarted cycles stagnate, and on the
+    20 failing states probed at 64 x 64 the field of values of the
+    preconditioned Newton operator encloses the origin. With
+    restart = max_krylov_iters = 50 (64 x 64 and 128 x 128, CN and BDF2,
+    rtol 1e-4 and 1e-6, CPU), 80-93% of these failures disappear, the
+    runs use 0.12-0.29 of the default JVPs, and the interior endpoints
+    agree with the default to 4.3e-11 relative. At 64 x 64 and rtol 1e-4,
+    the wall time is 0.40-0.67 (CN) and 0.22-0.38 (BDF2) of the default
+    on two CPUs. The cost: each iteration works on the complete allocated
+    basis (see NKParams), so systems whose solves converge within one
+    short cycle become slower. Gray-Scott and the Brusselator in its Hopf
+    and Turing regimes ran 1.3-2.3 times slower with the same step counts.
+    Use the setting for this model, not as a default.
+
     Returns:
         Tuple of (model, fft_cache, diffusivities)
     """

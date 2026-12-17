@@ -64,6 +64,13 @@ class NKParams(NamedTuple):
     still limits the subspace built in a single cycle instead of being
     silently widened back out to 20.
 
+    restart also sets the cost of each iteration: _gmres_cycle works on
+    its complete allocated basis of restart_used + 1 vectors in every
+    iteration, also when the solve stops early. A smaller restart is not
+    always cheaper overall, because a restarted cycle can stagnate when
+    the field of values of the preconditioned operator encloses the origin
+    (see create_schnakenberg_periodic_fft).
+
     max_backtrack = 0 means "no line search": the damped step
     x + damping * dx is applied unconditionally every Newton iteration,
     with no candidate ever checked against the Armijo-style decrease test.
