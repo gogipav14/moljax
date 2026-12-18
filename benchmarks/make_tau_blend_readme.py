@@ -1089,6 +1089,18 @@ def _render_part_ii(data: dict[str, dict[str, Any]]) -> str:
             f" (dense-SVD relative errors {error_list})"
         )
 
+    frozen_cost = next(
+        row["cost"] for row in data["runtime"]["records"] if row["method"] == "frozen_mean"
+    )
+    frozen_same_host_ratio = frozen_cost.get("runtime_estimate_time_over_laptop_gmres")
+    if frozen_same_host_ratio is None:
+        frozen_cost_comparison = (
+            f"{_sig(frozen_cost['runtime_estimate_time_over_gmres'])} times the cost "
+            "of an archived cross-host solve"
+        )
+    else:
+        frozen_cost_comparison = f"{_sig(frozen_same_host_ratio)} times the cost of a same-host solve"
+
     result = f"""# Part II. Single-reference baseline study (corrected coefficient)
 
 This part restates the earlier single-reference study against its JSONs, regenerated
@@ -1276,8 +1288,7 @@ archived predictions {_sig(current_prediction_ratios[middle_m])} and
 {_sig(current_prediction_ratios[high_m])} times the measured counts. The provisional
 sparse estimator's costs are given in Part I, Section 10; none of its modes provides a
 rate bound. Its non-certification of the frozen mean at `m = {high_m}`, at
-{_sig(next(row['cost']['runtime_estimate_time_over_gmres'] for row in data['runtime']['records'] if row['method'] == 'frozen_mean'))}
-times the cost of a solve, is the failure of a sufficient test, not evidence that
+{frozen_cost_comparison}, is the failure of a sufficient test, not evidence that
 GMRES is slow.
 
 {validation_note}.
@@ -1446,15 +1457,15 @@ def render(results_dir: Path = RESULTS_DIR) -> str:
     status = status_changes[0]
 
     runtime_comparison = _table(
-        ("m", "Method", "Archived denominator ratio", "Same-host denominator ratio"),
+        ("m", "Method", "Same-host denominator ratio", "Cross-host archived denominator ratio"),
         [
             (
                 row["m"],
                 row["method"],
-                _sig(row["cost"]["runtime_estimate_time_over_gmres"]),
                 _sig(row["cost"]["runtime_estimate_time_over_laptop_gmres"])
                 if "runtime_estimate_time_over_laptop_gmres" in row["cost"]
                 else None,
+                _sig(row["cost"]["runtime_estimate_time_over_gmres"]),
             )
             for row in runtime["records"]
         ],

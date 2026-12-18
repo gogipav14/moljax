@@ -501,12 +501,12 @@ Pavlov’s 10-core CPU (model not recorded) at `39f4091`. Same-host denominators
 fresh linearisation and preconditioner construction and are medians over 50 synchronised
 measurements after warm-up.
 
-| m | Method | Archived denominator ratio | Same-host denominator ratio |
+| m | Method | Same-host denominator ratio | Cross-host archived denominator ratio |
 |---:|---|---|---|
-| 2 | tau_blend | 15.5 | 10.5 |
-| 4 | tau_blend | 59 | 50.4 |
-| 8 | tau_blend | 64.5 | 53.3 |
-| 8 | frozen_mean | 0.533 | 0.316 |
+| 2 | tau_blend | 10.5 | 15.5 |
+| 4 | tau_blend | 50.4 | 59 |
+| 8 | tau_blend | 53.3 | 64.5 |
+| 8 | frozen_mean | 0.316 | 0.533 |
 
 These are not dense-certificate costs. An earlier version of this report called the
 range a "fundamental evidence floor". That claim is withdrawn: no result here
@@ -748,8 +748,8 @@ At `m = 2` the criterion abstains in both runs on the unmasked blend, as Part I'
 active-block certificate does. At `m = 4` and `8` it certifies, with archived
 predictions 6.93 and 20.7 times the measured counts. The provisional sparse estimator's
 costs are given in Part I, Section 10; none of its modes provides a rate bound. Its
-non-certification of the frozen mean at `m = 8`, at 0.533 times the cost of a solve, is
-the failure of a sufficient test, not evidence that GMRES is slow.
+non-certification of the frozen mean at `m = 8`, at 0.316 times the cost of a same-host
+solve, is the failure of a sufficient test, not evidence that GMRES is slow.
 
 The recorded runtime estimator `converged` flags use the earlier scale-relative test,
 and the current relative test would mark 3 of them False (dense-SVD relative errors

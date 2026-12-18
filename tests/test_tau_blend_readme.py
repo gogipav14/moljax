@@ -292,3 +292,11 @@ def test_dense_rerun_is_named_by_revision_and_dates_the_changes() -> None:
     assert "pme_dst_tau_blend_pseudospectral_criterion_92e279e.json" in FILES.values()
     prose = " ".join(render().split())
     assert "The archived rerun at `92e279e` predates the later dense-criterion changes" in prose
+
+
+def test_runtime_cost_report_leads_with_same_host_ratio() -> None:
+    report = render()
+    header = "| m | Method | Same-host denominator ratio | Cross-host archived denominator ratio |"
+    assert header in report
+    assert "| 8 | frozen_mean | 0.316 | 0.533 |" in report
+    assert "at 0.316 times the cost of a same-host solve" in " ".join(report.split())
