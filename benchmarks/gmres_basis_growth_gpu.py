@@ -1031,28 +1031,34 @@ def summary(work, sealed, input_doc, elapsed):
         ),
         "G-complete": len(records) == len(plan["units"]) and all(map(complete, records)),
     }
+    prediction_rows = [
+        {"index": int(idx), "arm": arm, "seconds": seconds}
+        for idx, arms in costs.items() for arm, seconds in arms.items()
+    ] + [
+        {"index": int(idx), "ratio": ratio, "predicted_ratio": value}
+        for idx, ratios in sealed["predicted_ratios_seed42"].items() for ratio, value in ratios.items()
+    ]
     results = {
         "provenance": identity["provenance"], "rehearsal": identity["rehearsal"],
         "plan": plan, "seal": read(work / "seal.json"), "settings": identity,
         "phase_seconds": elapsed, "gates": gates, "agreement": agree,
         "trajectories": observed, "ratios": ratios, "hypotheses": hypotheses,
         "microbenchmarks": micro, "seed42_cpu_count_comparison": cpu_comparisons,
+        "predictions": prediction_rows,
         "timing_noise": noise, "decision": decision(hypotheses, identity["rehearsal"], gates),
     }
     final = work / "final"
     final.mkdir(exist_ok=True)
-    dump(final / "gmres_basis_growth_gpu.json", results)
     output = {
         "trajectories": observed, "ratios": ratios, "hypotheses": hypotheses,
         "microbenchmarks": [r | {"phase": p} for p, rows in micro.items() for r in rows],
-        "predictions": [{"index": int(idx), "arm": arm, "seconds": t} for idx, arms in costs.items() for arm, t in arms.items()],
+        "predictions": prediction_rows,
         "gates": [{"gate": k, "passed": v} for k, v in gates.items()],
     }
     for name, rows in output.items():
         write_csv(final / f"{name}.csv", rows)
     files = [final / "gmres_basis_growth_gpu.json", *(final / f"{name}.csv" for name in output)]
-    (final / "SHA256SUMS").write_text("".join(f"{sha(p)}  {p.name}\n" for p in sorted(files)))
-    return results, [*files, final / "SHA256SUMS"]
+    return results, files
 
 
 def launch_child(work, index, deadline):
@@ -1099,8 +1105,8 @@ def run_study(args):
         })
     if not journal(work, "agree")["fixtures"]["passed"]:
         raise RuntimeError("G-agree failed. See agree.jsonl")
-    prices = one_micro_phase(work, configs, args, "microbench")
     if seal is None:
+        prices = one_micro_phase(work, configs, args, "microbench")
         start = perf_counter()
         cost, ratios = predictions(
             configs, prices, input_doc, rehearsal=rehearsal, size=args.size_override, horizon=args.t_end_override
@@ -1108,6 +1114,10 @@ def run_study(args):
         plan = budget_plan(configs, args.seeds, cost, args.budget_hours * 3600)
         seal = write_seal(work, identity, plan, cost, ratios, perf_counter() - start)
     plan = seal["plan"]
+    if not args.allow_incomplete and any(
+        not complete(r) for phase in ("trajectories", "noise") for r in journal(work, phase).values()
+    ):
+        raise RuntimeError("G-complete failed on a saved trajectory")
     dump(work / "plan.json", plan)
     print(
         f"Sealed {len(plan['units'])} units, projected {plan['projected_seconds'] / 3600:.4g} hours",
@@ -1141,12 +1151,11 @@ def run_study(args):
     result, files = summary(work, seal, input_doc, elapsed)
     elapsed["summary"] = perf_counter() - start
     result["phase_seconds"] = elapsed
-    # Refresh the checksum for the final JSON after recording summary time.
     final = work / "final"
     dump(final / "gmres_basis_growth_gpu.json", result)
-    (final / "SHA256SUMS").write_text("".join(
-        f"{sha(p)}  {p.name}\n" for p in sorted(files) if p.name != "SHA256SUMS"
-    ))
+    checksums = final / "SHA256SUMS"
+    checksums.write_text("".join(f"{sha(p)}  {p.name}\n" for p in sorted(files)))
+    files.append(checksums)
     if not rehearsal:
         name = re.sub(r"[^a-z0-9]+", "-", env["device"].lower()).strip("-")
         copy_to = OUTPUT / name
