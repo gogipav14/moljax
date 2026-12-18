@@ -41,7 +41,6 @@ All notable changes to moljax are documented here.
 - **τ-blend active-block diagnostics validate their inputs.**
   Invalid matrix, mask and bound parameters are rejected or cause the
   bound to abstain.
-
 - **`numerical_range` compiles its support computation once per call.**
   Each angle and restart of a call compiled its own
   `jit(_lobpcg_standard_callable)`, so a repeated call with eight angles
