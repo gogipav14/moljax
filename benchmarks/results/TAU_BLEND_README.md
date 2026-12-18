@@ -729,11 +729,13 @@ Source: `pme_dst_tau_blend_pseudospectral_criterion.json`,
 `/records/*/pseudospectral_criterion` and `/records/*/actual_counted_gmres/iterations`
 [P8].
 
-The archived rerun at `92e279e` preserves every legacy verdict. Legacy rate/predicted
+The archived rerun at `92e279e` predates the later dense-criterion changes listed in the
+benchmark's change record and preserves every legacy verdict. Legacy rate/predicted
 count to archived rerun: `m = 2`: -- / -- to -- / --; `m = 4`: 0.79420796 / 104 to
 0.79373709 / 104; `m = 8`: 0.93724655 / 368 to 0.93367218 / 352. Source:
-`pme_dst_tau_blend_pseudospectral_criterion_current.json`, `/provenance/repository_head`
-and `/records/*`.
+`pme_dst_tau_blend_pseudospectral_criterion_92e279e.json`, `/provenance/repository_head`
+and `/records/*`, and `tau_blend_active_block.json`,
+`/configuration/certificate_changes`.
 
 The round-one dense audit found no archived certificate that needed recomputing. The
 matrices are exactly real, the SVD calls use the same singular-values-only operation,

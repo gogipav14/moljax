@@ -46,7 +46,9 @@ the row says otherwise.
 Sources: the corresponding `pme_dst_tau_blend_*.json` files,
 `/runtime_seconds` or `/runtime_seconds_latest_invocation`. The two dense
 archival timings come from `pme_dst_tau_blend_pseudospectral_criterion.json`
-and `pme_dst_tau_blend_pseudospectral_criterion_current.json`.
+and `pme_dst_tau_blend_pseudospectral_criterion_92e279e.json`. The latter is
+the same archived blob identified by its original filename in the dense and
+scale audits.
 
 ## Render from committed files
 

@@ -36,7 +36,7 @@ FILES = {
     "batch_cpu": "pme_dst_tau_blend_batching_audit_cpu.json",
     "batch_gpu": "pme_dst_tau_blend_batching_audit_gpu.json",
     "criterion_legacy": "pme_dst_tau_blend_pseudospectral_criterion.json",
-    "criterion_current": "pme_dst_tau_blend_pseudospectral_criterion_current.json",
+    "criterion_rerun": "pme_dst_tau_blend_pseudospectral_criterion_92e279e.json",
 }
 
 PART_II_METHODS = (
@@ -484,7 +484,7 @@ def _assert_evidence(data: dict[str, dict[str, Any]]) -> None:
     _require(len(mismatches) == 1, "the batching audit does not contain exactly one mismatch")
     legacy_low = next(row for row in data["criterion_legacy"]["records"] if int(row["m"]) == low_m)
     current_low = next(
-        row for row in data["criterion_current"]["records"] if int(row["m"]) == low_m
+        row for row in data["criterion_rerun"]["records"] if int(row["m"]) == low_m
     )
     _require(
         not legacy_low["pseudospectral_criterion"]["certified"]
@@ -497,7 +497,7 @@ def _assert_evidence(data: dict[str, dict[str, Any]]) -> None:
     }
     current_verdicts = {
         int(row["m"]): bool(row["pseudospectral_criterion"]["certified"])
-        for row in data["criterion_current"]["records"]
+        for row in data["criterion_rerun"]["records"]
     }
     _require(
         legacy_verdicts == current_verdicts,
@@ -1035,7 +1035,7 @@ def _render_part_ii(data: dict[str, dict[str, Any]]) -> str:
     sequential_mismatch_count = mismatch["forced_sequential"]["iterations"][0]
 
     legacy = {int(row["m"]): row for row in data["criterion_legacy"]["records"]}
-    current = {int(row["m"]): row for row in data["criterion_current"]["records"]}
+    current = {int(row["m"]): row for row in data["criterion_rerun"]["records"]}
     criterion_rows = []
     for m in m_values:
         row = legacy[m]
@@ -1256,10 +1256,12 @@ Source: `pme_dst_tau_blend_pseudospectral_criterion.json`,
 `/records/*/pseudospectral_criterion` and
 `/records/*/actual_counted_gmres/iterations` [P8].
 
-The archived rerun at `{data["criterion_current"]["provenance"]["repository_head"][:7]}`
-preserves every legacy verdict. Legacy rate/predicted count to archived rerun:
-{current_comparison}. Source: `pme_dst_tau_blend_pseudospectral_criterion_current.json`,
-`/provenance/repository_head` and `/records/*`.
+The archived rerun at `{data["criterion_rerun"]["provenance"]["repository_head"][:7]}`
+predates the later dense-criterion changes listed in the benchmark's change record
+and preserves every legacy verdict. Legacy rate/predicted count to archived rerun:
+{current_comparison}. Source: `{FILES['criterion_rerun']}`,
+`/provenance/repository_head` and `/records/*`, and `tau_blend_active_block.json`,
+`/configuration/certificate_changes`.
 
 The round-one dense audit found no archived certificate that needed recomputing.
 The matrices are exactly real, the SVD calls use the same singular-values-only

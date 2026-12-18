@@ -286,3 +286,9 @@ def test_duplicate_direct_row_is_rejected(tmp_path: Path) -> None:
     _mutate(tmp_path, FILES["active"], duplicate)
     with pytest.raises(ValueError):
         render(tmp_path)
+
+
+def test_dense_rerun_is_named_by_revision_and_dates_the_changes() -> None:
+    assert "pme_dst_tau_blend_pseudospectral_criterion_92e279e.json" in FILES.values()
+    prose = " ".join(render().split())
+    assert "The archived rerun at `92e279e` predates the later dense-criterion changes" in prose
