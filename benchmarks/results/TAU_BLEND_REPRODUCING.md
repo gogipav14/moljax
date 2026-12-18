@@ -43,6 +43,8 @@ the row says otherwise.
 | 5 | `python benchmarks/pme_dst_tau_blend_pseudospectral_runtime_estimator.py` | Sparse path estimator using the archived timing and dense rows, about 1 minute in the legacy archive. |
 | 5 | `python benchmarks/pme_dst_tau_blend_batching_audit.py` | Compare batch and sequential applies and solves. Select CPU/GPU and the archived inputs with the command's options; cost scales with warmups and repetitions, and the archive does not give a total. |
 
+PROPACK operator counts can differ by a few products between library versions. Replayed at the archive's own revision (`6ba2cd9`) with JAX 0.12.1, jaxlib 0.12.1, NumPy 2.5.5 and SciPy 1.18.1, the `m = 4` τ-blend record of the runtime estimator gives 5,069 operator applications against the recorded 5,065, with the same verdict and path bound. Its origin PROPACK refinement took 1,213 products, and its origin estimate differs from the archived one by about 1e-15 relative. The archived run did not record its package versions.
+
 Sources: the corresponding `pme_dst_tau_blend_*.json` files,
 `/runtime_seconds` or `/runtime_seconds_latest_invocation`. The two dense
 archival timings come from `pme_dst_tau_blend_pseudospectral_criterion.json`
