@@ -431,3 +431,28 @@ def test_resume_appends_provenance_and_records_current_run(tmp_path: Path, monke
     assert result["resumed_from"] == [earlier, previous]
     assert result["schema"] == "tau_blend_active_block_v1"
     assert result["cases"] == [*checkpoint["cases"], record]
+
+
+@pytest.mark.parametrize("entries", [[0.0, 1.0], [1.0, 1.0]])
+def test_ill_scaled_invariant_gmres_uses_measured_residual(entries) -> None:
+    matrix = np.diag([1.0, 1.0e-12])
+    rhs = np.asarray(entries)
+    result = true_residual_gmres(np.eye(2), matrix, rhs, tolerance=1.0e-8)
+    measured = np.linalg.norm(rhs - matrix @ result["x"]) / np.linalg.norm(rhs)
+    assert result["secondary_ratio"] == measured
+    assert result["converged"] == (measured <= 1.0e-8)
+    assert result["breakdown"] != result["converged"]
+
+
+def test_exact_happy_breakdown_is_convergence() -> None:
+    result = unrestarted_gmres(np.diag([1.0, 0.5]), np.array([1.0, 0.0]), 1.0e-8, 2)
+    assert not result["breakdown"]
+    assert result["converged"]
+    assert result["primary_ratio"] == 0.0
+    assert result["iterations"] == 1
+
+
+def test_singular_invariant_subspace_reports_its_measured_residual() -> None:
+    result = unrestarted_gmres(np.zeros((2, 2)), np.ones(2), 1.0e-8, 2)
+    assert result["breakdown"] and not result["converged"]
+    assert result["primary_ratio"] == 1.0
