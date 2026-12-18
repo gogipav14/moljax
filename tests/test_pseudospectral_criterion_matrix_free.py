@@ -275,3 +275,22 @@ def test_shifted_norm_scale_is_checked_only_in_guarded_paths(refine_with_propack
     )
     with pytest.raises(ValueError, match=r"scale 0\.1 .* lower bound .* point 0j"):
         guarded.evaluate(0.0j, refine_with_propack=refine_with_propack)
+
+
+def test_pavlovs_truncated_diagonal_is_not_relatively_converged() -> None:
+    result = estimate_sigma_min_matrix_free(
+        _diagonal_operator([1.0e-5, 3.0e-5, 1.0]), 0.0j,
+        arnoldi_steps=2, operator_norm_scale=1.0,
+    )
+    assert result.normal_residual_norm > 1.0e-8 * result.squared_rayleigh_quotient
+    assert not result.converged
+
+
+@pytest.mark.parametrize("refine_with_propack", [False, True])
+def test_well_separated_diagonal_is_relatively_converged(refine_with_propack) -> None:
+    result = estimate_sigma_min_matrix_free(
+        _diagonal_operator([0.25, 1.0, 4.0]), 0.0j,
+        arnoldi_steps=3, operator_norm_scale=4.0, refine_with_propack=refine_with_propack,
+    )
+    assert result.estimate == pytest.approx(0.25)
+    assert result.converged

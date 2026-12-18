@@ -177,7 +177,12 @@ def estimate_sigma_min_matrix_free(
     Lanczos bidiagonalization when an accurate origin value or dense
     cross-check is required. In either mode the estimate is the norm of
     the shifted action on the final unit vector; the normal-operator
-    residual reports approximation quality. The optional PROPACK operator
+    residual reports approximation quality. ``converged`` means that
+    some eigenvalue of ``B*B`` lies within the tolerance relative to the
+    squared estimate. It does not identify the smallest eigenvalue. This
+    first-order residual test can reject an accurate estimate because the
+    Rayleigh-quotient error at an isolated eigenvalue is second order in
+    the residual. The optional PROPACK operator
     budget counts forward and adjoint actions together, including the final
     residual check. It is independent of SciPy's PROPACK subspace-size limit.
     """
@@ -288,7 +293,7 @@ def estimate_sigma_min_matrix_free(
                     squared_rayleigh_quotient=rayleigh,
                     normal_residual_norm=residual,
                     solver="propack",
-                    converged=bool(residual <= propack_tolerance * shifted_scale),
+                    converged=bool(residual <= propack_tolerance * rayleigh),
                     arnoldi_steps=0,
                     forward_applications=forward_applications,
                     adjoint_applications=adjoint_applications,
@@ -333,7 +338,7 @@ def estimate_sigma_min_matrix_free(
         squared_rayleigh_quotient=rayleigh,
         normal_residual_norm=residual,
         solver="normal_arnoldi",
-        converged=bool(residual <= 1.0e-8 * shifted_scale),
+        converged=bool(residual <= 1.0e-8 * rayleigh),
         arnoldi_steps=int(hessenberg.shape[1]),
         forward_applications=pairs + forward_applications,
         adjoint_applications=pairs + adjoint_applications,

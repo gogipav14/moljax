@@ -749,6 +749,10 @@ costs are given in Part I, Section 10; none of its modes provides a rate bound. 
 non-certification of the frozen mean at `m = 8`, at 0.533 times the cost of a solve, is
 the failure of a sufficient test, not evidence that GMRES is slow.
 
+The recorded runtime estimator `converged` flags use the earlier scale-relative test,
+and the current relative test would mark 3 of them False (dense-SVD relative errors
+6.9e-14, 5.3e-15 and 1.3e-13).
+
 ## II.6 What changed from the previous version
 
 - At `m = 2` the regularized coefficient never vanishes (`D >= 2e-5`); the previous

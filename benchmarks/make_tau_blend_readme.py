@@ -1066,6 +1066,29 @@ def _render_part_ii(data: dict[str, dict[str, Any]]) -> str:
         for m in (middle_m, high_m)
     }
 
+    validation_errors = []
+    for row in data["runtime"]["records"]:
+        for sample in row["sigma_min_validation"]["points"]:
+            estimate = sample["matrix_free"]
+            tolerance = 1.0e-6 if estimate["solver"] == "propack" else 1.0e-8
+            if (
+                estimate["converged"]
+                and estimate["normal_residual_norm"]
+                > tolerance * estimate["squared_rayleigh_quotient"]
+            ):
+                validation_errors.append(_sig(sample["relative_error"], 2))
+    validation_note = (
+        "The recorded runtime estimator `converged` flags use the earlier scale-relative test"
+    )
+    if validation_errors:
+        error_list = " and ".join(filter(None, (
+            ", ".join(validation_errors[:-1]), validation_errors[-1],
+        )))
+        validation_note += (
+            f", and the current relative test would mark {len(validation_errors)} of them False"
+            f" (dense-SVD relative errors {error_list})"
+        )
+
     result = f"""# Part II. Single-reference baseline study (corrected coefficient)
 
 This part restates the earlier single-reference study against its JSONs, regenerated
@@ -1254,6 +1277,8 @@ rate bound. Its non-certification of the frozen mean at `m = {high_m}`, at
 {_sig(next(row['cost']['runtime_estimate_time_over_gmres'] for row in data['runtime']['records'] if row['method'] == 'frozen_mean'))}
 times the cost of a solve, is the failure of a sufficient test, not evidence that
 GMRES is slow.
+
+{validation_note}.
 
 ## II.6 What changed from the previous version
 
