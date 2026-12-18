@@ -751,9 +751,11 @@ costs are given in Part I, Section 10; none of its modes provides a rate bound. 
 non-certification of the frozen mean at `m = 8`, at 0.316 times the cost of a same-host
 solve, is the failure of a sufficient test, not evidence that GMRES is slow.
 
-The recorded runtime estimator `converged` flags use the earlier scale-relative test,
-and the current relative test would mark 3 of them False (dense-SVD relative errors
-6.9e-14, 5.3e-15 and 1.3e-13).
+The recorded runtime-estimator `converged` flags use the earlier scale-relative test.
+Under the relative test, 3 of the 8 read False, although their dense-SVD relative errors
+are 6.9e-14, 5.3e-15 and 1.3e-13. Source:
+`pme_dst_tau_blend_pseudospectral_runtime_estimator.json`,
+`/records/*/sigma_min_validation/points/*`.
 
 ## II.6 What changed from the previous version
 

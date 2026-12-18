@@ -1067,8 +1067,10 @@ def _render_part_ii(data: dict[str, dict[str, Any]]) -> str:
     }
 
     validation_errors = []
+    validation_count = 0
     for row in data["runtime"]["records"]:
         for sample in row["sigma_min_validation"]["points"]:
+            validation_count += 1
             estimate = sample["matrix_free"]
             tolerance = 1.0e-6 if estimate["solver"] == "propack" else 1.0e-8
             if (
@@ -1078,15 +1080,15 @@ def _render_part_ii(data: dict[str, dict[str, Any]]) -> str:
             ):
                 validation_errors.append(_sig(sample["relative_error"], 2))
     validation_note = (
-        "The recorded runtime estimator `converged` flags use the earlier scale-relative test"
+        "The recorded runtime-estimator `converged` flags use the earlier scale-relative test"
     )
     if validation_errors:
         error_list = " and ".join(filter(None, (
             ", ".join(validation_errors[:-1]), validation_errors[-1],
         )))
         validation_note += (
-            f", and the current relative test would mark {len(validation_errors)} of them False"
-            f" (dense-SVD relative errors {error_list})"
+            f". Under the relative test, {len(validation_errors)} of the {validation_count} "
+            f"read False, although their dense-SVD relative errors are {error_list}"
         )
 
     frozen_cost = next(
@@ -1291,7 +1293,8 @@ rate bound. Its non-certification of the frozen mean at `m = {high_m}`, at
 {frozen_cost_comparison}, is the failure of a sufficient test, not evidence that
 GMRES is slow.
 
-{validation_note}.
+{validation_note}. Source: `{FILES['runtime']}`,
+`/records/*/sigma_min_validation/points/*`.
 
 ## II.6 What changed from the previous version
 
