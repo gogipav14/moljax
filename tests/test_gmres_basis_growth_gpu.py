@@ -20,11 +20,23 @@ NUMPY_INITIAL_DIGESTS = {
     ("gray_scott", 64): "78f8344e386137d05c4aa6a26c439ff8bed50aed6a64860ce86b6f2a991661f2",
     ("gray_scott", 128): "5b4b447c88ad5a2f5c01f6d53e2661ce06710adedca21ccc772517908efffcd8",
 }
+BRUSSELATOR_INITIAL_DIGESTS = {
+    "0.11.2": {
+        ("hopf", 64): "7b0dc959f6b0759f91b71ed5ed247a9374df4495695b564c017901356865aea6",
+        ("hopf", 128): "7eeb91671616e1df3c818672d81e51e4e51e02f70ea4ae21a3f9df44c29c62c0",
+        ("turing", 64): "31727d3af22687d7636a8e8a54d9e364ec0bfeb4b991031c78218d0a6eed8a77",
+        ("turing", 128): "b39ca46381275383ae2b867f9c9d30f0e5103e2aa95092105c52a109ce1804c5",
+    },
+    "0.12.1": {
+        ("hopf", 64): "746ff46c26fe25ad4722e41f36613a3ed6256564f2bdc6aaca6ff89d9a5ae8ef",
+        ("hopf", 128): "cdf4498fb84cfb23649533e57c9689ff70dcede5a22d55812f3fb2426e95f318",
+        ("turing", 64): "65713ce59d791e928a624579c90ff92cd1d6064e1e3c0431989cb12a93a5883c",
+        ("turing", 128): "3a551c8386a42918cd3a9e81c61d805e83ac0b5ccad8068f5efc95d995aa0916",
+    },
+}
 STATE_CASES = tuple(NUMPY_INITIAL_DIGESTS) + tuple(
     (system, n) for system in ("hopf", "turing") for n in (64, 128)
 )
-
-
 
 @pytest.fixture(autouse=True)
 def x64():
@@ -79,6 +91,7 @@ def test_counted_endpoint_and_observer(arm, index):
 @pytest.mark.parametrize("system,n", STATE_CASES)
 def test_seed42_initial_state(system, n):
     config = next(c for c in gpu.CONFIGS if (c.system, c.n) == (system, n))
+    digest = gpu.state_digest(gpu.Problem(config).initial_state(42))
     if system in REGIMES:
         # Stage E's periodic Problem passes these arguments to the shared
         # model and initial-state builders. Evaluate the reference on the
@@ -88,9 +101,11 @@ def test_seed42_initial_state(system, n):
         grid = Grid2D.uniform(n, n, 0.0, length, 0.0, length)
         model, _, _ = build_brusselator_system(regime, grid)
         reference = gpu.state_digest(_initial_state(model, regime, 0.01, 42))
+        if jax.__version__ in BRUSSELATOR_INITIAL_DIGESTS:
+            assert digest == BRUSSELATOR_INITIAL_DIGESTS[jax.__version__][system, n]
     else:
         reference = NUMPY_INITIAL_DIGESTS[system, n]
-    assert gpu.state_digest(gpu.Problem(config).initial_state(42)) == reference
+    assert digest == reference
 
 
 def test_missing_or_duplicate_source_anchor_raises():
@@ -168,3 +183,129 @@ def test_cpu_pipeline_seals_resumes_and_summarises(tmp_path, monkeypatch):
         out.write(" ")
     with pytest.raises(RuntimeError, match="seal does not match"):
         gpu.checked_seal(tmp_path, sealed["identity"])
+
+
+def test_same_runner_aggregation(tmp_path):
+    args = gpu.parser().parse_args([
+        "aggregate", "--layout", "same-runner", "--artifacts", str(tmp_path),
+        "--job-status", str(tmp_path / "jobs.json"), "--output", str(tmp_path / "output.json"),
+        "--run-link", "https://example.org/run", "--commit", "test",
+    ])
+    gpu.dump(args.job_status, [{"jobs": [{"name": "Counts 0", "conclusion": "success"}]}])
+    for arm in gpu.ARMS:
+        gpu.dump(tmp_path / f"counts-0-{arm}.json", {
+            "rehearsal": False, "provenance": {"commit": args.commit},
+            "records": [{
+                "index": 0, "arm": arm, "seed": 42, "runner_cpu_model": "Test CPU",
+                "runner_isa": ["avx2", "fma"], "status": "SUCCESS", "t_final": 1.0, "t_end": 1.0,
+            }],
+        })
+    artifact = tmp_path / "counts-0-E.json"
+    original = gpu.read(artifact)
+    for field, unequal in (("runner_cpu_model", "Another CPU"), ("runner_isa", ["avx2"])):
+        gpu.dump(artifact, original | {"records": [original["records"][0] | {field: unequal}]})
+        with pytest.raises(ValueError, match="CPU model or ISA mismatch"):
+            gpu.aggregate_counts(args)
+        assert not args.output.exists()
+    gpu.dump(artifact, original)
+    gpu.aggregate_counts(args)
+    result = gpu.read(args.output)
+    assert result["layout"] == "same-runner"
+    assert [row["arm"] for row in result["records"]] == list(gpu.ARMS)
+    assert {failure["index"] for failure in result["failures"]} == set(range(1, 10))
+    before = args.output.read_bytes()
+    with pytest.raises(FileExistsError, match="Counts output already exists"):
+        gpu.aggregate_counts(args)
+    assert args.output.read_bytes() == before
+
+
+def test_gpu_run_refuses_per_arm_counts(tmp_path, monkeypatch):
+    payload = tmp_path / "counts.json"
+    gpu.dump(payload, {"rehearsal": False, "records": []})
+    monkeypatch.setattr(gpu, "provenance", lambda path: {"backend": "gpu"})
+    args = gpu.parser().parse_args(["--work-dir", str(tmp_path), "--cpu-counts", str(payload)])
+    with pytest.raises(ValueError, match="Per-arm counts can mix runner-dependent trajectories"):
+        gpu.run_study(args)
+    assert not (tmp_path / "predictions.json").exists()
+
+
+@pytest.fixture
+def priced_summary(tmp_path):
+    config = gpu.CONFIGS[0]
+    key = gpu.problem_key(config)
+    prices = {
+        "c20": {"median": 1.0}, "c50": {"median": 3.0}, "cE_first": {"median": 2.0},
+        "cE_grown": {"median": 8.0}, "c_res": {"median": 0.25},
+    }
+    ordinary = dict.fromkeys(gpu.WORK, 0) | {"lin_iters": 27, "residual_evaluations": 4}
+    rows = [
+        {
+            "index": config.index, "arm": arm, "seed": 42, "size": config.n,
+            "accepted": 1, "rejected": 0, "status": "SUCCESS", "t_end": 1.0, "t_final": 1.0,
+            "initial_sha256": "cpu-initial", "endpoint_sha256": "endpoint",
+            "counts": ordinary | {"grown_iterations": 7 if arm == "E" else 0},
+        }
+        for arm in gpu.ARMS
+    ]
+    input_doc = {"rehearsal": True, "records": rows}
+    gpu.append(tmp_path, "microbench", {"id": key, "metrics": prices, "peak_bytes": None})
+    gpu.append(tmp_path, "microbench-after", {
+        "id": key, "metrics": {k: {"median": 2 * p["median"]} for k, p in prices.items()},
+        "peak_bytes": None,
+    })
+    gpu.append(tmp_path, "env", {"id": "device", "passed": False})
+    gpu.append(tmp_path, "agree", {"id": "fixtures", "passed": True, "peak_bytes": None})
+    cost, ratios = gpu.predictions(
+        (config,), gpu.journal(tmp_path, "microbench"), input_doc, rehearsal=True, size=None, horizon=1.0
+    )
+    plan = gpu.budget_plan((config,), [42], cost, 0)
+    sealed = gpu.write_seal(
+        tmp_path, {"rehearsal": True, "provenance": {}, "memory_budget_gb": 4.5},
+        plan, cost, ratios, 0,
+    )
+    for unit in plan["units"]:
+        arm = unit["arm"]
+        row = next(r for r in rows if r["arm"] == arm)
+        gpu.append(tmp_path, "trajectories", unit | row | {
+            "configuration": config.id, "seconds": 2 * cost["0"][arm], "peak_bytes": None,
+            "initial_sha256": "different-initial" if arm == "E" else row["initial_sha256"],
+        })
+    result, _ = gpu.summary(tmp_path, sealed, input_doc, {})
+    return result
+
+
+def test_count_matched_price_uses_run_counts_and_pre_seal_prices(priced_summary):
+    row = next(r for r in priced_summary["trajectories"] if r["arm"] == "E")
+    assert row["count_matched_seconds"] == row["predicted_seconds"] == 97.0
+    assert row["measured_over_count_matched"] == 2.0
+    assert next(r for r in priced_summary["price_model"] if r["arm"] == "E") == {
+        "index": 0, "arm": "E", "median_measured_over_count_matched": 2.0,
+    }
+
+
+def test_initial_state_comparison_reports_both_outcomes(priced_summary):
+    entries = {row["arm"]: row for row in priced_summary["seed42_cpu_count_comparison"]}
+    assert entries["D0"]["initial_matches"] is True
+    assert entries["D0"]["run"]["initial_sha256"] == "cpu-initial"
+    assert entries["E"]["initial_matches"] is False
+    assert entries["E"]["run"]["initial_sha256"] == "different-initial"
+
+
+def test_copy_results_never_overwrites(tmp_path):
+    final = tmp_path / "final"
+    final.mkdir()
+    record, manifest = final / "results.json", final / "SHA256SUMS"
+    record.write_text("{}\n")
+    manifest.write_text(f"{gpu.sha(record)}  {record.name}\n")
+    destination = tmp_path / "results" / "device"
+    files = [record, manifest]
+    gpu.copy_results(files, destination)
+    old_mtime = (destination / record.name).stat().st_mtime_ns
+    gpu.copy_results(files, destination)
+    assert (destination / record.name).stat().st_mtime_ns == old_mtime
+    record.write_text('{"different": true}\n')
+    manifest.write_text(f"{gpu.sha(record)}  {record.name}\n")
+    with pytest.raises(FileExistsError, match="Different results already exist"):
+        gpu.copy_results(files, destination)
+    assert (destination / record.name).read_text() == "{}\n"
+    assert record.read_text() == '{"different": true}\n'

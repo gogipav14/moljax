@@ -775,6 +775,16 @@ def budget_plan(configs, seeds, cost, budget_seconds):
             }
 
 
+def predicted_time(arm, counts, metrics):
+    grown = counts["grown_iterations"]
+    first = {"D0": "c20", "D1": "c50", "E": "cE_first"}[arm]
+    return (
+        (counts["lin_iters"] - grown) * metrics[first]["median"]
+        + grown * metrics["cE_grown"]["median"]
+        + counts["residual_evaluations"] * metrics["c_res"]["median"]
+    )
+
+
 def predictions(configs, prices, input_doc, *, rehearsal, size, horizon):
     if input_doc["rehearsal"] != rehearsal:
         raise ValueError("Counts-file rehearsal flag does not match the run")
@@ -782,7 +792,6 @@ def predictions(configs, prices, input_doc, *, rehearsal, size, horizon):
     cost, ratios = {}, {}
     for config in configs:
         metrics = prices[problem_key(config)]["metrics"]
-        price = {key: stats["median"] for key, stats in metrics.items()}
         totals = cost[str(config.index)] = {}
         for arm in ARMS:
             row = counts[(config.index, arm)]
@@ -790,13 +799,7 @@ def predictions(configs, prices, input_doc, *, rehearsal, size, horizon):
                 horizon is not None and row["t_end"] != horizon
             ):
                 raise ValueError(f"Unusable prediction counts for {config.id}, {arm}")
-            w = row["counts"]
-            grown = w["grown_iterations"]
-            initial_price = price[{"D0": "c20", "D1": "c50", "E": "cE_first"}[arm]]
-            totals[arm] = (
-                (w["lin_iters"] - grown) * initial_price + grown * price["cE_grown"]
-                + w["residual_evaluations"] * price["c_res"]
-            )
+            totals[arm] = predicted_time(arm, row["counts"], metrics)
         ratios[str(config.index)] = {
             "D1/D0": totals["D1"] / totals["D0"],
             ("E/D0" if config.control else "E/D1"): totals["E"] / totals["D0" if config.control else "D1"],
@@ -996,9 +999,25 @@ def summary(work, sealed, input_doc, elapsed):
     scans = {phase: journal(work, phase) for phase in ("trajectories", "noise")}
     records = [row for scan in scans.values() for row in scan.values()]
     costs = sealed["predicted_seconds"]
+    prices = journal(work, "microbench")
     observed, noise = [], []
+    matched_ratios = {}
     for row in records:
-        observed.append(row | {"predicted_seconds": costs[str(row["index"])][row["arm"]]})
+        index, arm = row["index"], row["arm"]
+        metrics = prices[problem_key(CONFIGS[index])]["metrics"]
+        matched = predicted_time(arm, row["counts"], metrics)
+        ratio = row["seconds"] / matched if matched > 0 else None
+        if ratio is not None:
+            matched_ratios.setdefault((index, arm), []).append(ratio)
+        observed.append(row | {
+            "predicted_seconds": costs[str(index)][arm],
+            "count_matched_seconds": matched,
+            "measured_over_count_matched": ratio,
+        })
+    price_model = [
+        {"index": index, "arm": arm, "median_measured_over_count_matched": median(values)}
+        for (index, arm), values in sorted(matched_ratios.items())
+    ]
     for index, arm in product((x["index"] for x in plan["configurations"]), ARMS):
         samples42 = [r for r in records if r["index"] == index and r["arm"] == arm and r["seed"] == 42 and complete(r)]
         if samples42:
@@ -1009,13 +1028,23 @@ def summary(work, sealed, input_doc, elapsed):
             })
     try:
         by_count = {(r["index"], r["arm"]): r for r in input_doc["records"] if r["seed"] == 42}
-        cpu_comparisons = [{
-            "index": r["index"], "arm": r["arm"], "cpu": by_count[(r["index"], r["arm"])],
-            "run": {k: r[k] for k in ("accepted", "rejected", "counts", "endpoint_sha256")},
-        } for r in scans["trajectories"].values() if r["seed"] == 42]
+        cpu_comparisons = []
+        for row in scans["trajectories"].values():
+            if row["seed"] != 42:
+                continue
+            index, arm = row["index"], row["arm"]
+            cpu = by_count[(index, arm)]
+            cpu_comparisons.append({
+                "index": index, "arm": arm, "cpu": cpu,
+                "run": {
+                    key: row[key]
+                    for key in ("accepted", "rejected", "counts", "endpoint_sha256", "initial_sha256")
+                },
+                "initial_matches": row["initial_sha256"] == cpu["initial_sha256"],
+            })
     except KeyError as error:
         raise ValueError("A planned seed-42 trajectory lacks its CPU counterpart") from error
-    micro = {p: list(journal(work, p).values()) for p in ("microbench", "microbench-after")}
+    micro = {"microbench": list(prices.values()), "microbench-after": list(journal(work, "microbench-after").values())}
     for rows in micro.values():
         for row in rows:
             row["c50_over_c20"] = row["metrics"]["c50"]["median"] / row["metrics"]["c20"]["median"]
@@ -1044,7 +1073,7 @@ def summary(work, sealed, input_doc, elapsed):
         "phase_seconds": elapsed, "gates": gates, "agreement": agree,
         "trajectories": observed, "ratios": ratios, "hypotheses": hypotheses,
         "microbenchmarks": micro, "seed42_cpu_count_comparison": cpu_comparisons,
-        "predictions": prediction_rows,
+        "predictions": prediction_rows, "price_model": price_model,
         "timing_noise": noise, "decision": decision(hypotheses, identity["rehearsal"], gates),
     }
     final = work / "final"
@@ -1068,6 +1097,21 @@ def launch_child(work, index, deadline):
     ], cwd=ROOT, check=True)
 
 
+def copy_results(files, destination):
+    final = files[0].parent
+    try:
+        destination.mkdir(parents=True)
+    except FileExistsError:
+        manifest = destination / "SHA256SUMS"
+        if manifest.is_file() and manifest.read_bytes() == (final / "SHA256SUMS").read_bytes():
+            return
+        raise FileExistsError(
+            f"Different results already exist at {destination}. This run's results are in {final}."
+        ) from None
+    for path in files:
+        shutil.copyfile(path, destination / path.name)
+
+
 def run_study(args):
     started = perf_counter()
     deadline = started + args.max_hours * 3600
@@ -1086,6 +1130,11 @@ def run_study(args):
     }
     configs = tuple(CONFIGS[i] for i in args.config)
     input_doc = read(args.cpu_counts)
+    if not rehearsal and input_doc.get("layout", "per-arm") != "same-runner":
+        raise ValueError(
+            "GPU predictions require --cpu-counts with layout same-runner. "
+            "Per-arm counts can mix runner-dependent trajectories in the arm ratios."
+        )
     seal = checked_seal(work, identity)
     if journal(work, "env"):
         if journal(work, "env")["device"]["identity"] != identity:
@@ -1158,27 +1207,29 @@ def run_study(args):
     files.append(checksums)
     if not rehearsal:
         name = re.sub(r"[^a-z0-9]+", "-", env["device"].lower()).strip("-")
-        copy_to = OUTPUT / name
-        copy_to.mkdir(parents=True, exist_ok=True)
-        for path in files:
-            shutil.copyfile(path, copy_to / path.name)
+        copy_results(files, OUTPUT / name)
     print(f"Finished {len(plan['units'])} units", flush=True)
     return 0
 
 
 def aggregate_counts(args):
     """Assemble the workflow's in-run matrix artifacts in index and arm order."""
+    if args.output.exists() or args.output.is_symlink():
+        raise FileExistsError(f"Counts output already exists: {args.output}")
+    same_runner = args.layout == "same-runner"
+    pattern = r"Counts (\d+)" if same_runner else r"Counts (\d+) (D0|D1|E)"
     jobs = read(args.job_status)
     conclusions = {
-        (int(m[1]), m[2]): row["conclusion"]
+        (int(m[1]), None if same_runner else m[2]): row["conclusion"]
         for page in jobs for row in page["jobs"]
-        if (m := re.fullmatch(r"Counts (\d+) (D0|D1|E)", row["name"]))
+        if (m := re.fullmatch(pattern, row["name"]))
     }
     rows, failures, environments = [], [], {}
+    runners = {}
     for config, arm in product(CONFIGS, ARMS):
         key = (config.index, arm)
         file = args.artifacts / f"counts-{config.index}-{arm}.json"
-        status = conclusions.get(key, "missing")
+        status = conclusions.get((config.index, None if same_runner else arm), "missing")
         if file.exists():
             doc = read(file)
             if doc["rehearsal"] or doc["provenance"]["commit"] != args.commit:
@@ -1186,16 +1237,29 @@ def aggregate_counts(args):
             row, = doc["records"]
             if (row["index"], row["arm"], row["seed"]) != (*key, 42):
                 raise ValueError(f"Unexpected job payload {file.name}")
+            if same_runner:
+                model, isa = row.get("runner_cpu_model"), row.get("runner_isa")
+                if not model or not isinstance(isa, list):
+                    raise ValueError(f"Missing runner CPU model or ISA in {file.name}")
+                runner = (model, tuple(sorted(isa)))
+                if runners.setdefault(config.index, runner) != runner:
+                    raise ValueError(f"Runner CPU model or ISA mismatch at index {config.index}, arm {arm}")
             rows.append(row)
             environments[f"{config.index}:{arm}"] = doc["provenance"]
             if complete(row) and status == "success":
                 continue
         failures.append({"index": config.index, "arm": arm, "conclusion": status, "returned": file.exists()})
-    dump(args.output, {
+    result = {
         "schema": 1, "rehearsal": False, "records": rows, "failures": failures,
         "workflow_run": args.run_link, "source_commit": args.commit, "environments": environments,
-    })
-    print(f"Collected {len(rows)} of 30 results, {len(failures)} unsuccessful jobs")
+    }
+    if same_runner:
+        result["layout"] = args.layout
+    payload = json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + "\n"
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with args.output.open("x") as output:
+        output.write(payload)
+    print(f"Collected {len(rows)} of 30 results, {len(failures)} unsuccessful arms")
 
 
 def parser():
@@ -1208,7 +1272,7 @@ def parser():
     cli.add_argument("--allow-cpu", action="store_true")
     cli.add_argument("--seeds", nargs="+", type=int, default=list(SEEDS))
     cli.add_argument("--work-dir", type=Path)
-    cli.add_argument("--cpu-counts", type=Path, default=OUTPUT / "cpu_seed42_counts.json")
+    cli.add_argument("--cpu-counts", type=Path, default=OUTPUT / "cpu_seed42_counts_same_runner.json")
     cli.add_argument("--size-override", type=int)
     cli.add_argument("--t-end-override", type=float)
     cli.add_argument("--config", type=int, nargs="+", choices=range(10), default=list(range(10)))
@@ -1221,6 +1285,7 @@ def parser():
     cli.add_argument("--job-status", type=Path)
     cli.add_argument("--commit")
     cli.add_argument("--run-link")
+    cli.add_argument("--layout", choices=("per-arm", "same-runner"), default="per-arm")
     return cli
 
 
