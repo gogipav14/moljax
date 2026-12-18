@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from math import hypot, sqrt
+from math import hypot, isfinite, sqrt
 from typing import Any, Literal
 
 import jax
@@ -73,6 +73,7 @@ class InexactNewtonResult:
     final_residual_norm: float
     solution: jax.Array
     steps: tuple[InexactNewtonStep, ...]
+    status: Literal["converged", "max_newton_iters"]
 
 
 @dataclass(frozen=True)
@@ -178,6 +179,8 @@ def _solve_linear_system(
     preconditioned_rhs = jax.block_until_ready(apply_preconditioner(right_hand_side))
     rhs_norm = float(jnp.linalg.norm(right_hand_side))
     preconditioned_rhs_norm = float(jnp.linalg.norm(preconditioned_rhs))
+    if not isfinite(rhs_norm) or not isfinite(preconditioned_rhs_norm):
+        raise FloatingPointError("GMRES received a non-finite Newton right-hand side")
     if rhs_norm == 0.0:
         return jnp.zeros_like(state), 0, 0, 0.0, True
     if preconditioned_rhs_norm == 0.0:
@@ -197,7 +200,10 @@ def _solve_linear_system(
     for column in range(config.max_gmres_iters):
         jacobian_vector = problem.jacobian_action(state, basis[column])
         candidate_vector = jnp.real(apply_preconditioner(jacobian_vector))
-        breakdown_threshold = breakdown_factor * float(jnp.linalg.norm(candidate_vector))
+        column_norm = float(jnp.linalg.norm(candidate_vector))
+        if not isfinite(column_norm):
+            raise FloatingPointError("GMRES Arnoldi action is non-finite")
+        breakdown_threshold = breakdown_factor * column_norm
         coefficients: list[float] = []
         for basis_vector in basis:
             coefficient = float(jnp.vdot(basis_vector, candidate_vector))
@@ -244,11 +250,12 @@ def _solve_linear_system(
             upper_triangular = np.zeros((dimension, dimension), dtype=np.float64)
             for column_index, values in enumerate(transformed_columns):
                 upper_triangular[: column_index + 1, column_index] = values
-            coefficients_array, *_ = np.linalg.lstsq(
-                upper_triangular,
-                np.asarray(rotated_rhs[:dimension], dtype=np.float64),
-                rcond=None,
-            )
+            reduced_rhs = np.asarray(rotated_rhs[:dimension], dtype=np.float64)
+            if not np.isfinite(upper_triangular).all() or not np.isfinite(reduced_rhs).all():
+                raise FloatingPointError("GMRES reduced system is non-finite")
+            coefficients_array, *_ = np.linalg.lstsq(upper_triangular, reduced_rhs, rcond=None)
+            if not np.isfinite(coefficients_array).all():
+                raise FloatingPointError("GMRES returned non-finite coefficients")
             last_update = sum(
                 (
                     float(weight) * basis_vector
@@ -262,6 +269,8 @@ def _solve_linear_system(
             )
             true_linear_residual = problem.jacobian_action(state, last_update) - right_hand_side
             last_true_relative_residual = float(jnp.linalg.norm(true_linear_residual)) / rhs_norm
+            if not isfinite(last_true_relative_residual):
+                raise FloatingPointError("GMRES true residual is non-finite")
             if last_true_relative_residual <= eta * (1.0 + 1.0e-10):
                 return (
                     jax.block_until_ready(last_update),
@@ -345,6 +354,8 @@ def solve_pme_inexact_newton(
     )
     residual = jax.block_until_ready(problem.residual(state))
     initial_residual_norm = float(jnp.linalg.norm(residual))
+    if not isfinite(initial_residual_norm):
+        raise FloatingPointError("initial Newton residual is non-finite")
     eta = controls.eta_initial
     records: list[InexactNewtonStep] = []
 
@@ -364,6 +375,8 @@ def solve_pme_inexact_newton(
                 reference_count,
             )
         )
+        if not isfinite(relative_linear_residual) or not bool(jnp.all(jnp.isfinite(update))):
+            raise FloatingPointError(f"GMRES output is non-finite at Newton iteration {iteration}")
         if not forcing_met:
             raise RuntimeError(
                 "GMRES did not meet the Eisenstat--Walker forcing target: "
@@ -378,7 +391,7 @@ def solve_pme_inexact_newton(
             accepted_residual = jax.block_until_ready(problem.residual(accepted_state))
             accepted_norm = float(jnp.linalg.norm(accepted_residual))
             target = (1.0 - controls.armijo_constant * step_length) * residual_norm_before
-            if accepted_norm <= target:
+            if isfinite(accepted_norm) and accepted_norm <= target:
                 break
             step_length *= controls.backtrack_factor
         else:
@@ -415,14 +428,16 @@ def solve_pme_inexact_newton(
         eta = next_eta
 
     final_residual_norm = float(jnp.linalg.norm(residual))
+    converged = final_residual_norm <= controls.nonlinear_tolerance
     return InexactNewtonResult(
-        converged=final_residual_norm <= controls.nonlinear_tolerance,
+        converged=converged,
         nonlinear_iterations=len(records),
         total_gmres_iterations=sum(record.gmres_iterations for record in records),
         initial_residual_norm=initial_residual_norm,
         final_residual_norm=final_residual_norm,
         solution=state,
         steps=tuple(records),
+        status="converged" if converged else "max_newton_iters",
     )
 
 

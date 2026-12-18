@@ -1,0 +1,7 @@
+N,method,masked nodes,chi_floor,max Re sigma(Y),GMRES
+512,`repository_blend_B3`,0,0.006579225,38.190625,57
+512,`one_inverse_cfl_mask`,334,0.006579225,1,40
+512,`cfl_reference_blend_B3`,334,0.006579225,2.0195094,15
+1024,`repository_blend_B3`,0,0.026265625,146.88815,118
+1024,`one_inverse_cfl_mask`,668,0.026265625,1,58
+1024,`cfl_reference_blend_B3`,668,0.026265625,2.7989895,19

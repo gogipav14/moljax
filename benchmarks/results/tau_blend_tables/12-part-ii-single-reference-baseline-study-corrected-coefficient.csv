@@ -1,0 +1,7 @@
+N,m,Part I blend,Part II,Part I preconditioned,Part I true,delta
+512,2,repository,50,50,57,0
+1024,2,repository,105,104,118,1
+512,4,CFL,15,15,17,0
+512,8,CFL,17,17,20,0
+1024,4,CFL,55,55,67,0
+1024,8,CFL,33,33,38,0

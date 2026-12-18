@@ -39,17 +39,43 @@ def git_head() -> str:
     return result.stdout.strip()
 
 
-def benchmark_provenance(script: str | Path, wall_seconds: float) -> dict[str, Any]:
-    """Return the required environment, source, and timing provenance."""
-    script_path = Path(script).resolve()
+def blas_thread_provenance() -> dict[str, Any]:
+    """Record the effective thread limits reported by loaded BLAS libraries.
+
+    Do not include library installation paths or mistake environment
+    requests for the effective thread count.
+    """
+    try:
+        from threadpoolctl import threadpool_info
+    except ImportError:
+        return {"status": "threadpoolctl_unavailable", "libraries": []}
+    libraries = [
+        {key: entry.get(key) for key in ("internal_api", "version", "num_threads")}
+        for entry in threadpool_info()
+        if entry.get("user_api") == "blas"
+    ]
+    return {"status": "recorded" if libraries else "no_loaded_blas", "libraries": libraries}
+
+
+def package_versions() -> dict[str, str]:
+    """Return the interpreter and numerical package versions for provenance."""
     return {
         "python": sys.version,
         "jax": jax.__version__,
         "jaxlib": jaxlib.__version__,
         "numpy": np.__version__,
         "scipy": scipy.__version__,
+    }
+
+
+def benchmark_provenance(script: str | Path, wall_seconds: float) -> dict[str, Any]:
+    """Return the required environment, source, and timing provenance."""
+    script_path = Path(script).resolve()
+    return {
+        **package_versions(),
         "platform": platform.platform(),
         "backend": jax.default_backend(),
+        "blas_threads": blas_thread_provenance(),
         "git_commit": git_head(),
         "script": str(script_path.relative_to(REPOSITORY)),
         "script_sha256": sha256_file(script_path),
@@ -64,4 +90,11 @@ def write_json(path: str | Path, payload: dict[str, Any]) -> None:
     output.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
 
 
-__all__ = ["benchmark_provenance", "git_head", "sha256_file", "write_json"]
+__all__ = [
+    "benchmark_provenance",
+    "blas_thread_provenance",
+    "git_head",
+    "package_versions",
+    "sha256_file",
+    "write_json",
+]

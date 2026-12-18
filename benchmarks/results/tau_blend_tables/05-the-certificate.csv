@@ -1,0 +1,18 @@
+N,m,Method,Operator,Reported degree,Reported iterations,Origin-only degree,Origin-only iterations,Degree differs,Prediction differs
+128,2,one_inverse_cfl_mask,Y,4,52,4,52,no,no
+128,2,repository_blend_B3,Y,8,56,4,56,yes,no
+128,2,cfl_reference_blend_B3,Y,12,24,4,24,yes,no
+128,4,cfl_reference_blend_B3,Y,4,56,4,56,no,no
+128,8,one_inverse_cfl_mask,Y,8,80,4,80,yes,no
+128,8,cfl_reference_blend_B3,Y,12,36,4,36,yes,no
+512,2,one_inverse_cfl_mask,Y,8,360,4,436,yes,yes
+512,2,cfl_reference_blend_B3,Y,4,44,4,44,no,no
+512,4,one_inverse_cfl_mask,Y,8,248,4,292,yes,yes
+512,4,cfl_reference_blend_B3,Y,8,56,4,60,yes,yes
+512,8,one_inverse_cfl_mask,Y,8,384,4,576,yes,yes
+512,8,cfl_reference_blend_B3,Y,16,96,4,96,yes,no
+1024,2,one_inverse_cfl_mask,Y,8,528,4,680,yes,yes
+1024,2,cfl_reference_blend_B3,Y,8,56,4,60,yes,yes
+1024,8,cfl_reference_blend_B3,Y,8,504,4,548,yes,yes
+512,2,cfl_reference_blend_B3,regularized_full_MJ,12,48,4,52,yes,yes
+1024,2,cfl_reference_blend_B3,regularized_full_MJ,8,72,4,76,yes,yes

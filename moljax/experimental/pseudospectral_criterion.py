@@ -21,9 +21,9 @@ samples, and a Lipschitz bound on ``p`` covers the points between polynomial
     samples. The Cauchy integral then gives
 ``||p(A)**k|| <= L(Gamma) / (2 pi s_Gamma) * M_Gamma**k`` with the proven
 resolvent floor ``s_Gamma`` and modulus bound ``M_Gamma``, and no Crouzeix
-    spectral-set constant. Floating-point rounding in the SVD samples and in
-    polynomial evaluation is covered by explicit forward/backward-error
-    margins. This is a floating-point certificate, not interval arithmetic. Its dense
+spectral-set constant. The SVD roundoff allowance uses an assumed
+``8 n eps`` constant; polynomial evaluation uses explicit forward-error
+margins. This is a floating-point certificate, not interval arithmetic. Its dense
 resolvent-sampling cost is exposed because a certificate can cost more than
 the Krylov solve it describes.
 
@@ -57,7 +57,15 @@ Matvec = Callable[[jax.Array], jax.Array]
 
 @dataclass(frozen=True)
 class PseudospectralCriterionResult:
-    """Result of the dense, grid-resolved pseudospectral criterion."""
+    """Result of the dense, grid-resolved pseudospectral criterion.
+
+    Given the certified contour bounds, ``predicted_iterations`` is an
+    exact-arithmetic upper bound for full GMRES in the Euclidean norm for
+    every right-hand side. It is a multiple of the polynomial degree.
+    The constant coefficient is 1 and is not stored. ``polynomial_coefficients[j]``
+    gives the real and imaginary parts of the coefficient of
+    ``(z / polynomial_scale)**(j + 1)``.
+    """
 
     certified: bool
     reason: str
@@ -96,6 +104,7 @@ class PseudospectralCriterionResult:
     sigma_min_evaluations: int
     sigma_min_seconds: float
     polynomial_search_seconds: float
+    polynomial_scale: float | None = None
 
 
 @dataclass(frozen=True)
@@ -107,6 +116,7 @@ class _PolynomialCandidate:
     sampled_max_modulus: float
     effective_rate: float
     coefficients: tuple[tuple[float, float], ...]
+    scale: float
     prefactor: float
     predicted_iterations: int
     component_grid_point_count: int
@@ -153,18 +163,39 @@ def dense_sigma_min(matrix: np.ndarray, point: complex) -> float:
     return float(scipy.linalg.svdvals(shifted, overwrite_a=True, check_finite=False)[-1])
 
 
-def _pseudospectral_domain(
-    eigenvalues: np.ndarray,
+def _domain_from_spectrum_extrema(
+    real_min: float,
+    real_max: float,
+    imag_max_abs: float,
     padding_fraction: float,
+    *,
+    spectrum_relative: bool = False,
 ) -> tuple[float, float, float, float]:
-    real_min = float(np.min(eigenvalues.real))
-    real_max = float(np.max(eigenvalues.real))
-    real_span = max(real_max - real_min, 1.0)
-    imag_extent = max(float(np.max(np.abs(eigenvalues.imag))), 0.25 * real_span)
+    spectral_scale = max(abs(real_min), abs(real_max), imag_max_abs)
+    # The all-zero spectrum already fails origin exclusion. Keep a
+    # nondegenerate sampling box in that case.
+    floor = spectral_scale if spectrum_relative and spectral_scale else 1.0
+    real_span = max(real_max - real_min, floor)
+    imag_extent = max(imag_max_abs, 0.25 * real_span)
     left = min(real_min - padding_fraction * real_span, -0.1 * real_span)
     right = real_max + padding_fraction * real_span
     imag_bound = (1.0 + padding_fraction) * imag_extent
     return left, right, -imag_bound, imag_bound
+
+
+def _pseudospectral_domain(
+    eigenvalues: np.ndarray,
+    padding_fraction: float,
+    *,
+    spectrum_relative: bool = False,
+) -> tuple[float, float, float, float]:
+    return _domain_from_spectrum_extrema(
+        float(np.min(eigenvalues.real)),
+        float(np.max(eigenvalues.real)),
+        float(np.max(np.abs(eigenvalues.imag))),
+        padding_fraction,
+        spectrum_relative=spectrum_relative,
+    )
 
 
 def _sample_sigma_min_grid(
@@ -766,13 +797,16 @@ def _centered_polynomial_derivative_bound(
 def _fit_polynomial(
     points: np.ndarray,
     degree: int,
+    *,
+    spectrum_relative: bool = False,
 ) -> tuple[float, float, tuple[tuple[float, float], ...], float] | None:
     """Minimize a square-envelope surrogate and report its sampled max modulus.
 
     The sampled maximum is only a search heuristic. It says nothing about the
     points between samples; the certificate uses ``_contour_modulus_bound``.
     """
-    scale = max(float(np.max(np.abs(points))), 1.0)
+    max_point = float(np.max(np.abs(points)))
+    scale = max_point if spectrum_relative and max_point else max(max_point, 1.0)
     powers = np.column_stack([(points / scale) ** order for order in range(1, degree + 1)])
     real = powers.real
     imag = powers.imag
@@ -841,6 +875,8 @@ def _search_polynomial_certificate(
     epsilon_samples: int,
     sample_error: float,
     max_constraint_points: int | None = None,
+    *,
+    spectrum_relative: bool = False,
 ) -> _PolynomialSearch:
     dx = float(real_grid[1] - real_grid[0])
     dy = float(imag_grid[1] - imag_grid[0])
@@ -935,7 +971,9 @@ def _search_polynomial_certificate(
                     dtype=int,
                 )
                 fit_points = points[indices]
-            fitted = _fit_polynomial(fit_points, degree)
+            fitted = _fit_polynomial(
+                fit_points, degree, spectrum_relative=spectrum_relative
+            )
             if fitted is None:
                 continue
             maximum, _, coefficients, scale = fitted
@@ -973,6 +1011,7 @@ def _search_polynomial_certificate(
                     sampled_max_modulus=maximum,
                     effective_rate=effective_rate,
                     coefficients=coefficients,
+                    scale=scale,
                     prefactor=prefactor,
                     predicted_iterations=predicted,
                     component_grid_point_count=int(np.count_nonzero(component)),
@@ -1131,8 +1170,13 @@ def assess_dense_pseudospectral_criterion(
     polynomial_degrees: tuple[int, ...] = (4, 8, 12, 16, 20),
     epsilon_samples: int = 6,
     target_tolerance: float = 1.0e-8,
+    spectrum_relative_domain: bool = False,
 ) -> PseudospectralCriterionResult:
-    """Assess one small dense operator with a pseudospectral criterion."""
+    """Assess one small dense operator with a pseudospectral criterion.
+
+    With ``spectrum_relative_domain=True``, the sampling box and the polynomial
+    fit scale follow the spectrum rather than a fixed unit floor.
+    """
     require_x64("dense pseudospectral criterion")
     square = _validated_square_matrix(matrix)
     if grid_points_per_axis < 5 or grid_points_per_axis % 2 == 0:
@@ -1151,6 +1195,7 @@ def assess_dense_pseudospectral_criterion(
         real_min, real_max, imag_min, imag_max = _pseudospectral_domain(
             eigenvalues,
             domain_padding_fraction,
+            spectrum_relative=spectrum_relative_domain,
         )
         original_domain = (real_min, real_max, imag_min, imag_max)
         real_grid = np.linspace(real_min, real_max, grid_points_per_axis)
@@ -1206,6 +1251,7 @@ def assess_dense_pseudospectral_criterion(
         polynomial_degrees,
         epsilon_samples,
         sample_error,
+        spectrum_relative=spectrum_relative_domain,
     )
     search_seconds = perf_counter() - search_started
     candidate = search.candidate
@@ -1274,6 +1320,7 @@ def assess_dense_pseudospectral_criterion(
                 epsilon_samples,
                 fallback_sample_error,
                 max_constraint_points=4096,
+                spectrum_relative=spectrum_relative_domain,
             )
             search_seconds += perf_counter() - fallback_search_started
             total_evaluations += fallback_count
@@ -1365,6 +1412,7 @@ def assess_dense_pseudospectral_criterion(
         sigma_min_evaluations=total_evaluations + 1,
         sigma_min_seconds=total_sigma_seconds,
         polynomial_search_seconds=search_seconds,
+        polynomial_scale=None if candidate is None else candidate.scale,
     )
 
 

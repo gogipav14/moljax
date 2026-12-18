@@ -532,3 +532,67 @@ def test_dense_assessment_abstains_when_sampling_fails(monkeypatch, event) -> No
     assert not result.certified
     assert result.reason == "sigma_min_sampling_failed"
     assert result.predicted_iterations is None
+
+
+def test_nonnormal_polynomial_with_serialized_scale_satisfies_resolvent_bound() -> None:
+    matrix = np.diag([10.0, 12.0, 14.0]) + np.diag([0.75, 0.35], 1)
+    result = assess_dense_pseudospectral_criterion(
+        matrix, grid_points_per_axis=31, polynomial_degrees=(2, 3, 4)
+    )
+    assert result.certified
+    assert result.polynomial_scale > 1.0
+    coefficient = np.array([complex(*value) for value in result.polynomial_coefficients])
+    scaled = matrix / result.polynomial_scale
+    polynomial = np.eye(matrix.shape[0]) + sum(
+        a * np.linalg.matrix_power(scaled, j + 1) for j, a in enumerate(coefficient)
+    )
+    for k in (1, 2, 3):
+        actual = np.linalg.norm(np.linalg.matrix_power(polynomial, k), 2)
+        bound = result.theorem_prefactor * result.contour_modulus_bound**k
+        assert actual <= bound
+
+
+def test_spectrum_relative_domain_on_scaled_nonnormal_operator() -> None:
+    matrix = np.diag([1.0, 1.2, 1.4]) + np.diag([0.1, 0.1], 1)
+
+    def evaluate(scale):
+        return assess_dense_pseudospectral_criterion(
+            scale * matrix,
+            spectrum_relative_domain=True,
+            grid_points_per_axis=31,
+            polynomial_degrees=(2, 3, 4),
+        )
+
+    reference = evaluate(1.0)
+    assert reference.certified
+    for scale in (1.0e-3, 1.0e-2, 0.1, 100.0):
+        result = evaluate(scale)
+        assert result.certified
+        assert result.predicted_iterations == reference.predicted_iterations
+        np.testing.assert_allclose(np.asarray(result.real_grid) / scale, reference.real_grid)
+        np.testing.assert_allclose(np.asarray(result.imag_grid) / scale, reference.imag_grid, atol=2e-15)
+
+
+def test_dense_retries_a_domain_boundary_on_outer_support_box(monkeypatch) -> None:
+    from moljax.experimental import pseudospectral_criterion as criterion
+
+    actual = criterion._search_polynomial_certificate
+    domains = []
+
+    def boundary_on_first_call(sigma, reals, imags, *args, **kwargs):
+        domains.append((reals[[0, -1]], imags[[0, -1]]))
+        if len(domains) == 1:
+            return criterion._PolynomialSearch(None, True, None, None)
+        return actual(sigma, reals, imags, *args, **kwargs)
+
+    monkeypatch.setattr(criterion, "_search_polynomial_certificate", boundary_on_first_call)
+    result = criterion.assess_dense_pseudospectral_criterion(
+        np.array([[1.0, 0.15], [0.0, 1.2]]),
+        domain_padding_fraction=0.1,
+        grid_points_per_axis=15,
+        polynomial_degrees=(2, 3),
+    )
+    assert len(domains) == 2
+    for (lo, hi), (new_lo, new_hi) in zip(*domains, strict=True):
+        assert new_lo <= lo and new_hi >= hi
+    assert result.sigma_min_evaluations > 15 * 8 + 1

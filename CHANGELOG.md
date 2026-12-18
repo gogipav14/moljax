@@ -22,9 +22,26 @@ All notable changes to moljax are documented here.
   active and inactive blocks, evaluate the block iteration bound and compare
   measured GMRES counts under different residual stopping rules.
 - **τ-blend benchmark scripts and recorded results** under `benchmarks/`.
+- **A PROPACK operator-product budget for the matrix-free estimator.**
+  The singular-value estimator accepts an opt-in budget. The origin refinement
+  defaults to 2,560 combined forward and adjoint products, including its
+  residual check. On exhaustion, its callbacks apply no further product.
+  The estimator abstains with an explicit reason once PROPACK returns.
+- **Dense pseudospectral polynomial scaling and spectrum-relative grids.**
+  The dense criterion exposes the polynomial scaling factor and an opt-in
+  sampling domain that follows the scale of the spectrum.
+- **CSV exports and effective BLAS limits for the τ-blend study.**
+  The exporter writes each generated README table and an index. Benchmark
+  provenance records the effective BLAS thread limits when available.
 
 ### Changed
 
+- **The experimental PME inexact Newton driver reports solve failures.**
+  Its result distinguishes unsuccessful inner solves and nonlinear steps from
+  successful convergence.
+- **τ-blend active-block diagnostics validate their inputs.**
+  Invalid matrix, mask and bound parameters are rejected or cause the
+  bound to abstain.
 - **`numerical_range` compiles its support computation once per call.**
   Each angle and restart of a call compiled its own
   `jit(_lobpcg_standard_callable)`, so a repeated call with eight angles
@@ -63,6 +80,24 @@ All notable changes to moljax are documented here.
   `phi_{n+1}(z) = (phi_n(z) - 1/n!) / z`, with one division by `z` for each
   level. The rounding error is the same where the old form was finite, and
   the float64 results change only at the level of rounding.
+- **The matrix-free pseudospectral guard rejects scales shown to be too small.**
+  A scale of `1e-3` for the nearly rank-one matrix with rows `(1, 1)` and
+  `(1, 1 + 2^-48)` could understate the rounding allowance or blame the
+  adjoint. The guarded path now checks norm lower bounds from its existing
+  products and reports the scale error before judging the adjoint.
+- **Matrix-free smallest-singular-value convergence is relative to the
+  squared estimate.** Two Arnoldi steps on `diag(1e-5, 3e-5, 1)` returned
+  about `2.34e-5` and marked it converged under the scale-relative test.
+  The residual must now be at most the tolerance times the squared estimate.
+- **The active-block benchmark validates resumed checkpoints.**
+  An earlier checkpoint could replace the provenance of newly added rows.
+  A resume now rejects a changed commit or configuration and records the
+  earlier provenance in `resumed_from`.
+- **Active-block GMRES distinguishes convergence from breakdown.**
+  An invariant Krylov subspace could previously report both outcomes, as on
+  `diag(1, 1e-12)` with a right-hand side along the second coordinate.
+  The measured residual under the selected stop rule now decides between
+  convergence and breakdown.
 
 ## [1.3.1] - 2026-11-18
 

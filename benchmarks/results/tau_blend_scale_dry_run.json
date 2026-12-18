@@ -1,0 +1,1886 @@
+{
+  "scope": "Domain dry run only. Does not resample singular values, fit polynomials, or assert counterfactual verdicts. Initial grids are inputs to any fallback.",
+  "default": "unchanged (option off)",
+  "rows": [
+    {
+      "file": "pme_dst_tau_blend_pseudospectral_criterion.json",
+      "pointer": "/records/0/pseudospectral_criterion",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -27.44936278669169,
+        66.32204766384426,
+        -16.40999682884379,
+        16.40999682884379
+      ],
+      "spectrum_relative_initial_domain": [
+        -27.96090804804351,
+        66.83359292519607,
+        -16.708398231299018,
+        16.708398231299018
+      ],
+      "spectrum_extrema_source": "eigenvalues from the archived operator construction",
+      "archived_certified": false,
+      "archived_iterations": null
+    },
+    {
+      "file": "pme_dst_tau_blend_pseudospectral_criterion.json",
+      "pointer": "/records/1/pseudospectral_criterion",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.291368893178479,
+        3.4409825815682225,
+        -1.9767650975931546,
+        1.9767650975931546
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.9126213051126275,
+        4.062234993502371,
+        -1.9767650975931546,
+        1.9767650975931546
+      ],
+      "spectrum_extrema_source": "eigenvalues from the archived operator construction",
+      "archived_certified": true,
+      "archived_iterations": 104
+    },
+    {
+      "file": "pme_dst_tau_blend_pseudospectral_criterion.json",
+      "pointer": "/records/2/pseudospectral_criterion",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -1.2102941523230342,
+        5.51517786367136,
+        -2.8497510133675075,
+        2.8497510133675075
+      ],
+      "spectrum_relative_initial_domain": [
+        -1.8158047416794971,
+        6.120688453027823,
+        -2.8497510133675075,
+        2.8497510133675075
+      ],
+      "spectrum_extrema_source": "eigenvalues from the archived operator construction",
+      "archived_certified": true,
+      "archived_iterations": 368
+    },
+    {
+      "file": "pme_dst_tau_blend_pseudospectral_criterion_current.json",
+      "pointer": "/records/0/pseudospectral_criterion",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -27.44936278669169,
+        66.32204766384426,
+        -16.40999682884379,
+        16.40999682884379
+      ],
+      "spectrum_relative_initial_domain": [
+        -27.96090804804351,
+        66.83359292519607,
+        -16.708398231299018,
+        16.708398231299018
+      ],
+      "spectrum_extrema_source": "eigenvalues from the archived operator construction",
+      "archived_certified": false,
+      "archived_iterations": null
+    },
+    {
+      "file": "pme_dst_tau_blend_pseudospectral_criterion_current.json",
+      "pointer": "/records/1/pseudospectral_criterion",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.291368893178479,
+        3.4409825815682225,
+        -1.9767650975931546,
+        1.9767650975931546
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.9126213051126275,
+        4.062234993502371,
+        -1.9767650975931546,
+        1.9767650975931546
+      ],
+      "spectrum_extrema_source": "eigenvalues from the archived operator construction",
+      "archived_certified": true,
+      "archived_iterations": 104
+    },
+    {
+      "file": "pme_dst_tau_blend_pseudospectral_criterion_current.json",
+      "pointer": "/records/2/pseudospectral_criterion",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -1.2102941523230342,
+        5.51517786367136,
+        -2.8497510133675075,
+        2.8497510133675075
+      ],
+      "spectrum_relative_initial_domain": [
+        -1.8158047416794971,
+        6.120688453027823,
+        -2.8497510133675075,
+        2.8497510133675075
+      ],
+      "spectrum_extrema_source": "eigenvalues from the archived operator construction",
+      "archived_certified": true,
+      "archived_iterations": 352
+    },
+    {
+      "file": "tau_blend_reference_count.json",
+      "pointer": "/rows/0/Y_criterion",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.29136889314848724,
+        3.440982581498357,
+        -1.9767650975933369,
+        1.9767650975933369
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.9126213050826619,
+        4.062234993432532,
+        -1.9767650975933369,
+        1.9767650975933369
+      ],
+      "spectrum_extrema_source": "archived active-block spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 60
+    },
+    {
+      "file": "tau_blend_reference_count.json",
+      "pointer": "/rows/1/Y_criterion",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.7516030978737245,
+        3.5569846569421735,
+        -2.1155645588497154,
+        2.1155645588497154
+      ],
+      "spectrum_relative_initial_domain": [
+        -1.1573330193020082,
+        3.9627145783704574,
+        -2.1155645588497154,
+        2.1155645588497154
+      ],
+      "spectrum_extrema_source": "archived active-block spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 108
+    },
+    {
+      "file": "tau_blend_reference_count.json",
+      "pointer": "/rows/2/Y_criterion",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -1.2084413292078926,
+        4.1902757956864525,
+        -1.9821726333809906,
+        1.9821726333809906
+      ],
+      "spectrum_relative_initial_domain": [
+        -1.516821685403201,
+        4.498656151881761,
+        -1.9821726333809906,
+        1.9821726333809906
+      ],
+      "spectrum_extrema_source": "archived active-block spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 180
+    },
+    {
+      "file": "tau_blend_reference_count.json",
+      "pointer": "/rows/3/Y_criterion",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -1.1430067738024476,
+        4.032301798357052,
+        -1.8311110182539403,
+        1.8311110182539403
+      ],
+      "spectrum_relative_initial_domain": [
+        -1.4501961221864992,
+        4.3394911467411035,
+        -1.8311110182539403,
+        1.8311110182539403
+      ],
+      "spectrum_extrema_source": "archived active-block spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 236
+    },
+    {
+      "file": "tau_blend_reference_count.json",
+      "pointer": "/rows/4/Y_criterion",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -1.2102941523474668,
+        5.5151778637286455,
+        -2.849751013367529,
+        2.849751013367529
+      ],
+      "spectrum_relative_initial_domain": [
+        -1.815804741703992,
+        6.120688453085171,
+        -2.849751013367529,
+        2.849751013367529
+      ],
+      "spectrum_extrema_source": "archived active-block spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 108
+    },
+    {
+      "file": "tau_blend_reference_count.json",
+      "pointer": "/rows/5/Y_criterion",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -1.3376760195665047,
+        4.7599500333256906,
+        -3.242018506449717,
+        3.242018506449717
+      ],
+      "spectrum_relative_initial_domain": [
+        -1.70638486679237,
+        5.128658880551556,
+        -3.242018506449717,
+        3.242018506449717
+      ],
+      "spectrum_extrema_source": "archived active-block spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 208
+    },
+    {
+      "file": "tau_blend_reference_count.json",
+      "pointer": "/rows/6/Y_criterion",
+      "status": "not computed in archive"
+    },
+    {
+      "file": "tau_blend_reference_count.json",
+      "pointer": "/rows/7/Y_criterion",
+      "status": "not computed in archive"
+    },
+    {
+      "file": "tau_blend_reference_count.json",
+      "pointer": "/rows/8/Y_criterion",
+      "status": "not computed in archive"
+    },
+    {
+      "file": "tau_blend_reference_count.json",
+      "pointer": "/rows/9/Y_criterion",
+      "status": "not computed in archive"
+    },
+    {
+      "file": "tau_blend_reference_count.json",
+      "pointer": "/rows/10/Y_criterion",
+      "status": "not computed in archive"
+    },
+    {
+      "file": "tau_blend_reference_count.json",
+      "pointer": "/rows/11/Y_criterion",
+      "status": "not computed in archive"
+    },
+    {
+      "file": "tau_blend_reference_count.json",
+      "pointer": "/rows/12/Y_criterion",
+      "status": "not computed in archive"
+    },
+    {
+      "file": "tau_blend_reference_count.json",
+      "pointer": "/rows/13/Y_criterion",
+      "status": "not computed in archive"
+    },
+    {
+      "file": "tau_blend_reference_count.json",
+      "pointer": "/rows/14/Y_criterion",
+      "status": "not computed in archive"
+    },
+    {
+      "file": "tau_blend_reference_count.json",
+      "pointer": "/rows/15/Y_criterion",
+      "status": "not computed in archive"
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/0/Y_certificate_ladder/0",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.5793840824615358,
+        1.7499999999999996,
+        -0.4375,
+        0.4375
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.5793840824615354,
+        1.7499999999999991,
+        -0.4374999999999998,
+        0.4374999999999998
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 52
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/0/Y_certificate_selected",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.5793840824615358,
+        1.7499999999999996,
+        -0.4375,
+        0.4375
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.5793840824615354,
+        1.7499999999999991,
+        -0.4374999999999998,
+        0.4374999999999998
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 52
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/1/Y_certificate_ladder/0",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -1.3256415023662695,
+        5.3226139276935385,
+        -1.1634447002604662,
+        1.1634447002604662
+      ],
+      "spectrum_relative_initial_domain": [
+        -1.827267847355024,
+        5.824240272682292,
+        -1.456060068170573,
+        1.456060068170573
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 56
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/1/Y_certificate_selected",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -1.3256415023662695,
+        5.3226139276935385,
+        -1.1634447002604662,
+        1.1634447002604662
+      ],
+      "spectrum_relative_initial_domain": [
+        -1.827267847355024,
+        5.824240272682292,
+        -1.456060068170573,
+        1.456060068170573
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 56
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/2/Y_certificate_ladder/0",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.1,
+        1.9841634726776216,
+        -0.5429940158320077,
+        0.5429940158320077
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.12341634726776217,
+        2.1597860771858377,
+        -0.5429940158320077,
+        0.5429940158320077
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 24
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/2/Y_certificate_selected",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.1,
+        1.9841634726776216,
+        -0.5429940158320077,
+        0.5429940158320077
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.12341634726776217,
+        2.1597860771858377,
+        -0.5429940158320077,
+        0.5429940158320077
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 24
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/3/Y_certificate_ladder/0",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.7164930239122553,
+        1.7499999999999987,
+        -0.4375,
+        0.4375
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.7164930239122544,
+        1.7499999999999978,
+        -0.43749999999999944,
+        0.43749999999999944
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": false,
+      "archived_iterations": null
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/3/Y_certificate_ladder/1",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.7164930239122553,
+        1.7499999999999987,
+        -0.4375,
+        0.4375
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.7164930239122544,
+        1.7499999999999978,
+        -0.43749999999999944,
+        0.43749999999999944
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": false,
+      "archived_iterations": null
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/3/Y_certificate_ladder/2",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.7164930239122553,
+        1.7499999999999987,
+        -0.4375,
+        0.4375
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.7164930239122544,
+        1.7499999999999978,
+        -0.43749999999999944,
+        0.43749999999999944
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": false,
+      "archived_iterations": null
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/3/Y_certificate_selected",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.7164930239122553,
+        1.7499999999999987,
+        -0.4375,
+        0.4375
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.7164930239122544,
+        1.7499999999999978,
+        -0.43749999999999944,
+        0.43749999999999944
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": false,
+      "archived_iterations": null
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/4/Y_certificate_ladder/0",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.7628591564827497,
+        4.159678065256655,
+        -0.8614440138043958,
+        0.8614440138043958
+      ],
+      "spectrum_relative_initial_domain": [
+        -1.2982856640120533,
+        4.695104572785959,
+        -1.1737761431964897,
+        1.1737761431964897
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 56
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/4/Y_certificate_selected",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.7628591564827497,
+        4.159678065256655,
+        -0.8614440138043958,
+        0.8614440138043958
+      ],
+      "spectrum_relative_initial_domain": [
+        -1.2982856640120533,
+        4.695104572785959,
+        -1.1737761431964897,
+        1.1737761431964897
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 56
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/5/Y_certificate_ladder/0",
+      "status": "initial grid unchanged",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.6486156054116504,
+        1.75,
+        -0.4375,
+        0.4375
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.6486156054116504,
+        1.75,
+        -0.4375,
+        0.4375
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 80
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/5/Y_certificate_selected",
+      "status": "initial grid unchanged",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.6486156054116504,
+        1.75,
+        -0.4375,
+        0.4375
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.6486156054116504,
+        1.75,
+        -0.4375,
+        0.4375
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 80
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/6/Y_certificate_ladder/0",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.1,
+        2.0719496724886213,
+        -1.1969926186606594,
+        1.1969926186606594
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.13219496724886212,
+        2.313411926855087,
+        -1.1969926186606594,
+        1.1969926186606594
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 36
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/6/Y_certificate_selected",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.1,
+        2.0719496724886213,
+        -1.1969926186606594,
+        1.1969926186606594
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.13219496724886212,
+        2.313411926855087,
+        -1.1969926186606594,
+        1.1969926186606594
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 36
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/7/Y_certificate_ladder/0",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.710767021486365,
+        1.750000000000034,
+        -0.4375,
+        0.4375
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.7107670214863905,
+        1.7500000000000595,
+        -0.4375000000000149,
+        0.4375000000000149
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 360
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/7/Y_certificate_selected",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.710767021486365,
+        1.750000000000034,
+        -0.4375,
+        0.4375
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.7107670214863905,
+        1.7500000000000595,
+        -0.4375000000000149,
+        0.4375000000000149
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 360
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/8/Y_certificate_ladder/0",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -27.449362786691715,
+        66.32204766384432,
+        -16.409996828843806,
+        16.409996828843806
+      ],
+      "spectrum_relative_initial_domain": [
+        -27.960908048043535,
+        66.83359292519614,
+        -16.708398231299036,
+        16.708398231299036
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": false,
+      "archived_iterations": null
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/8/Y_certificate_ladder/1",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -27.449362786691715,
+        66.32204766384432,
+        -16.409996828843806,
+        16.409996828843806
+      ],
+      "spectrum_relative_initial_domain": [
+        -27.960908048043535,
+        66.83359292519614,
+        -16.708398231299036,
+        16.708398231299036
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": false,
+      "archived_iterations": null
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/8/Y_certificate_ladder/2",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -27.449362786691715,
+        66.32204766384432,
+        -16.409996828843806,
+        16.409996828843806
+      ],
+      "spectrum_relative_initial_domain": [
+        -27.960908048043535,
+        66.83359292519614,
+        -16.708398231299036,
+        16.708398231299036
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": false,
+      "archived_iterations": null
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/8/Y_certificate_selected",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -27.449362786691715,
+        66.32204766384432,
+        -16.409996828843806,
+        16.409996828843806
+      ],
+      "spectrum_relative_initial_domain": [
+        -27.960908048043535,
+        66.83359292519614,
+        -16.708398231299036,
+        16.708398231299036
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": false,
+      "archived_iterations": null
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/9/Y_certificate_ladder/0",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.13977042494021652,
+        2.944915033223195,
+        -1.2360886196082062,
+        1.2360886196082062
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.7289968343218216,
+        3.5341414426048,
+        -1.2360886196082062,
+        1.2360886196082062
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 44
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/9/Y_certificate_selected",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.13977042494021652,
+        2.944915033223195,
+        -1.2360886196082062,
+        1.2360886196082062
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.7289968343218216,
+        3.5341414426048,
+        -1.2360886196082062,
+        1.2360886196082062
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 44
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/10/Y_certificate_ladder/0",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.7193805241963859,
+        1.7500000000000682,
+        -0.4375,
+        0.4375
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.7193805241964369,
+        1.7500000000001192,
+        -0.4375000000000298,
+        0.4375000000000298
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": false,
+      "archived_iterations": null
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/10/Y_certificate_ladder/1",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.7193805241963859,
+        1.7500000000000682,
+        -0.4375,
+        0.4375
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.7193805241964369,
+        1.7500000000001192,
+        -0.4375000000000298,
+        0.4375000000000298
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 248
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/10/Y_certificate_selected",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.7193805241963859,
+        1.7500000000000682,
+        -0.4375,
+        0.4375
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.7193805241964369,
+        1.7500000000001192,
+        -0.4375000000000298,
+        0.4375000000000298
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 248
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/11/Y_certificate_ladder/0",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.29136889314848724,
+        3.440982581498357,
+        -1.9767650975933369,
+        1.9767650975933369
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.9126213050826619,
+        4.062234993432532,
+        -1.9767650975933369,
+        1.9767650975933369
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 56
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/11/Y_certificate_selected",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.29136889314848724,
+        3.440982581498357,
+        -1.9767650975933369,
+        1.9767650975933369
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.9126213050826619,
+        4.062234993432532,
+        -1.9767650975933369,
+        1.9767650975933369
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 56
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/12/Y_certificate_ladder/0",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.7313263432953571,
+        1.7500000000001097,
+        -0.4375,
+        0.4375
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.7313263432954393,
+        1.7500000000001918,
+        -0.43750000000004796,
+        0.43750000000004796
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": false,
+      "archived_iterations": null
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/12/Y_certificate_ladder/1",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.7313263432953571,
+        1.7500000000001097,
+        -0.4375,
+        0.4375
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.7313263432954393,
+        1.7500000000001918,
+        -0.43750000000004796,
+        0.43750000000004796
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": false,
+      "archived_iterations": null
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/12/Y_certificate_ladder/2",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.7313263432953571,
+        1.7500000000001097,
+        -0.4375,
+        0.4375
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.7313263432954393,
+        1.7500000000001918,
+        -0.43750000000004796,
+        0.43750000000004796
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 384
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/12/Y_certificate_selected",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.7313263432953571,
+        1.7500000000001097,
+        -0.4375,
+        0.4375
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.7313263432954393,
+        1.7500000000001918,
+        -0.43750000000004796,
+        0.43750000000004796
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 384
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/13/Y_certificate_ladder/0",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -1.2102941523474668,
+        5.5151778637286455,
+        -2.849751013367529,
+        2.849751013367529
+      ],
+      "spectrum_relative_initial_domain": [
+        -1.815804741703992,
+        6.120688453085171,
+        -2.849751013367529,
+        2.849751013367529
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 96
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/13/Y_certificate_selected",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -1.2102941523474668,
+        5.5151778637286455,
+        -2.849751013367529,
+        2.849751013367529
+      ],
+      "spectrum_relative_initial_domain": [
+        -1.815804741703992,
+        6.120688453085171,
+        -2.849751013367529,
+        2.849751013367529
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 96
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/14/Y_certificate_ladder/0",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.7287448550638376,
+        1.7500000000000728,
+        -0.4375,
+        0.4375
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.7287448550638922,
+        1.7500000000001275,
+        -0.43750000000003186,
+        0.43750000000003186
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": false,
+      "archived_iterations": null
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/14/Y_certificate_ladder/1",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.7287448550638376,
+        1.7500000000000728,
+        -0.4375,
+        0.4375
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.7287448550638922,
+        1.7500000000001275,
+        -0.43750000000003186,
+        0.43750000000003186
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 528
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/14/Y_certificate_selected",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.7287448550638376,
+        1.7500000000000728,
+        -0.4375,
+        0.4375
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.7287448550638922,
+        1.7500000000001275,
+        -0.43750000000003186,
+        0.43750000000003186
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 528
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/15/Y_certificate_ladder/0",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -108.96380226867039,
+        256.53898993012444,
+        -63.9629886347891,
+        63.9629886347891
+      ],
+      "spectrum_relative_initial_domain": [
+        -109.47907881189643,
+        257.0542664733505,
+        -64.26356661833762,
+        64.26356661833762
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": false,
+      "archived_iterations": null
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/15/Y_certificate_ladder/1",
+      "status": "not computed in archive"
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/15/Y_certificate_selected",
+      "status": "not computed in archive"
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/16/Y_certificate_ladder/0",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.7861026033459886,
+        4.335457568582846,
+        -1.6869416568401867,
+        1.6869416568401867
+      ],
+      "spectrum_relative_initial_domain": [
+        -1.348876689520485,
+        4.898231654757342,
+        -1.6869416568401867,
+        1.6869416568401867
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 56
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/16/Y_certificate_selected",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.7861026033459886,
+        4.335457568582846,
+        -1.6869416568401867,
+        1.6869416568401867
+      ],
+      "spectrum_relative_initial_domain": [
+        -1.348876689520485,
+        4.898231654757342,
+        -1.6869416568401867,
+        1.6869416568401867
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 56
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/17/Y_certificate_ladder/0",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.7464254338336479,
+        1.7500000000001283,
+        -0.4375,
+        0.4375
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.7464254338337442,
+        1.7500000000002247,
+        -0.4375000000000562,
+        0.4375000000000562
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": false,
+      "archived_iterations": null
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/17/Y_certificate_ladder/1",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.7464254338336479,
+        1.7500000000001283,
+        -0.4375,
+        0.4375
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.7464254338337442,
+        1.7500000000002247,
+        -0.4375000000000562,
+        0.4375000000000562
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": false,
+      "archived_iterations": null
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/17/Y_certificate_ladder/2",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.7464254338336479,
+        1.7500000000001283,
+        -0.4375,
+        0.4375
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.7464254338337442,
+        1.7500000000002247,
+        -0.4375000000000562,
+        0.4375000000000562
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": false,
+      "archived_iterations": null
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/17/Y_certificate_selected",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.7464254338336479,
+        1.7500000000001283,
+        -0.4375,
+        0.4375
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.7464254338337442,
+        1.7500000000002247,
+        -0.4375000000000562,
+        0.4375000000000562
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": false,
+      "archived_iterations": null
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/18/Y_certificate_ladder/0",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -24.98512288808652,
+        60.35598519632167,
+        -14.934693914771433,
+        14.934693914771433
+      ],
+      "spectrum_relative_initial_domain": [
+        -25.44803004101347,
+        60.818892349248614,
+        -15.204723087312153,
+        15.204723087312153
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": false,
+      "archived_iterations": null
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/18/Y_certificate_ladder/1",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -24.98512288808652,
+        60.35598519632167,
+        -14.934693914771433,
+        14.934693914771433
+      ],
+      "spectrum_relative_initial_domain": [
+        -25.44803004101347,
+        60.818892349248614,
+        -15.204723087312153,
+        15.204723087312153
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": false,
+      "archived_iterations": null
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/18/Y_certificate_ladder/2",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -24.98512288808652,
+        60.35598519632167,
+        -14.934693914771433,
+        14.934693914771433
+      ],
+      "spectrum_relative_initial_domain": [
+        -25.44803004101347,
+        60.818892349248614,
+        -15.204723087312153,
+        15.204723087312153
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": false,
+      "archived_iterations": null
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/18/Y_certificate_selected",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -24.98512288808652,
+        60.35598519632167,
+        -14.934693914771433,
+        14.934693914771433
+      ],
+      "spectrum_relative_initial_domain": [
+        -25.44803004101347,
+        60.818892349248614,
+        -15.204723087312153,
+        15.204723087312153
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": false,
+      "archived_iterations": null
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/19/Y_certificate_ladder/0",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.7439287208415758,
+        1.7500000000002136,
+        -0.4375,
+        0.4375
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.743928720841736,
+        1.750000000000374,
+        -0.4375000000000935,
+        0.4375000000000935
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": false,
+      "archived_iterations": null
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/19/Y_certificate_ladder/1",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.7439287208415758,
+        1.7500000000002136,
+        -0.4375,
+        0.4375
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.743928720841736,
+        1.750000000000374,
+        -0.4375000000000935,
+        0.4375000000000935
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": false,
+      "archived_iterations": null
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/19/Y_certificate_ladder/2",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.7439287208415758,
+        1.7500000000002136,
+        -0.4375,
+        0.4375
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.743928720841736,
+        1.750000000000374,
+        -0.4375000000000935,
+        0.4375000000000935
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": false,
+      "archived_iterations": null
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/19/Y_certificate_selected",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.7439287208415758,
+        1.7500000000002136,
+        -0.4375,
+        0.4375
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.743928720841736,
+        1.750000000000374,
+        -0.4375000000000935,
+        0.4375000000000935
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": false,
+      "archived_iterations": null
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/20/Y_certificate_ladder/0",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -8.758487872779178,
+        22.76961906886146,
+        -5.517418714787111,
+        5.517418714787111
+      ],
+      "spectrum_relative_initial_domain": [
+        -9.283446030063939,
+        23.294577226146217,
+        -5.823644306536554,
+        5.823644306536554
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 504
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/cases/20/Y_certificate_selected",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -8.758487872779178,
+        22.76961906886146,
+        -5.517418714787111,
+        5.517418714787111
+      ],
+      "spectrum_relative_initial_domain": [
+        -9.283446030063939,
+        23.294577226146217,
+        -5.823644306536554,
+        5.823644306536554
+      ],
+      "spectrum_extrema_source": "archived Y spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 504
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/direct_regularized_full_MJ_certificates/0/certificate_ladder/0",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.1,
+        1.9841634726776225,
+        -0.5429308865115866,
+        0.5429308865115866
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.12341634726776225,
+        2.1597860771858395,
+        -0.5429308865115866,
+        0.5429308865115866
+      ],
+      "spectrum_extrema_source": "archived full regularized M J spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 24
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/direct_regularized_full_MJ_certificates/1/certificate_ladder/0",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.1398746680984071,
+        2.9451760640658806,
+        -1.2355663532945353,
+        1.2355663532945353
+      ],
+      "spectrum_relative_initial_domain": [
+        -0.7291050817615665,
+        3.53440647772904,
+        -1.2355663532945353,
+        1.2355663532945353
+      ],
+      "spectrum_extrema_source": "archived full regularized M J spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 48
+    },
+    {
+      "file": "tau_blend_active_block.json",
+      "pointer": "/direct_regularized_full_MJ_certificates/2/certificate_ladder/0",
+      "status": "initial grid changes",
+      "domain_order": [
+        "real_min",
+        "real_max",
+        "imag_min",
+        "imag_max"
+      ],
+      "initial_domain": [
+        -0.7861128087718976,
+        4.335489899352715,
+        -1.6839714482236106,
+        1.6839714482236106
+      ],
+      "spectrum_relative_initial_domain": [
+        -1.348888811521012,
+        4.89826590210183,
+        -1.6839714482236106,
+        1.6839714482236106
+      ],
+      "spectrum_extrema_source": "archived full regularized M J spectrum extrema",
+      "archived_certified": true,
+      "archived_iterations": 72
+    }
+  ]
+}

@@ -353,33 +353,32 @@ def test_envelope_iteration_predictor_is_monotone_and_marks_nonpredictive_rates(
     assert isinf(predicted_iterations_from_envelope(1.0, tol=1.0e-6))
 
 
-@pytest.mark.slow
-def test_regime_claim_smoke_reports_when_the_small_sample_is_not_separated(tmp_path) -> None:
-    """A small mixed-verdict sample either supports separation or reports its absence."""
-    report = run_breakdown_study(
-        BreakdownConfig(
-            nx=64,
-            m_values=(2,),
-            d0_kinds=("identity",),
-            analysis_dt_values=(2.0e-2, 2.0),
-            front_target_halfwidths=(0.25, 3.0),
-            n_angles=3,
-            fov_max_iters=4,
-            arnoldi_steps=4,
-            max_krylov_iters=400,
-            output_path=str(tmp_path / "pme_regime_smoke.json"),
+@pytest.mark.parametrize(
+    ("adequate", "investigate", "separates"),
+    [(3, None, False), (None, 12, False), (12, 3, False), (3, 12, True)],
+)
+def test_regime_claim_reports_when_iteration_cost_is_not_separated(adequate, investigate, separates):
+    """Distinguish empty groups and reversed counts without a data-dependent skip."""
+    rows = [
+        {
+            "verdict": verdict,
+            "m": 2,
+            "analysis_dt": 0.02,
+            "front_case": i,
+            "front_max_gradient": float(i),
+            "actual_gmres": {"iterations": count},
+        }
+        for i, (verdict, count) in enumerate(
+            [("adequate", adequate), ("investigate", investigate)]
         )
-    )
-    claim = report["regime_claim"]["adequate_vs_investigate"]
-    buckets = report["regime_claim"]["iteration_by_verdict"]
-
-    if buckets.get("adequate", {"count": 0})["count"] == 0:
-        pytest.skip("small sample did not produce an adequate verdict")
-    if buckets.get("investigate", {"count": 0})["count"] == 0:
-        pytest.skip("small sample did not produce an investigate verdict")
-    if not claim["supports_cost_separation"]:
-        pytest.skip("small sample does not support the regime-cost inequality")
-    assert buckets["investigate"]["median"] >= buckets["adequate"]["median"]
+        if count is not None
+    ]
+    claim = pme_breakdown._regime_claim(rows)
+    assert claim["adequate_vs_investigate"]["supports_cost_separation"] is separates
+    for row in rows:
+        bucket = claim["iteration_by_verdict"][row["verdict"]]
+        assert bucket["count"] == 1
+        assert bucket["median"] == row["actual_gmres"]["iterations"]
 
 
 @pytest.mark.slow

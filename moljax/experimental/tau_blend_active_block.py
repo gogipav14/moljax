@@ -122,9 +122,21 @@ def lemma1_iteration_bound(
     """Return the Lemma 1' bound only for exact inactive identity columns."""
     if np.any(blocks.E) or np.any(blocks.F):
         return None
+    if (
+        isinstance(polynomial_degree, (bool, np.bool_))
+        or not isinstance(polynomial_degree, (int, np.integer))
+        or polynomial_degree < 1
+    ):
+        return None
     factor = float(contour_modulus_bound)
-    combined = blocks.lemma1_constant * float(theorem_prefactor)
-    if factor < 0.0 or factor >= 1.0 or combined < 0.0 or target_tolerance <= 0.0:
+    prefactor = float(theorem_prefactor)
+    combined = blocks.lemma1_constant * prefactor
+    if not (
+        0.0 <= factor < 1.0
+        and math.isfinite(prefactor)
+        and 0.0 <= combined < math.inf
+        and 0.0 < target_tolerance < math.inf
+    ):
         return None
     if combined <= target_tolerance:
         active_iterations = 0
@@ -133,7 +145,7 @@ def lemma1_iteration_bound(
     else:
         active_iterations = int(polynomial_degree) * max(
             0,
-            math.ceil(math.log(target_tolerance / combined) / math.log(factor)),
+            math.ceil((math.log(target_tolerance) - math.log(combined)) / math.log(factor)),
         )
     return 1 + active_iterations
 
@@ -148,13 +160,27 @@ def unrestarted_gmres(
     stop: str = "primary",
     checkpoints: tuple[float, ...] = (),
 ) -> dict[str, Any]:
-    """Run the study's twice-reorthogonalized, unrestarted dense GMRES."""
+    """Run the study's twice-reorthogonalized, unrestarted dense GMRES.
+
+    Judge convergence using the measured relative residuals for the selected
+    stop rule. An invariant-subspace exit that meets the tolerance is
+    convergence. Otherwise it is a breakdown and reports the measured
+    residuals of the available candidate.
+    """
     if stop not in ("primary", "secondary", "both"):
         raise ValueError("stop must be 'primary', 'secondary' or 'both'")
     if stop != "primary" and secondary is None:
         raise ValueError("this stop rule needs a secondary residual")
+    def meets_tolerance(primary_ratio: float, secondary_ratio: float) -> bool:
+        return (stop == "secondary" or primary_ratio <= tolerance) and (
+            stop == "primary" or secondary_ratio <= tolerance
+        )
+
     matrix = np.asarray(operator)
     right_hand_side = np.asarray(rhs)
+    inputs = (matrix, right_hand_side) + (() if secondary is None else secondary)
+    if any(np.iscomplexobj(array) for array in inputs):
+        raise TypeError("unrestarted_gmres supports only real operators and right-hand sides")
     dimension = matrix.shape[0]
     beta = float(np.linalg.norm(right_hand_side))
     result: dict[str, Any] = {
@@ -166,11 +192,12 @@ def unrestarted_gmres(
     }
     if beta == 0.0:
         secondary_ratio = float(np.any(secondary[1])) if secondary is not None else 0.0
-        secondary_converged = secondary_ratio <= tolerance
+        converged = meets_tolerance(0.0, secondary_ratio)
         result.update(
             iterations_primary=0,
-            iterations_secondary=0 if secondary_converged else None,
-            breakdown=not secondary_converged,
+            iterations_secondary=0 if secondary_ratio <= tolerance else None,
+            converged=converged,
+            breakdown=not converged,
             x=np.zeros(dimension),
             primary_ratio=0.0,
             secondary_ratio=secondary_ratio,
@@ -193,6 +220,7 @@ def unrestarted_gmres(
     coefficients = np.zeros(0)
     primary_ratio = 1.0
     secondary_ratio = 1.0
+    completed = 0
     for column in range(max_iterations):
         vector = matrix @ basis[:, column]
         vector_norm = float(np.linalg.norm(vector))
@@ -217,17 +245,20 @@ def unrestarted_gmres(
             )
             hessenberg[row, column] = temporary
         radius = math.hypot(hessenberg[column, column], hessenberg[column + 1, column])
+        iteration = column + 1
+        result["iterations"] = iteration
         if radius == 0.0:
-            cosines[column], sines[column] = 1.0, 0.0
-        else:
-            cosines[column] = hessenberg[column, column] / radius
-            sines[column] = hessenberg[column + 1, column] / radius
+            # The singular column cannot extend the previous triangular solve.
+            result["breakdown"] = True
+            break
+        completed = iteration
+        cosines[column] = hessenberg[column, column] / radius
+        sines[column] = hessenberg[column + 1, column] / radius
         hessenberg[column, column] = radius
         hessenberg[column + 1, column] = 0.0
         rotated_rhs[column + 1] = -sines[column] * rotated_rhs[column]
         rotated_rhs[column] = cosines[column] * rotated_rhs[column]
         primary_ratio = abs(rotated_rhs[column + 1]) / beta
-        iteration = column + 1
         needs_solution = (
             secondary is not None or pending or breakdown or iteration == max_iterations
         )
@@ -262,11 +293,9 @@ def unrestarted_gmres(
             "both": result["iterations_primary"] is not None
             and result["iterations_secondary"] is not None,
         }[stop]
-        result["iterations"] = iteration
         if done or breakdown:
             result["breakdown"] = bool(breakdown)
             break
-    completed = result["iterations"]
     if coefficients.size != completed:
         coefficients = scipy.linalg.solve_triangular(
             hessenberg[:completed, :completed],
@@ -277,9 +306,13 @@ def unrestarted_gmres(
     result["primary_ratio"] = float(np.linalg.norm(right_hand_side - matrix @ solution) / beta)
     result["primary_ratio_estimate"] = float(primary_ratio)
     if secondary is not None:
-        result["secondary_ratio"] = float(
+        secondary_ratio = float(
             np.linalg.norm(secondary_rhs - secondary_operator @ solution) / secondary_norm
         )
+        result["secondary_ratio"] = secondary_ratio
+    result["converged"] = meets_tolerance(result["primary_ratio"], secondary_ratio)
+    if result["converged"]:
+        result["breakdown"] = False
     return result
 
 
@@ -301,7 +334,6 @@ def true_residual_gmres(
         secondary=(operator, rhs),
         stop="secondary",
     )
-    result["converged"] = bool(result["secondary_ratio"] <= tolerance)
     result["true_stop_count"] = result["iterations_secondary"]
     result["preconditioned_stop_count"] = result["iterations_primary"]
     return result

@@ -171,7 +171,7 @@ def build_pme_linearization(
     The returned action is ``P^-1 J`` from the shared conditioning adapter and
     ``rhs`` is exactly ``P^-1 (-R(u_prev))``.  This makes the experimental
     counted GMRES measurement use the same left-preconditioned linear system
-    as a Newton update, without relying on the core solver's budget counter.
+    as a Newton update. See ``NKStats.lin_iters`` for the core solver's statistic.
     """
     previous = interior_values(u_prev, grid)
     residual = make_backward_euler_residual(previous, grid, m, dt, epsilon)

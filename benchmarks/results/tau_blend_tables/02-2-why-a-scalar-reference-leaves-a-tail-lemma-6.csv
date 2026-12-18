@@ -1,0 +1,19 @@
+N,m,reference,lower bound,measured below 0.1
+512,2,max,304,322
+512,2,median,300,318
+512,2,geometric mean,294,312
+512,4,max,254,272
+512,4,median,251,268
+512,4,geometric mean,248,264
+512,8,max,203,224
+512,8,median,201,220
+512,8,geometric mean,198,216
+1024,2,max,638,666
+1024,2,median,634,658
+1024,2,geometric mean,628,650
+1024,4,max,522,554
+1024,4,median,519,548
+1024,4,geometric mean,516,540
+1024,8,max,417,454
+1024,8,median,415,446
+1024,8,geometric mean,412,438

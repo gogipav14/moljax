@@ -219,7 +219,12 @@ def pme_dst_tau_blend_preconditioner(
     active_relative: float = 1.0e-6,
     active_absolute: float = 1.0e-14,
 ) -> DSTTauBlendPreconditioner:
-    """Build an experimental input-weighted DST/tau blend at one PME state."""
+    """Build an experimental input-weighted DST/tau blend at one PME state.
+
+    References are quantiles of the active diffusivity. A single reference
+    uses the minimum active diffusivity, not the median, because its quantile
+    is zero. Increasing the number of references need not decrease GMRES work.
+    """
     require_x64("PME DST/tau-blend preconditioner")
     values = interior_values(u, grid)
     diffusivity = porous_medium_diffusivity(values, m, epsilon)
