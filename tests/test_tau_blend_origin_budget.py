@@ -80,7 +80,7 @@ def test_pme_archive_with_default_origin_budget(index, monkeypatch):
     )
     tolerance = 1.0e-6 if new.solver == "propack" else 1.0e-8
     assert new.converged == (
-        new.normal_residual_norm <= tolerance * new.squared_rayleigh_quotient
+        old["normal_residual_norm"] <= tolerance * old["squared_rayleigh_quotient"]
     )
     assert new.estimate == pytest.approx(old["estimate"], rel=1e-12, abs=1e-14)
     assert 0 < new.propack_operator_applications <= cap
