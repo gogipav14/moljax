@@ -7,17 +7,23 @@ import jax
 import pytest
 
 from benchmarks import gmres_basis_growth_gpu as gpu
+from moljax.core.grid import Grid2D
+from moljax.experimental.brusselator_conditioning import (
+    REGIMES,
+    _initial_state,
+    build_brusselator_system,
+)
 
-INITIAL_DIGESTS = {
+NUMPY_INITIAL_DIGESTS = {
     ("schnakenberg", 64): "ead14c85baef8bc998ca07407033a1e3c7583a33d97b46efb2c8f045ed6f145d",
     ("schnakenberg", 128): "f6c7165c62102be8521d134758ec1bc3d1b2cf24b3bf615576157e2f5636f742",
     ("gray_scott", 64): "78f8344e386137d05c4aa6a26c439ff8bed50aed6a64860ce86b6f2a991661f2",
     ("gray_scott", 128): "5b4b447c88ad5a2f5c01f6d53e2661ce06710adedca21ccc772517908efffcd8",
-    ("hopf", 64): "746ff46c26fe25ad4722e41f36613a3ed6256564f2bdc6aaca6ff89d9a5ae8ef",
-    ("hopf", 128): "cdf4498fb84cfb23649533e57c9689ff70dcede5a22d55812f3fb2426e95f318",
-    ("turing", 64): "65713ce59d791e928a624579c90ff92cd1d6064e1e3c0431989cb12a93a5883c",
-    ("turing", 128): "3a551c8386a42918cd3a9e81c61d805e83ac0b5ccad8068f5efc95d995aa0916",
 }
+STATE_CASES = tuple(NUMPY_INITIAL_DIGESTS) + tuple(
+    (system, n) for system in ("hopf", "turing") for n in (64, 128)
+)
+
 
 
 @pytest.fixture(autouse=True)
@@ -70,10 +76,21 @@ def test_counted_endpoint_and_observer(arm, index):
     assert counts["jvps"] > 0
 
 
-@pytest.mark.parametrize("system,n", INITIAL_DIGESTS)
+@pytest.mark.parametrize("system,n", STATE_CASES)
 def test_seed42_initial_state(system, n):
     config = next(c for c in gpu.CONFIGS if (c.system, c.n) == (system, n))
-    assert gpu.state_digest(gpu.Problem(config).initial_state(42)) == INITIAL_DIGESTS[system, n]
+    if system in REGIMES:
+        # Stage E's periodic Problem passes these arguments to the shared
+        # model and initial-state builders. Evaluate the reference on the
+        # same backend and JAX release because jax.random.normal is versioned.
+        regime = REGIMES[system]
+        length = regime.domain_length
+        grid = Grid2D.uniform(n, n, 0.0, length, 0.0, length)
+        model, _, _ = build_brusselator_system(regime, grid)
+        reference = gpu.state_digest(_initial_state(model, regime, 0.01, 42))
+    else:
+        reference = NUMPY_INITIAL_DIGESTS[system, n]
+    assert gpu.state_digest(gpu.Problem(config).initial_state(42)) == reference
 
 
 def test_missing_or_duplicate_source_anchor_raises():
