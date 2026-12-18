@@ -25,7 +25,8 @@ All notable changes to moljax are documented here.
 - **A PROPACK operator-product budget for the matrix-free estimator.**
   The singular-value estimator accepts an opt-in budget. The origin refinement
   defaults to 2,560 combined forward and adjoint products, including its
-  residual check, and abstains with an explicit reason on exhaustion.
+  residual check. On exhaustion, its callbacks apply no further product.
+  The estimator abstains with an explicit reason once PROPACK returns.
 - **Dense pseudospectral polynomial scaling and spectrum-relative grids.**
   The dense criterion exposes the polynomial scaling factor and an opt-in
   sampling domain that follows the scale of the spectrum.

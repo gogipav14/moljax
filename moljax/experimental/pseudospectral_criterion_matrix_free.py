@@ -101,12 +101,18 @@ class TargetedPseudospectralEstimate:
 
 
 class _PropackBudgetExhausted(RuntimeError):
-    """Stop the Fortran solver at the callback boundary before another product."""
+    """Report that the origin refinement used its operator-product budget.
+
+    PROPACK cannot be stopped from a callback. Once the budget is spent, its
+    callbacks return zero vectors without applying the operator and count the
+    denied callbacks. The estimator raises after PROPACK returns control.
+    """
 
     def __init__(self, forward: int, adjoint: int) -> None:
         super().__init__("PROPACK origin operator evaluation budget exhausted")
         self.operator_applications = forward + adjoint
         self.forward_adjoint_pairs = min(forward, adjoint)
+        self.denied_callbacks = 0
 
 
 def _normal_action(
@@ -206,15 +212,26 @@ def estimate_sigma_min_matrix_free(
     adjoint_applications = 0
     if refine_with_propack:
         budget_stop = None
+        zero_product = np.zeros(operator.n, dtype=np.complex128)
 
-        def admit_product() -> None:
-            nonlocal budget_stop
-            if (
+        def budget_reached() -> bool:
+            return (
                 propack_operator_budget is not None
                 and forward_applications + adjoint_applications >= propack_operator_budget
-            ):
+            )
+
+        def admit_product() -> bool:
+            nonlocal budget_stop
+            if not budget_reached():
+                return True
+            if budget_stop is None:
                 budget_stop = _PropackBudgetExhausted(forward_applications, adjoint_applications)
-                raise budget_stop
+            budget_stop.denied_callbacks += 1
+            return False
+
+        def require_residual_product() -> None:
+            if budget_reached():
+                raise _PropackBudgetExhausted(forward_applications, adjoint_applications)
 
         def record_norm_ratio(value: np.ndarray, result: np.ndarray) -> None:
             nonlocal shifted_norm_lower_bound
@@ -225,7 +242,6 @@ def estimate_sigma_min_matrix_free(
 
         def shifted_forward(vector: np.ndarray) -> np.ndarray:
             nonlocal forward_applications
-            admit_product()
             forward_applications += 1
             value = jnp.asarray(vector, dtype=jnp.complex128)
             result = complex(point) * value - operator.matvec(value)
@@ -235,7 +251,6 @@ def estimate_sigma_min_matrix_free(
 
         def shifted_adjoint(vector: np.ndarray) -> np.ndarray:
             nonlocal adjoint_applications
-            admit_product()
             adjoint_applications += 1
             value = jnp.asarray(vector, dtype=jnp.complex128)
             result = complex(point).conjugate() * value - operator.matvec_adjoint(value)
@@ -243,10 +258,16 @@ def estimate_sigma_min_matrix_free(
             record_norm_ratio(vector, result_array)
             return result_array
 
+        def budgeted_forward(vector: np.ndarray) -> np.ndarray:
+            return shifted_forward(vector) if admit_product() else zero_product
+
+        def budgeted_adjoint(vector: np.ndarray) -> np.ndarray:
+            return shifted_adjoint(vector) if admit_product() else zero_product
+
         shifted = scipy.sparse.linalg.LinearOperator(
             (operator.n, operator.n),
-            matvec=shifted_forward,
-            rmatvec=shifted_adjoint,
+            matvec=budgeted_forward,
+            rmatvec=budgeted_adjoint,
             dtype=np.complex128,
         )
         started = perf_counter()
@@ -269,18 +290,21 @@ def estimate_sigma_min_matrix_free(
         except _PropackBudgetExhausted:
             raise
         except (ValueError, np.linalg.LinAlgError, scipy.sparse.linalg.ArpackNoConvergence, SystemError) as exc:
-            # F2PY may surface an aborted callback as SystemError. Only turn
-            # that into a budget abstention if we actually denied a product.
+            # Treat a PROPACK error after a denied product as a budget abstention.
             if budget_stop is not None:
                 raise budget_stop from exc
             if isinstance(exc, SystemError):
                 raise
         else:
+            if budget_stop is not None:
+                raise budget_stop
             vector = np.asarray(right_adjoint.conjugate().T[:, 0], dtype=np.complex128)
             vector_norm = np.linalg.norm(vector)
             if np.isfinite(vector_norm) and vector_norm > 0.0:
                 vector /= vector_norm
+                require_residual_product()
                 forward = shifted_forward(vector)
+                require_residual_product()
                 normal = shifted_adjoint(forward)
                 estimate = float(np.linalg.norm(forward))
                 rayleigh = estimate * estimate

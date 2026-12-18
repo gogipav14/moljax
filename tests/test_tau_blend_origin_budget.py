@@ -10,6 +10,7 @@ import pytest
 
 from moljax.conditioning import LinearizedOperator
 from moljax.experimental.pseudospectral_criterion_matrix_free import (
+    _PropackBudgetExhausted,
     assess_targeted_pseudospectral_connectivity,
     estimate_sigma_min_matrix_free,
     matrix_free_ritz_values,
@@ -87,6 +88,7 @@ def test_pme_archive_with_default_origin_budget(index, monkeypatch):
     jax.clear_caches()
 
 
+@pytest.mark.filterwarnings("error::pytest.PytestUnraisableExceptionWarning")
 def test_default_origin_budget_abstains_on_large_nonnormal_operator():
     jax.config.update("jax_enable_x64", True)
     n = 4096
@@ -113,3 +115,28 @@ def test_default_origin_budget_abstains_on_large_nonnormal_operator():
     assert result.reason_code == "origin_refinement_budget_exhausted"
     assert result.origin_propack_operator_applications == 2560
     assert result.epsilon_zero_estimate is None
+
+
+
+@pytest.mark.filterwarnings("error::pytest.PytestUnraisableExceptionWarning")
+def test_small_propack_budget_counts_denials_without_applying_products() -> None:
+    jax.config.update("jax_enable_x64", True)
+    n = 40
+    matrix = jnp.eye(n) - jnp.eye(n, k=1)
+    applications = 0
+
+    def apply(action: jax.Array, vector: jax.Array) -> jax.Array:
+        nonlocal applications
+        applications += 1
+        return action @ vector
+
+    op = LinearizedOperator(
+        lambda v: apply(matrix, v), lambda v: apply(matrix.conj().T, v), n,
+    )
+    with pytest.raises(_PropackBudgetExhausted) as exc_info:
+        estimate_sigma_min_matrix_free(
+            op, 0j, operator_norm_scale=2.0, refine_with_propack=True, propack_operator_budget=6,
+        )
+    exhaustion = exc_info.value
+    assert exhaustion.operator_applications == applications <= 6
+    assert exhaustion.denied_callbacks > 0
