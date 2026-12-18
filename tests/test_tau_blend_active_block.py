@@ -15,6 +15,7 @@ import numpy as np
 import pytest
 
 from benchmarks import tau_blend_active_block as audit
+from benchmarks.tau_blend_benchmark_support import git_head
 from benchmarks.tau_blend_mask_analysis import (
     build_state,
     cfl_mask,
@@ -43,6 +44,7 @@ def test_pending_direct_refresh_preserves_other_evidence(
     # Put the copy into the pending state. The test then does not depend on
     # the state of the committed file.
     before = json.loads(source.read_text())
+    before["provenance"]["git_commit"] = git_head()
     direct = before["direct_regularized_full_MJ_certificates"]
     if exchange_rows:
         direct[0], direct[1] = direct[1], direct[0]
@@ -340,7 +342,9 @@ def test_null_preconditioned_rhs_is_not_true_residual_convergence() -> None:
 def test_resume_complete_checkpoint_does_not_write(tmp_path: Path, monkeypatch) -> None:
     source = Path(audit.__file__).parent / "results" / "tau_blend_active_block.json"
     output = tmp_path / source.name
-    original = source.read_bytes()
+    checkpoint = json.loads(source.read_text())
+    checkpoint["provenance"]["git_commit"] = git_head()
+    original = json.dumps(checkpoint).encode()
     output.write_bytes(original)
     monkeypatch.setattr(sys, "argv", ["tau_blend_active_block.py", "--resume", "--output", str(output)])
 
@@ -377,3 +381,53 @@ def test_unrestarted_dense_gmres_rejects_complex_inputs(which) -> None:
         secondary = (operator, rhs.astype(complex))
     with pytest.raises(TypeError, match="only real operators"):
         unrestarted_gmres(operator, rhs, 1e-8, 4, secondary=secondary)
+
+
+@pytest.mark.parametrize("difference", ["head", "configuration"])
+def test_resume_rejects_mismatched_checkpoint(tmp_path: Path, monkeypatch, difference) -> None:
+    source = Path(audit.__file__).parent / "results" / "tau_blend_active_block.json"
+    checkpoint = json.loads(source.read_text())
+    head = git_head()
+    checkpoint["provenance"]["git_commit"] = head
+    if difference == "head":
+        checkpoint["provenance"]["git_commit"] = "earlier-test-revision"
+        message = rf"repository head.*earlier-test-revision.*{head}"
+    else:
+        checkpoint["configuration"]["epsilon_samples"] = 5
+        message = r"configuration.*'epsilon_samples': 5.*'epsilon_samples': 6"
+
+    output = tmp_path / source.name
+    original = json.dumps(checkpoint)
+    output.write_text(original)
+    monkeypatch.setattr(sys, "argv", ["tau_blend_active_block.py", "--resume", "--output", str(output)])
+    with pytest.raises(ValueError, match=message):
+        audit.main()
+    assert output.read_text() == original
+
+
+def test_resume_appends_provenance_and_records_current_run(tmp_path: Path, monkeypatch) -> None:
+    source = Path(audit.__file__).parent / "results" / "tau_blend_active_block.json"
+    checkpoint = json.loads(source.read_text())
+    record = checkpoint["cases"].pop(0)
+    head = git_head()
+    previous = {"git_commit": head, "wall_seconds": 1.0}
+    earlier = {"git_commit": head, "wall_seconds": 2.0}
+    current = {"git_commit": head, "wall_seconds": 3.0}
+    checkpoint.update(provenance=previous, resumed_from=[earlier], schema="previous-schema")
+    output = tmp_path / source.name
+    output.write_text(json.dumps(checkpoint))
+    monkeypatch.setattr(
+        sys, "argv", [
+            "tau_blend_active_block.py", "--resume", "--skip-full",
+            "--nx", str(record["nx"]), "--m", str(record["m"]), "--method", record["method"],
+            "--output", str(output),
+        ],
+    )
+    monkeypatch.setattr(audit, "analyze_case", lambda *_: record)
+    monkeypatch.setattr(audit, "benchmark_provenance", lambda *_: current)
+    audit.main()
+    result = json.loads(output.read_text())
+    assert result["provenance"] == current
+    assert result["resumed_from"] == [earlier, previous]
+    assert result["schema"] == "tau_blend_active_block_v1"
+    assert result["cases"] == [*checkpoint["cases"], record]

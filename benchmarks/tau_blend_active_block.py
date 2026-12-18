@@ -25,7 +25,7 @@ REPOSITORY = Path(__file__).resolve().parents[1]
 if str(REPOSITORY) not in sys.path:
     sys.path.insert(0, str(REPOSITORY))
 
-from benchmarks.tau_blend_benchmark_support import benchmark_provenance, write_json
+from benchmarks.tau_blend_benchmark_support import benchmark_provenance, git_head, write_json
 from benchmarks.tau_blend_mask_analysis import (
     blend_matrix,
     build_state,
@@ -579,34 +579,11 @@ def main() -> None:
     rows: list[dict[str, Any]] = []
     full: list[dict[str, Any]] = []
     previous = {}
-    if args.resume and args.output.is_file():
+    resuming = args.resume and args.output.is_file()
+    if resuming:
         previous = json.loads(args.output.read_text())
         rows = previous.get("cases", [])
         full = previous.get("direct_regularized_full_MJ_certificates", [])
-    if args.refresh_full_selected:
-        if not args.resume or len(args.nx) != 1 or not full:
-            raise ValueError(
-                "--refresh-full-selected requires --resume, --nx N and a completed checkpoint"
-            )
-        index = next((i for i, row in enumerate(full) if row["nx"] == args.nx[0]), None)
-        if index is None:
-            raise ValueError(f"no direct certificate for N={args.nx[0]}")
-        selected = next(item for item in full[index]["certificate_ladder"] if item["certified"])
-        if selected.get("recomputation", {}).get("status") != "pending second-host recomputation":
-            raise ValueError("direct certificate is not pending second-host recomputation")
-        full[index] = refresh_full_protocol(full[index])
-        selected = next(item for item in full[index]["certificate_ladder"] if item["certified"])
-        selected["recomputation"] = {
-            "status": "recomputed",
-            "utc_date": datetime.now(timezone.utc).date().isoformat(),
-            **benchmark_provenance(__file__, selected["wall_seconds"]),
-            "host": "second host",
-        }
-        previous["certificate_recomputation"]["recomputed_ladder_entries"] += 1
-        previous["certificate_recomputation"].pop("pending_second_host", None)
-        write_json(args.output, _json_ready(previous))
-        return
-    completed = {(row["nx"], row["m"], row["method"]) for row in rows}
     configuration = {
         "grid_ladder": list(GRID_LADDER),
         "polynomial_degrees": list(DEGREES),
@@ -653,18 +630,68 @@ def main() -> None:
         ],
     }
 
-    def checkpoint() -> None:
+    resumed_from = None
+    if resuming:
+        recorded_provenance = previous.get("provenance", {})
+        recorded_head = recorded_provenance.get("git_commit")
+        current_head = git_head()
+        if recorded_head != current_head:
+            raise ValueError(
+                f"checkpoint repository head {recorded_head!r} differs from current {current_head!r}"
+            )
+        recorded_configuration = previous.get("configuration")
+        if recorded_configuration != configuration:
+            raise ValueError(
+                f"checkpoint configuration {recorded_configuration!r} differs from "
+                f"current {configuration!r}"
+            )
+        resumed_from = [*previous.get("resumed_from", []), recorded_provenance]
+
+    def write_checkpoint(**current_fields: Any) -> None:
         payload = {
+            **previous,
             "schema": "tau_blend_active_block_v1",
             "configuration": configuration,
             "provenance": benchmark_provenance(__file__, perf_counter() - started),
-            **previous,
-            "cases": rows,
-            "direct_regularized_full_MJ_certificates": full,
-            "decision_summary": decision_summary(rows),
-            "ordering_check": ordering_check(rows),
+            **current_fields,
         }
+        if resumed_from is not None:
+            payload["resumed_from"] = resumed_from
         write_json(args.output, _json_ready(payload))
+
+    if args.refresh_full_selected:
+        if not args.resume or len(args.nx) != 1 or not full:
+            raise ValueError(
+                "--refresh-full-selected requires --resume, --nx N and a completed checkpoint"
+            )
+        index = next((i for i, row in enumerate(full) if row["nx"] == args.nx[0]), None)
+        if index is None:
+            raise ValueError(f"no direct certificate for N={args.nx[0]}")
+        selected = next(item for item in full[index]["certificate_ladder"] if item["certified"])
+        if selected.get("recomputation", {}).get("status") != "pending second-host recomputation":
+            raise ValueError("direct certificate is not pending second-host recomputation")
+        full[index] = refresh_full_protocol(full[index])
+        selected = next(item for item in full[index]["certificate_ladder"] if item["certified"])
+        selected["recomputation"] = {
+            "status": "recomputed",
+            "utc_date": datetime.now(timezone.utc).date().isoformat(),
+            **benchmark_provenance(__file__, selected["wall_seconds"]),
+            "host": "second host",
+        }
+        previous["certificate_recomputation"]["recomputed_ladder_entries"] += 1
+        previous["certificate_recomputation"].pop("pending_second_host", None)
+        write_checkpoint()
+        return
+
+    completed = {(row["nx"], row["m"], row["method"]) for row in rows}
+
+    def checkpoint() -> None:
+        write_checkpoint(
+            cases=rows,
+            direct_regularized_full_MJ_certificates=full,
+            decision_summary=decision_summary(rows),
+            ordering_check=ordering_check(rows),
+        )
 
     if args.refresh_protocol:
         if not args.resume or not rows:
