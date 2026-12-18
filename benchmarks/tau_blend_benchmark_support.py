@@ -57,15 +57,22 @@ def blas_thread_provenance() -> dict[str, Any]:
     return {"status": "recorded" if libraries else "no_loaded_blas", "libraries": libraries}
 
 
-def benchmark_provenance(script: str | Path, wall_seconds: float) -> dict[str, Any]:
-    """Return the required environment, source, and timing provenance."""
-    script_path = Path(script).resolve()
+def package_versions() -> dict[str, str]:
+    """Return the interpreter and numerical package versions for provenance."""
     return {
         "python": sys.version,
         "jax": jax.__version__,
         "jaxlib": jaxlib.__version__,
         "numpy": np.__version__,
         "scipy": scipy.__version__,
+    }
+
+
+def benchmark_provenance(script: str | Path, wall_seconds: float) -> dict[str, Any]:
+    """Return the required environment, source, and timing provenance."""
+    script_path = Path(script).resolve()
+    return {
+        **package_versions(),
         "platform": platform.platform(),
         "backend": jax.default_backend(),
         "blas_threads": blas_thread_provenance(),
@@ -83,4 +90,11 @@ def write_json(path: str | Path, payload: dict[str, Any]) -> None:
     output.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
 
 
-__all__ = ["benchmark_provenance", "blas_thread_provenance", "git_head", "sha256_file", "write_json"]
+__all__ = [
+    "benchmark_provenance",
+    "blas_thread_provenance",
+    "git_head",
+    "package_versions",
+    "sha256_file",
+    "write_json",
+]
