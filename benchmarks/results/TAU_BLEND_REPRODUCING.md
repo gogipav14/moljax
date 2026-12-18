@@ -60,9 +60,6 @@ scale audits.
 | 3 | `python -m benchmarks.make_tau_blend_table_csvs` | Export every displayed table and its index. This keeps the displayed precision; source JSON has full precision. |
 | 3 | `python -m benchmarks.make_tau_blend_figures` | Draw the existing figures without re-solving, seconds to tens of seconds. |
 
-The archived runtime table CSV keeps its original column order and labels.
-New exports put the same-host ratio first and label the cross-host ratio.
-
 `benchmarks/tau_blend_benchmark_support.py` is an import-only provenance and
 JSON helper. It has no separate command or compute stage.
 

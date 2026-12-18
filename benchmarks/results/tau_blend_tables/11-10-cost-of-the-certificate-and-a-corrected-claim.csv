@@ -1,5 +1,5 @@
-m,Method,Archived denominator ratio,Same-host denominator ratio
-2,tau_blend,15.5,10.5
-4,tau_blend,59,50.4
-8,tau_blend,64.5,53.3
-8,frozen_mean,0.533,0.316
+m,Method,Same-host denominator ratio,Cross-host archived denominator ratio
+2,tau_blend,10.5,15.5
+4,tau_blend,50.4,59
+8,tau_blend,53.3,64.5
+8,frozen_mean,0.316,0.533

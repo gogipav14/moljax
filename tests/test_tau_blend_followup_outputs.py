@@ -30,28 +30,12 @@ def test_blas_provenance_records_actual_threadpools_without_paths(monkeypatch) -
     }
 
 
-def test_every_readme_table_csv_matches_the_archived_values(tmp_path: Path) -> None:
+def test_every_readme_table_csv_is_committed_and_current(tmp_path: Path) -> None:
     expected = list(tables(OUTPUT.read_text(encoding="utf-8")))
     assert write_csvs(OUTPUT, tmp_path) == len(expected) == 17
     committed = OUTPUT.parent / "tau_blend_tables"
     for filename in tmp_path.glob("*.csv"):
-        archived = committed / filename.name
-        if filename.name == "11-10-cost-of-the-certificate-and-a-corrected-claim.csv":
-            # Section 10 now leads with the same-host column. Its archived CSV
-            # keeps the original schema, but all four rows still match.
-            with archived.open(newline="", encoding="utf-8") as handle:
-                old_header, *old_rows = csv.reader(handle)
-            with filename.open(newline="", encoding="utf-8") as handle:
-                new_header, *new_rows = csv.reader(handle)
-            assert old_header == [
-                "m", "Method", "Archived denominator ratio", "Same-host denominator ratio",
-            ]
-            assert new_header == [
-                "m", "Method", "Same-host denominator ratio", "Cross-host archived denominator ratio",
-            ]
-            assert new_rows == [[m, method, same, cross] for m, method, cross, same in old_rows]
-        else:
-            assert filename.read_bytes() == archived.read_bytes()
+        assert filename.read_bytes() == (committed / filename.name).read_bytes()
     with (tmp_path / "index.csv").open(newline="", encoding="utf-8") as handle:
         index = list(csv.DictReader(handle))
     entry = next(r for r in index if r["README heading"] == "Direct certificates for the regularized operator")
