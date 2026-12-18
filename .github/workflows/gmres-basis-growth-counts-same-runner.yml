@@ -1,0 +1,152 @@
+name: GMRES basis growth same-runner CPU prediction counts
+
+on:
+  push:
+    branches: [experiment/gmres-basis-growth-gpu]
+    paths: [.github/workflows/gmres-basis-growth-counts-same-runner.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gmres-basis-growth-counts-same-runner-${{ github.ref }}
+
+env:
+  JAX_PLATFORMS: cpu
+  JAX_ENABLE_X64: 'true'
+  PYTHONDONTWRITEBYTECODE: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  TMPDIR: ${{ github.workspace }}/.wp3-tmp
+  MPLCONFIGDIR: ${{ github.workspace }}/.wp3-tmp/matplotlib
+
+jobs:
+  counts:
+    if: github.repository == 'GVourvachakis/moljax' && github.ref == 'refs/heads/experiment/gmres-basis-growth-gpu'
+    name: Counts ${{ matrix.index }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        index: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    env:
+      CONFIG_INDEX: ${{ matrix.index }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: mkdir -p "$TMPDIR"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.3'
+      - run: python -m pip --disable-pip-version-check install jax==0.12.1 jaxlib==0.12.1 numpy==2.5.5 scipy==1.18.1
+      - name: Prepare the arm command
+        shell: bash
+        run: |
+          cat > "$TMPDIR/count-arm" <<'SH'
+          set -euo pipefail
+          arm="$1"
+          limit_minutes="$2"
+          file="$TMPDIR/counts-$CONFIG_INDEX-$arm.json"
+          start=$SECONDS
+          rc=0
+          timeout --kill-after=5s "${limit_minutes}m" python -m benchmarks.gmres_basis_growth_gpu count \
+            --config "$CONFIG_INDEX" --arms "$arm" --seed 42 --output "$file" || rc=$?
+          if [[ -s "$file" ]]; then
+            python - "$file" "$((SECONDS-start))" <<'PY'
+          import json, sys
+          from pathlib import Path
+          path = Path(sys.argv[1])
+          data = json.loads(path.read_text())
+          wanted = {
+              "avx2", "fma", "avx512f", "avx512dq", "avx512bw", "avx512vl",
+              "avx512_vnni", "avx512_bf16", "avx512_fp16", "amx_tile",
+          }
+          flags = next(
+              line.partition(":")[2].split()
+              for line in Path("/proc/cpuinfo").read_text().splitlines()
+              if line.partition(":")[0].strip() == "flags"
+          )
+          for row in data["records"]:
+              row["runner_seconds"] = int(sys.argv[2])
+              row["runner_cpu_model"] = data["provenance"]["device"]
+              row["runner_isa"] = sorted(wanted.intersection(flags))
+          path.write_text(json.dumps(data, indent=2) + "\n")
+          PY
+          fi
+          if [[ "$rc" == 124 ]]; then
+            echo "$arm trajectory reached the $limit_minutes-minute limit"
+          fi
+          exit "$rc"
+          SH
+      - name: Count D1
+        if: always()
+        run: bash "$TMPDIR/count-arm" D1 75
+      - name: Count E
+        if: always()
+        run: bash "$TMPDIR/count-arm" E 75
+      - name: Count D0
+        if: always()
+        run: bash "$TMPDIR/count-arm" D0 195
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: counts-${{ matrix.index }}
+          path: ${{ env.TMPDIR }}/counts-${{ matrix.index }}-*.json
+          if-no-files-found: ignore
+          retention-days: 1
+
+  collect:
+    if: always() && github.repository == 'GVourvachakis/moljax' && github.ref == 'refs/heads/experiment/gmres-basis-growth-gpu'
+    needs: counts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p "$TMPDIR/results"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.3'
+      - run: python -m pip --disable-pip-version-check install jax==0.12.1 jaxlib==0.12.1 numpy==2.5.5 scipy==1.18.1
+      - uses: actions/download-artifact@v4
+        id: download
+        continue-on-error: true
+        with:
+          pattern: counts-*
+          path: ${{ env.TMPDIR }}/results
+          merge-multiple: true
+      - name: Collect counts and record unsuccessful jobs in one commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DOWNLOAD_OUTCOME: ${{ steps.download.outcome }}
+          COUNTS_OUTCOME: ${{ needs.counts.result }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs" > "$TMPDIR/jobs.json"
+          path=benchmarks/results/gmres_basis_growth_gpu/cpu_seed42_counts_same_runner.json
+          python -m benchmarks.gmres_basis_growth_gpu aggregate --layout same-runner \
+            --artifacts "$TMPDIR/results" --job-status "$TMPDIR/jobs.json" --output "$path" \
+            --commit "$GITHUB_SHA" --run-link "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          printf '%s  %s\n' \
+            ee0c3e7b78747fc91593797cf9a7ddcdbf4e5e5151e3e3feace10c76f3758c79 \
+            benchmarks/results/gmres_basis_growth_gpu/cpu_seed42_counts.json | sha256sum --check
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "$path"
+          git commit -m "bench: record same-runner seed-42 CPU counts for GPU predictions"
+          git push origin "HEAD:$GITHUB_REF"
+          git fetch origin "${GITHUB_REF#refs/heads/}"
+          read -r ahead behind < <(git rev-list --left-right --count HEAD...FETCH_HEAD)
+          test "$ahead $behind" = "0 0"
+          printf 'Count jobs %s, artifact download %s\n' "$COUNTS_OUTCOME" "$DOWNLOAD_OUTCOME"
+          test "$COUNTS_OUTCOME" = success
+          test "$DOWNLOAD_OUTCOME" = success
+          jq -e '.failures | length == 0' "$path"
