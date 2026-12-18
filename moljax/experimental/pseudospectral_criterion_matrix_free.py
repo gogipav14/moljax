@@ -59,6 +59,7 @@ class MatrixFreeSigmaMinResult:
     operator_applications: int
     elapsed_seconds: float
     propack_operator_applications: int = 0
+    shifted_norm_lower_bound: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -193,7 +194,9 @@ def estimate_sigma_min_matrix_free(
     if propack_operator_budget is not None and propack_operator_budget < 1:
         raise ValueError("propack_operator_budget must be positive")
 
-    shifted_scale = (operator_norm_scale + abs(complex(point))) ** 2
+    shifted_norm_scale = operator_norm_scale + abs(complex(point))
+    shifted_scale = shifted_norm_scale**2
+    shifted_norm_lower_bound = 0.0
     forward_applications = 0
     adjoint_applications = 0
     if refine_with_propack:
@@ -208,13 +211,22 @@ def estimate_sigma_min_matrix_free(
                 budget_stop = _PropackBudgetExhausted(forward_applications, adjoint_applications)
                 raise budget_stop
 
+        def record_norm_ratio(value: np.ndarray, result: np.ndarray) -> None:
+            nonlocal shifted_norm_lower_bound
+            value_norm = np.linalg.norm(value)
+            if value_norm > 0.0:
+                ratio = float(np.linalg.norm(result) / value_norm)
+                shifted_norm_lower_bound = max(shifted_norm_lower_bound, ratio)
+
         def shifted_forward(vector: np.ndarray) -> np.ndarray:
             nonlocal forward_applications
             admit_product()
             forward_applications += 1
             value = jnp.asarray(vector, dtype=jnp.complex128)
             result = complex(point) * value - operator.matvec(value)
-            return np.asarray(jax.block_until_ready(result), dtype=np.complex128)
+            result_array = np.asarray(jax.block_until_ready(result), dtype=np.complex128)
+            record_norm_ratio(vector, result_array)
+            return result_array
 
         def shifted_adjoint(vector: np.ndarray) -> np.ndarray:
             nonlocal adjoint_applications
@@ -222,7 +234,9 @@ def estimate_sigma_min_matrix_free(
             adjoint_applications += 1
             value = jnp.asarray(vector, dtype=jnp.complex128)
             result = complex(point).conjugate() * value - operator.matvec_adjoint(value)
-            return np.asarray(jax.block_until_ready(result), dtype=np.complex128)
+            result_array = np.asarray(jax.block_until_ready(result), dtype=np.complex128)
+            record_norm_ratio(vector, result_array)
+            return result_array
 
         shifted = scipy.sparse.linalg.LinearOperator(
             (operator.n, operator.n),
@@ -282,6 +296,7 @@ def estimate_sigma_min_matrix_free(
                     operator_applications=forward_applications + adjoint_applications,
                     elapsed_seconds=elapsed,
                     propack_operator_applications=forward_applications + adjoint_applications,
+                    shifted_norm_lower_bound=shifted_norm_lower_bound,
                 )
 
 
@@ -299,7 +314,9 @@ def estimate_sigma_min_matrix_free(
     hessenberg = coverage.hessenberg
     projection = np.asarray(hessenberg[: hessenberg.shape[1], :], dtype=np.complex128)
     projection = 0.5 * (projection + projection.conjugate().T)
-    _, eigenvectors = np.linalg.eigh(projection)
+    eigenvalues, eigenvectors = np.linalg.eigh(projection)
+    # The smallest Ritz value of I - B*B/s² bounds the largest singular value of B.
+    arnoldi_lower_bound = shifted_norm_scale * sqrt(max(1.0 - float(eigenvalues[0]), 0.0))
     coefficients = jnp.asarray(eigenvectors[:, -1], dtype=jnp.complex128)
     vector = basis[:, : hessenberg.shape[1]] @ coefficients
     vector = vector / jnp.linalg.norm(vector)
@@ -324,6 +341,7 @@ def estimate_sigma_min_matrix_free(
         operator_applications=2 * pairs + forward_applications + adjoint_applications,
         elapsed_seconds=elapsed,
         propack_operator_applications=forward_applications + adjoint_applications,
+        shifted_norm_lower_bound=max(shifted_norm_lower_bound, arnoldi_lower_bound),
     )
 
 
@@ -391,6 +409,13 @@ def _minimum_spanning_tree(points: np.ndarray) -> list[tuple[int, int]]:
 def _interval_upper(first: tuple[complex, float], second: tuple[complex, float]) -> float:
     distance = abs(second[0] - first[0])
     return max(first[1], second[1], 0.5 * (first[1] + second[1] + distance))
+
+
+def _check_norm_scale(scale: float, lower_bound: float, n: int, point: complex) -> None:
+    if lower_bound > scale * (1.0 + 8.0 * n * np.finfo(float).eps):
+        raise ValueError(
+            f"shifted norm scale {scale} is below lower bound {lower_bound} at point {point}"
+        )
 
 
 class _CachedSigmaEstimator:
@@ -468,6 +493,13 @@ class _CachedSigmaEstimator:
             refine_with_propack=refine_with_propack,
             propack_operator_budget=propack_operator_budget,
         )
+        if self.guard_rounding:
+            _check_norm_scale(
+                self.operator_norm_scale + abs(result.point),
+                result.shifted_norm_lower_bound,
+                self.operator.n,
+                result.point,
+            )
         self.cache[key] = result
         return result
 
@@ -578,8 +610,10 @@ def assess_targeted_pseudospectral_connectivity(
 
     ``certified`` can be true only when the supplied spectrum is complete,
     its points are exact eigenvalues, and ``epsilon_zero_lower_bound`` is a
-    trusted positive lower bound.  Omitting any of these runs the same search
-    as a provisional estimator and cannot prove connectivity. A connectivity
+    trusted positive lower bound. The certified path also requires
+    ``operator_norm_scale >= ‖A‖``. Existing operator products can reject a scale
+    they show is too small, but they cannot establish that the scale is valid.
+    Omitting a spectral prerequisite runs the search provisionally. A connectivity
     result does not bound a rate. The default origin budget is 2560 combined
     forward and adjoint products, including the final residual check. Set
     `origin_propack_operator_budget` to a positive integer to change the
@@ -605,7 +639,10 @@ def assess_targeted_pseudospectral_connectivity(
     started = perf_counter()
     adjoint_pairs = 0
     if prerequisite_complete:
-        mismatch = adjoint_identity(operator, jax.random.PRNGKey(seed), operator.n)
+        mismatch, lower_bound = adjoint_identity(
+            operator, jax.random.PRNGKey(seed), operator.n, return_norm_lower_bound=True,
+        )
+        _check_norm_scale(operator_norm_scale, lower_bound, operator.n, 0.0j)
         tolerance = 128.0 * np.finfo(float).eps * operator_norm_scale
         if not np.isfinite(mismatch) or mismatch > tolerance:
             raise ValueError("matrix-free adjoint failed the inner-product check")

@@ -225,3 +225,53 @@ def test_origin_propack_budget_abstains_on_nonnormal_operator() -> None:
     assert result.operator_applications == 3  # Includes the adjoint check.
     assert result.epsilon_zero_estimate is None
     assert not result.certified and not result.window_nonempty
+
+
+def test_certification_rejects_pavlovs_undersized_operator_scale() -> None:
+    matrix = jnp.array([[1.0, 1.0], [1.0, 1.0 + 2.0**-48]])
+    operator = LinearizedOperator(lambda v: matrix @ v, lambda v: matrix @ v, 2)
+    with pytest.raises(ValueError, match=r"scale 0\.001 .* lower bound .* point 0j"):
+        assess_targeted_pseudospectral_connectivity(
+            operator,
+            np.linalg.eigvalsh(np.asarray(matrix)),
+            spectrum_source="dense test spectrum",
+            spectrum_complete=True,
+            exact_spectrum_points=True,
+            epsilon_zero_lower_bound=2.0**-49,
+            arnoldi_steps=2,
+            operator_norm_scale=1.0e-3,
+        )
+
+
+@pytest.mark.parametrize("point", [0.0j, -0.5 + 0.25j])
+def test_norm_scale_at_dense_norm_keeps_guarded_path_value(point) -> None:
+    operator = _diagonal_operator([1.0, 0.5])
+    estimator = _CachedSigmaEstimator(
+        operator, arnoldi_steps=2, operator_norm_scale=1.0, seed=20261025,
+        maximum_evaluations=1, guard_rounding=True,
+    )
+    result = estimator.evaluate(point)
+    singular_values = np.linalg.svd(point * np.eye(2) - np.diag([1.0, 0.5]), compute_uv=False)
+    assert 0.0 < result.shifted_norm_lower_bound <= singular_values[0] * (1.0 + 4.0e-15)
+    assert estimator.path_value(result) >= singular_values[-1]
+    assert result.operator_applications == 6
+
+
+@pytest.mark.parametrize("refine_with_propack", [False, True])
+def test_shifted_norm_scale_is_checked_only_in_guarded_paths(refine_with_propack) -> None:
+    operator = _diagonal_operator([1.0, 0.5])
+    estimator = _CachedSigmaEstimator(
+        operator, arnoldi_steps=2, operator_norm_scale=0.1, seed=20261025,
+        maximum_evaluations=1, guard_rounding=False,
+    )
+    result = estimator.evaluate(0.0j, refine_with_propack=refine_with_propack)
+    assert result.shifted_norm_lower_bound > 0.1
+    assert (result.solver == "propack") == refine_with_propack
+    assert estimator.path_value(result) == result.estimate
+
+    guarded = _CachedSigmaEstimator(
+        operator, arnoldi_steps=2, operator_norm_scale=0.1, seed=20261025,
+        maximum_evaluations=1, guard_rounding=True,
+    )
+    with pytest.raises(ValueError, match=r"scale 0\.1 .* lower bound .* point 0j"):
+        guarded.evaluate(0.0j, refine_with_propack=refine_with_propack)
