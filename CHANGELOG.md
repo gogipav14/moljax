@@ -83,6 +83,13 @@ All notable changes to moljax are documented here.
   `inf`, not 4.5e15. The threshold is now `1e-14 * min(1, rho)`, with
   `rho` the spectral radius. For `rho >= 1` the threshold and the results
   do not change.
+- **A pure relative tolerance accepts a zero field.** With `atol = 0` and
+  a field that is zero, the error scale `atol + rtol*|y|` is zero, and
+  `scaled_error_norm` divided 0 by 0. The NaN error ratio rejected each
+  step: `u' = -u` from `u = 0` with `PIDParams(atol=0, rtol=0.01)` stopped
+  with `NON_FINITE_VALUES` and no accepted step. A zero error now has a
+  zero ratio. A nonzero error over a zero scale stays `inf`, and the
+  controller rejects the step. Other results do not change.
 
 ## [1.3.1] - 2026-11-18
 
