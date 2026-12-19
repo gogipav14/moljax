@@ -3,7 +3,7 @@ Newton-Krylov solver for implicit time stepping in MOL-JAX.
 
 This module provides a JIT-compatible Newton-Krylov solver using:
 - JVP-based matrix-free Jacobian-vector products
-- GMRES or BiCGSTAB for inner linear solves
+- GMRES for inner linear solves
 - Damping/backtracking line search for robustness
 - lax.while_loop for Newton iterations (JIT-friendly)
 

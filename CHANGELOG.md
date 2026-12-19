@@ -26,6 +26,12 @@ All notable changes to moljax are documented here.
 
 ### Fixed
 
+- **Documentation corrections.** The Neumann `flux` is `du/dx` in the +x
+  direction (`du/dy` in the +y direction), not the normal derivative. The
+  README example no longer sets `cfl_diffusion`, which the explicit CFL
+  step does not use. The eight-method entry says six of the eight exponents
+  change. The ETD2 module text names exponential Adams-Bashforth 2. The
+  Newton-Krylov module text names GMRES, the only inner solver in use.
 - **A float64 time no longer breaks a float32 model with a source term.**
   With x64 on, a right-hand side such as `t * jnp.ones_like(u)` gave a
   float64 result for a float32 state. The Newton start of the implicit
@@ -148,7 +154,8 @@ All notable changes to moljax are documented here.
 ### Changed
 
 - **The step sequence of every adaptive run changes**, because the
-  controller exponent changes for all eight methods. Results agree with the
+  controller exponent changes for six of the eight methods (CN and BDF2
+  keep the value 2). Results agree with the
   earlier ones within the tolerance of the controller, not bit for bit.
   The `order` argument of `pid_controller_dt`, `handle_rejected_step`,
   `propose_dt` and `propose_dt_imex` now means the power of h of the local
