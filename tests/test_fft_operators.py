@@ -383,6 +383,19 @@ class TestCFL:
         # Strictly below the real-axis formula, which ignores Im(lambda)
         assert dt_cfl < 2.0 / float(np.max(np.abs(lam)))
 
+    @pytest.mark.parametrize("D", [1e-16, 1e-20])
+    def test_explicit_cfl_small_spectral_radius(self, grid_128, D):
+        """A spectrum below 1e-14 gives a finite limit that scales as 1/D.
+
+        The fixed threshold |lambda| > 1e-14 removed all of the spectrum
+        when the spectral radius was below 1e-14, and the function
+        returned inf. The limit of D = 1 divided by D is the correct value.
+        """
+        dt_unit = exact_cfl_dt(DiffusionOperator(grid_128, 1.0), method='explicit', safety=1.0)
+        dt_small = exact_cfl_dt(DiffusionOperator(grid_128, D), method='explicit', safety=1.0)
+        assert np.isfinite(dt_small)
+        assert dt_small == pytest.approx(dt_unit / D, rel=1e-12)
+
     def test_exact_cfl_dt_rejects_unimplemented_methods(self, grid_128):
         """'imex' and 'etd' must raise, not return a fabricated constant.
 

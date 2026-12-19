@@ -76,6 +76,13 @@ All notable changes to moljax are documented here.
   remove only the modes where the symbol is exactly zero. The symbol
   functions give exactly zero for the constant mode, so the results on
   other grids do not change.
+- **`exact_cfl_dt` gives a finite limit for a spectrum below 1e-14.** The
+  function removed each eigenvalue with `|lambda| <= 1e-14` as a null
+  mode. When the spectral radius was below 1e-14, it removed all of the
+  spectrum and returned `inf`: `D = 1e-16` on a grid with `dx = 1` gave
+  `inf`, not 4.5e15. The threshold is now `1e-14 * min(1, rho)`, with
+  `rho` the spectral radius. For `rho >= 1` the threshold and the results
+  do not change.
 
 ## [1.3.1] - 2026-11-18
 
