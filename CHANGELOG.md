@@ -98,6 +98,14 @@ All notable changes to moljax are documented here.
   coefficient of a zero diagonal entry to zero and solves the nonsingular
   leading block, so the solve returns `x0`. Newton already rejected the
   NaN step in its line search. Other results do not change.
+- **The adaptive drivers try a step at `dt_min` before they stop.** After
+  a rejection, `adaptive_integrate` and `adaptive_integrate_imex` stopped
+  with `DT_TOO_SMALL` when the next proposal was at `dt_min`, before a
+  trial of that step. With `u' = u`, `t_end = 0.2`, `atol = 0.004`,
+  `rtol = 0` and `dt_min = 0.1`, a first step of 0.2 failed and the run
+  stopped, but a step of 0.1 passes. The drivers now stop only when the
+  rejected step itself was at `dt_min`. Runs that do not reach `dt_min`
+  do not change.
 
 ## [1.3.1] - 2026-11-18
 

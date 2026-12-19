@@ -1499,8 +1499,12 @@ def _build_adaptive_driver(model, method, max_steps, save_every, cfl_params, pid
                 # on a rejection (handle_rejected_step keeps prev_err_ratio
                 # and prevprev_err_ratio unchanged).
                 n_rejects = new_controller.consecutive_rejects
+                # Stop only when the rejected step was already at dt_min.
+                # A test on dt_reject stopped before a trial at dt_min: with
+                # dt_min = 0.1, a rejected step of 0.2 proposed 0.1 and the
+                # run stopped with DT_TOO_SMALL, but a step of 0.1 passes.
                 new_status = jnp.where(
-                    dt_reject <= pid_params.dt_min * 1.1,
+                    dt_clamped <= pid_params.dt_min * 1.1,
                     jnp.array(StatusCode.DT_TOO_SMALL, dtype=jnp.int32),
                     jnp.where(
                         n_rejects >= max_rejections_per_step,
@@ -2236,8 +2240,12 @@ def _build_adaptive_imex_driver(model, fft_cache, diffusivities, use_strang, max
                 # controller carries the consecutive_rejects counter that
                 # bounds the attempts spent on a single step.
                 n_rejects = new_controller.consecutive_rejects
+                # Stop only when the rejected step was already at dt_min.
+                # A test on dt_reject stopped before a trial at dt_min: with
+                # dt_min = 0.1, a rejected step of 0.2 proposed 0.1 and the
+                # run stopped with DT_TOO_SMALL, but a step of 0.1 passes.
                 new_status = jnp.where(
-                    dt_reject <= pid_params.dt_min * 1.1,
+                    dt_clamped <= pid_params.dt_min * 1.1,
                     jnp.array(StatusCode.DT_TOO_SMALL, dtype=jnp.int32),
                     jnp.where(
                         n_rejects >= max_rejections_per_step,

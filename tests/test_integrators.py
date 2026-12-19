@@ -1684,6 +1684,53 @@ class TestFirstAdaptiveStep:
             self._run(dt0, PIDParams(), method)
 
 
+class TestMinimumStepIsTried:
+    """A rejected step stops the run only when it was already at dt_min.
+
+    With u' = u, t_end = 0.2, atol = 0.004, rtol = 0 and dt_min = 0.1, a
+    first step of 0.2 fails and a step of 0.1 passes. The drivers stopped
+    with DT_TOO_SMALL after the rejection of 0.2, because the proposal was
+    at dt_min, and did not try 0.1.
+    """
+
+    def _run(self, method, dt0, pid):
+        from moljax.core.fft_solvers import create_fft_cache
+        grid = Grid1D.uniform(1, 0.0, 1.0)
+        model = MOLModel(
+            grid=grid,
+            bc_spec={'u': FieldBCSpec.periodic()},
+            params={'dtype': jnp.float64},
+            linear_ops=(),
+            nonlinear_ops=(NonlinearOp(name="growth", apply=lambda s, g, t, p: {
+                'u': s['u']}),)
+        )
+        y0 = {'u': jnp.ones(grid.nx_total)}
+        big = CFLParams(dt_max=1e30)
+        if method == "imex":
+            return adaptive_integrate_imex(
+                model, y0, 0.0, 0.2, dt0, create_fft_cache(grid), {'u': 0.0},
+                cfl_params=big, pid_params=pid)
+        return adaptive_integrate(
+            model, y0, 0.0, 0.2, dt0, method=method, cfl_params=big, pid_params=pid)
+
+    # The IMEX error estimate differs from the Euler estimate, so it needs a
+    # smaller atol to reject the step of 0.2.
+    @pytest.mark.parametrize("method,atol", [(IntegratorType.EULER, 0.004), ("imex", 0.001)])
+    def test_step_at_dt_min_is_tried_after_a_rejection(self, method, atol):
+        pid = PIDParams(atol=atol, rtol=0.0, dt_min=0.1)
+        result = self._run(method, 0.2, pid)
+        assert int(result.status) == StatusCode.SUCCESS
+        assert int(result.n_rejected) == 1
+        assert float(result.t_final) == pytest.approx(0.2)
+
+    @pytest.mark.parametrize("method", [IntegratorType.EULER, "imex"])
+    def test_rejection_at_dt_min_stops(self, method):
+        pid = PIDParams(atol=1e-6, rtol=0.0, dt_min=0.1)
+        result = self._run(method, 0.2, pid)
+        assert int(result.status) == StatusCode.DT_TOO_SMALL
+        assert int(result.n_accepted) == 0
+
+
 class TestPureRelativeTolerance:
     """atol = 0 with a zero field gives a zero error ratio, not NaN.
 
