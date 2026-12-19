@@ -798,6 +798,29 @@ class TestGmresComplexAndPrecision:
         assert float(jnp.linalg.norm(result.solution['u'] - jnp.linalg.solve(A, b))) < 1e-10
 
 
+class TestGmresBreakdownOnSingularSystem:
+    """A breakdown on an inconsistent singular system gives a finite iterate.
+
+    For A = diag(1, 0) and b = (0, 1), A b = 0, so the Krylov space stops
+    growing after one vector and the triangular factor has a zero diagonal.
+    The back substitution divided by zero, and the solve returned NaN. The
+    cycle now solves only the nonsingular leading block. The minimum of
+    norm(b - A x) on the Krylov space is then at x = x0.
+    """
+
+    def test_inconsistent_singular_system_gives_finite_iterate(self):
+        A = jnp.diag(jnp.array([1.0, 0.0]))
+        b = jnp.array([0.0, 1.0])
+        x, _ = _gmres_solve(lambda v: A @ v, b, jnp.zeros(2), tol=1e-6, max_iters=20)
+        np.testing.assert_array_equal(np.asarray(x), np.zeros(2))
+
+    def test_consistent_singular_system_is_unchanged(self):
+        A = jnp.diag(jnp.array([1.0, 0.0]))
+        b = jnp.array([1.0, 0.0])
+        x, _ = _gmres_solve(lambda v: A @ v, b, jnp.zeros(2), tol=1e-6, max_iters=20)
+        np.testing.assert_array_equal(np.asarray(x), np.array([1.0, 0.0]))
+
+
 class TestLineSearchDepth:
     """backtrack_step's lax.scan must stop evaluating candidates once one
     has been accepted, so its cost tracks where a solve happens to accept,

@@ -90,6 +90,14 @@ All notable changes to moljax are documented here.
   with `NON_FINITE_VALUES` and no accepted step. A zero error now has a
   zero ratio. A nonzero error over a zero scale stays `inf`, and the
   controller rejects the step. Other results do not change.
+- **GMRES gives a finite iterate after a breakdown on an inconsistent
+  singular system.** For `A = diag(1, 0)` and `b = (0, 1)`, `A b = 0`, so
+  the Krylov space stops after one vector and the triangular factor of
+  the cycle has a zero diagonal entry. The back substitution divided by
+  zero, and `_gmres_solve` returned `[nan, nan]`. The cycle now sets the
+  coefficient of a zero diagonal entry to zero and solves the nonsingular
+  leading block, so the solve returns `x0`. Newton already rejected the
+  NaN step in its line search. Other results do not change.
 
 ## [1.3.1] - 2026-11-18
 
