@@ -1,0 +1,56 @@
+{
+  "provenance": {
+    "allocator_settings": {
+      "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+    },
+    "backend": "cpu",
+    "base": "bb07377",
+    "commit": "6f743c16bd3a13829a8c68d3e992168b4685d80a",
+    "core_sha256": {
+      "moljax.core.newton_krylov": "ecb389a77f36e5fc01a181b4583026ec895249bf8d1de1810f2d0603fa0e63f7",
+      "moljax.core.stepping": "04dcb7ff26aa85f687db8f89efd0fcbb33e9fba4ae512d87fd9e39138da5413b"
+    },
+    "cpu_counts_sha256": null,
+    "device": "AMD Ryzen 7 5800H with Radeon Graphics",
+    "device_bytes_limit": null,
+    "protocol_sha256": "d933bee7b65eda27d20ce99f2d64fd56ecb3636bd904c9d92b6579d985b0723f",
+    "script_sha256": "13696d4cf97baa9248a7ff9287532a29cff619456f1364ab5909d648e2b8ee52",
+    "versions": {
+      "jax": "0.11.2",
+      "jaxlib": "0.11.2",
+      "numpy": "2.5.4",
+      "python": "3.12.3",
+      "scipy": "1.18.1"
+    },
+    "x64": true
+  },
+  "records": [
+    {
+      "accepted": 1462,
+      "arm": "D1",
+      "configuration": "schnakenberg_64_periodic_cn_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 21387,
+        "gmres_cycles": 23600,
+        "grown_cycles": 0,
+        "grown_iterations": 0,
+        "jvps": 1146438,
+        "lin_iters": 1099238,
+        "newton_iters": 23600,
+        "preconditioner_applies": 1170038,
+        "residual_evaluations": 59944
+      },
+      "endpoint_sha256": "1b07cbfc87591339748eb71929e669d54800619ee3b2110d3773b092daffa5d8",
+      "index": 0,
+      "initial_sha256": "ead14c85baef8bc998ca07407033a1e3c7583a33d97b46efb2c8f045ed6f145d",
+      "rejected": 945,
+      "seed": 42,
+      "size": 64,
+      "status": "SUCCESS",
+      "t_end": 100.0,
+      "t_final": 100.0
+    }
+  ],
+  "rehearsal": false,
+  "schema": 1
+}
