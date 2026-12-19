@@ -1,6 +1,6 @@
-# GMRES basis growth on a GPU: pre-registered protocol (v1)
+# GMRES basis growth on a GPU: pre-registered protocol (v1.1)
 
-**Status.** Version 1, 19 Dec 2026. Nothing is sealed yet.
+**Status.** Version 1.1, 19 Dec 2026. Nothing is sealed yet.
 - The script seals its predictions on the device, before the first timed trajectory.
 - Until then, every change is listed in the change log with its reason.
 - Items marked **[open]** carry a default that holds unless Pavlov chooses otherwise. The last section lists them.
@@ -49,7 +49,7 @@ Source: `benchmarks/results/gmres_basis_growth_gpu/cpu_seed42_counts_same_runner
 - **Exhausted corrections.** Under D1, the share of Newton corrections that end at the 50-iteration budget without meeting the GMRES tolerance is 91% (index 0), 83%, 87% and 73% (index 3).
 - **Runner seconds** are descriptive only: one run per arm, in the fixed order D1, E, D0, with compile time included. On Schnakenberg, E / D1 is 0.73–0.93 on identical work.
 
-**Table A2. Rounding branches at seed 42.** The distinct accepted / rejected outcomes recorded so far, from:
+**Table A2. Rounding branches at seed 42.** The distinct accepted / rejected outcomes recorded so far. The CN rows draw on all the sources below; the BDF2 rows on the two hosted counts files only. The sources:
 - Stage B and Stage E (`pc_m3_stage_b.json`, `pc_m3_stage_e.json` on `experiment/schnakenberg-nk`);
 - the per-arm hosted run 50343945820 (`cpu_seed42_counts.json`; JAX 0.11.2, one runner per arm);
 - Table A;
@@ -61,6 +61,10 @@ Source: `benchmarks/results/gmres_basis_growth_gpu/cpu_seed42_counts_same_runner
 | Schnakenberg 64² CN | D0 | 6,117 / 5,981; 6,293 / 6,171; 6,360 / 6,244 | 1.042 |
 | Schnakenberg 128² CN | D1 and E | 1,027 / 487; 1,028 / 488; 1,183 / 667; 1,196 / 681 | 1.240 |
 | Schnakenberg 128² CN | D0 | 5,851 / 5,727; 7,129 / 7,106 | 1.229 |
+| Schnakenberg 64² BDF2 | D1 and E | 1,454 / 918; 1,552 / 1,024 | 1.086 |
+| Schnakenberg 64² BDF2 | D0 | 7,579 / 7,554; 7,814 / 7,807 | 1.032 |
+| Schnakenberg 128² BDF2 | D1 and E | 986 / 436; 987 / 437; 990 / 441 | 1.006 |
+| Schnakenberg 128² BDF2 | D0 | 4,931 / 4,729; 5,017 / 4,822 | 1.019 |
 
 - **The package stack moves the branch.** On the laptop CPU (AMD Ryzen 7 5800H), index 0 D1 gives 1,462 / 945 with JAX 0.11.2 and 1,745 / 1,261 with JAX 0.12.1, from the same initial state.
 - **The host moves it too.** On the same 0.12.1 stack, Table A's runner gives 1,522 / 1,011.
@@ -104,7 +108,7 @@ All three arms are built through the same substitution path, so they differ only
   - Gray–Scott (Du 2e-5, Dv 1e-5, F 0.035, k 0.065, L 2.5, t_end 10000), Hopf (a 1.0, b 3.4) and Turing (a 1.0, b 1.8);
   - the Brusselator regimes come from `moljax.experimental.brusselator_conditioning`;
   - at 64² and 128².
-  - **[open]** 128² for the controls is new. The default keeps it: in the Table A run, each 128² control arm took 15–218 runner seconds.
+  - **[open]** 128² for the controls is new. The default keeps it: in the Table A run, each 128² control arm took 19–102 runner seconds.
 - **Shared settings:**
   - FFT diffusion preconditioner;
   - PIDParams with atol = rtol·0.01, and dt_max 5.0 for Gray–Scott, 1.0 otherwise;
@@ -116,7 +120,7 @@ All three arms are built through the same substitution path, so they differ only
   - Schnakenberg: steady state + 0.01·randn from `np.random.RandomState(seed)`;
   - Gray–Scott: its random initial fields from the same generator;
   - Hopf and Turing: `_initial_state(model, regime, 0.01, seed)`, which draws with `jax.random`.
-- **The Brusselator draw depends on the package stack.** At seed 42, all four Hopf and Turing initial digests differ between JAX 0.11.2 and 0.12.1. Within one stack they are identical on every CPU model recorded. The NumPy draws match on both stacks.
+- **The Brusselator draw depends on the package stack.** At seed 42, all four Hopf and Turing initial digests differ between the JAX 0.11.2 stack (NumPy 2.5.4) and the JAX 0.12.1 stack (NumPy 2.5.5). Within one stack they are identical on every CPU model recorded. The NumPy draws match on both stacks.
 - **So, for Hopf and Turing,** a realization is (seed, package stack). All arms of one run share it. The run records every initial digest.
 - **The alternative,** a NumPy-drawn Brusselator perturbation that does not depend on the stack, is Pavlov's choice. It would replace this paragraph and the Table A counts for those four configurations.
 - **Seed 42** gives the initial states of Table A.
@@ -270,7 +274,7 @@ python -m benchmarks.gmres_basis_growth_gpu run --work-dir <a new directory> --b
 ## Interpretation rules
 - **Count differences between devices.**
   - A trajectory can diverge at rounding level, so a CPU–GPU count difference is reported, not gated.
-  - On the CPU, Schnakenberg's CN outcomes at seed 42 span up to 25% in attempts across hosts and stacks (Table A2). The BDF2 configurations moved by at most one step in our runs, and the controls not at all.
+  - On the CPU, Schnakenberg's outcomes at seed 42 span up to 25% in attempts at CN, and up to 9% at BDF2 (64², restart 50), across hosts and stacks (Table A2). The controls did not move.
   - A GPU difference is read against Table A2 and against the spread over the GPU seeds.
 - **Divergence between paired arms.**
   - On one CPU host, E and D1 never diverged (Table A).
@@ -319,7 +323,7 @@ Each has a default, which holds unless Pavlov chooses otherwise.
 - **2026-12-19.** Version 1.
   - **Table A replaced.** v0's Table A mixed runs from different hosts. Arm ratios from different runners mix rounding branches: in the per-arm run, index 0 gave an E / D1 of 1.097 in Krylov iterations from two CPU models. Table A is now the same-runner run, and Table A2 records the branches.
   - **The counts file is `cpu_seed42_counts_same_runner.json`.** A non-rehearsal run refuses any other layout. `cpu_seed42_counts.json` stays as the per-arm, cross-host record.
-  - **The cross-host rule.** v0's "1.1–1.2% in our runs, and 4.4% on Pavlov's machine" quoted only the BDF2 difference between hosts. The CN spread, up to 25% in attempts, was already in the Stage E results. The interpretation rules now use Table A2.
+  - **The cross-host rule.** v0's "1.1–1.2% in our runs, and 4.4% on Pavlov's machine" rested on single BDF2 comparisons. The CN spread, up to 25% in attempts, was already in the Stage E results. The interpretation rules now use Table A2.
   - **HG2 on a diverged seed** is decided per Krylov iteration. Removed: "Two diverged seeds in the same direction are a real cost, not noise." Reason: the laptop base check and Table A2, before any GPU unit.
   - **Decision precedence** made explicit, as the script applies it. v0's rows 2 and 3 could both apply.
   - **The prediction model's direction** is no longer asserted, from the N = 16 rehearsal. The predictions are tested in two parts.
@@ -332,3 +336,8 @@ Each has a default, which holds unless Pavlov chooses otherwise.
     - The runtime estimate is updated from Table A's runner seconds.
     - "Running it" is added.
     - Open item 4 of v0 (re-pinning after #23) is removed: the branch base, bb07377, is the #23 merge.
+- **2026-12-19.** Version 1.1, before any GPU unit. Corrections to v1:
+  - **The 128² control times** now come from Table A's run (19–102 runner seconds). v1 quoted another run's step times (15–218 s).
+  - **Table A2 gains the BDF2 rows,** from the two hosted counts files.
+  - **The interpretation rule** no longer says that BDF2 moved by at most one step. At 64² BDF2, restart 50 moved by 8.6% in attempts between the two hosted runs, and the default by 3.2%.
+  - **The Brusselator digests** are attributed to the package stacks, not to JAX alone.
