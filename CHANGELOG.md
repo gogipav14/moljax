@@ -67,6 +67,15 @@ All notable changes to moljax are documented here.
   1D solver with a right side of 1e22 returned the residual history
   `[inf]` and `converged=True`. The two solvers now also require a finite
   residual. A finite result does not change.
+- **The Neumann Poisson solvers keep the small nonzero modes of a large
+  domain.** `solve_poisson_neumann_cell` and `solve_poisson_neumann_node`
+  removed each mode with `|lambda| < 1e-14` as a null mode. The lowest
+  nonzero eigenvalue is about `(pi/L)^2`, so a domain length `L` above
+  about 3e7 lost its lowest modes. With `N = 2` cells and `dx = 2e7`, the
+  solve of `[1, -1]` gave `[0, 0]`, not `[-2e14, 2e14]`. The solvers now
+  remove only the modes where the symbol is exactly zero. The symbol
+  functions give exactly zero for the constant mode, so the results on
+  other grids do not change.
 
 ## [1.3.1] - 2026-11-18
 
