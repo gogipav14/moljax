@@ -356,6 +356,21 @@ def test_resume_complete_checkpoint_does_not_write(tmp_path: Path, monkeypatch) 
     assert output.read_bytes() == original
 
 
+def test_resume_complete_checkpoint_at_another_head_raises(tmp_path: Path, monkeypatch) -> None:
+    source = Path(audit.__file__).parent / "results" / "tau_blend_active_block.json"
+    original = source.read_bytes()
+    recorded = json.loads(original)["provenance"]["git_commit"]
+    output = tmp_path / source.name
+    output.write_bytes(original)
+    monkeypatch.setattr(sys, "argv", ["tau_blend_active_block.py", "--resume", "--output", str(output)])
+
+    with pytest.raises(ValueError) as error:
+        audit.main()
+
+    assert str(error.value) == f"checkpoint repository head {recorded!r} differs from current {git_head()!r}"
+    assert output.read_bytes() == original
+
+
 @pytest.mark.parametrize(("degree", "prefactor"), [(0, 1.0), (-4, 1.0), (3, np.inf), (3.5, 1.0)])
 def test_lemma1_abstains_for_invalid_degree_or_prefactor(degree, prefactor) -> None:
     blocks = extract_active_block(np.eye(3), np.array([True, False, False]))

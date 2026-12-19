@@ -199,9 +199,14 @@ def estimate_sigma_min_matrix_free(
     squared estimate. It does not identify the smallest eigenvalue. This
     first-order residual test can reject an accurate estimate because the
     Rayleigh-quotient error at an isolated eigenvalue is second order in
-    the residual. The optional PROPACK operator
-    budget is a positive integer and counts forward and adjoint actions
-    together, including the final residual check. It is independent of
+    the residual. If the normal residual stalls near machine epsilon times
+    ``||B||**2``, Arnoldi's ``1e-8`` tolerance can keep ``converged`` false below
+    ``sigma_min / ||B|| ≈ 1.5e-4`` even with an accurate estimate.
+    The same rounding floor gives an approximate scale of ``1.5e-5`` for
+    PROPACK's default ``1e-6`` tolerance.
+    The optional PROPACK operator budget is a positive integer and counts
+    forward and adjoint actions together, including the final residual check.
+    It is independent of
     ``propack_max_iterations``, the PROPACK subspace limit (an integer of at
     least 3).
     """

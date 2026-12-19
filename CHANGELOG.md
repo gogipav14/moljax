@@ -37,8 +37,8 @@ All notable changes to moljax are documented here.
 ### Changed
 
 - **The experimental PME inexact Newton driver reports solve failures.**
-  Its result distinguishes unsuccessful inner solves and nonlinear steps from
-  successful convergence.
+  It raises on a failed inner solve or line search and records `status` in
+  the returned result.
 - **τ-blend active-block diagnostics validate their inputs.**
   Invalid matrix, mask and bound parameters are rejected or cause the
   bound to abstain.

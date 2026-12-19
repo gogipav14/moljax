@@ -14,7 +14,7 @@ counts without recording both counts.
 | 1 | `python benchmarks/tau_blend_mask_analysis.py` | Generate the PME states, masks and measured counts. Cost depends on the state and grid, especially at N = 1024. |
 | 2 | `python benchmarks/tau_blend_cfl_fidelity.py` | Check the backward-Euler runs with the selected masks and tolerances. This includes trajectories, not just single solves. |
 | 3 | `python benchmarks/tau_blend_lemma_checks.py` | Check the discrete identities and inequalities on both residual conventions. The archived job took about 2 minutes. |
-| 4 | `python benchmarks/tau_blend_active_block.py --resume` | Compute the active and regularized certificates. Use the script's output and case switches for new runs. The per-case estimate is capped at 4 hours. Resume is a no-op on a complete archive. |
+| 4 | `python benchmarks/tau_blend_active_block.py --resume` | Compute the active and regularized certificates. Use the script's output and case switches for new runs. The per-case estimate is capped at 4 hours. The committed archive records 3ef3a63, so at a later head `--resume` stops with a `ValueError` from the head check. To reproduce the archive, check out 3ef3a63. For a new run, use a new output file. |
 | 5 | `python benchmarks/tau_blend_reference_count.py` | Vary the number of references and assess the qualifying active blocks. The archive took about 5 minutes. |
 | 6 | `python benchmarks/tau_blend_cn_replay.py` | Do the bounded CN fidelity check. The archived invocation took about 2 seconds. |
 | 7 | `python benchmarks/tau_blend_reproducibility.py` | Compare the delivery and reproduction records. The archived job took about 2 minutes. |

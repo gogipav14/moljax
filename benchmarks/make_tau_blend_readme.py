@@ -1271,8 +1271,11 @@ Source: `pme_dst_tau_blend_pseudospectral_criterion.json`,
 `/records/*/actual_counted_gmres/iterations` [P8].
 
 The archived rerun at `{data["criterion_rerun"]["provenance"]["repository_head"][:7]}`
-predates the later dense-criterion changes listed in the benchmark's change record
-and preserves every legacy verdict. Legacy rate/predicted count to archived rerun:
+predates the later dense-criterion changes in `39ddcfa`, `6dad61f`, `47b5b3d`,
+`9473e1c`, `140ea7f`, `18f684d`, `b2f522c`, `6173dc5`, `b4eab85`, `9fd00aa`
+and `c8fdf4e`. The benchmark's change record also lists `61fa907`, `a7d6dae`
+and `c9c4a8e`, all of which precede the rerun. The archived rerun preserves every
+legacy verdict. Legacy rate/predicted count to archived rerun:
 {current_comparison}. Source: `{FILES['criterion_rerun']}`,
 `/provenance/repository_head` and `/records/*`, and `tau_blend_active_block.json`,
 `/configuration/certificate_changes`.
