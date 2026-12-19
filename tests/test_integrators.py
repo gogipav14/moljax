@@ -1684,5 +1684,98 @@ class TestFirstAdaptiveStep:
             self._run(dt0, PIDParams(), method)
 
 
+class TestMinimumStepIsTried:
+    """A rejected step stops the run only when it was already at dt_min.
+
+    With u' = u, t_end = 0.2, atol = 0.004, rtol = 0 and dt_min = 0.1, a
+    first step of 0.2 fails and a step of 0.1 passes. The drivers stopped
+    with DT_TOO_SMALL after the rejection of 0.2, because the proposal was
+    at dt_min, and did not try 0.1.
+    """
+
+    def _run(self, method, dt0, pid):
+        from moljax.core.fft_solvers import create_fft_cache
+        grid = Grid1D.uniform(1, 0.0, 1.0)
+        model = MOLModel(
+            grid=grid,
+            bc_spec={'u': FieldBCSpec.periodic()},
+            params={'dtype': jnp.float64},
+            linear_ops=(),
+            nonlinear_ops=(NonlinearOp(name="growth", apply=lambda s, g, t, p: {
+                'u': s['u']}),)
+        )
+        y0 = {'u': jnp.ones(grid.nx_total)}
+        big = CFLParams(dt_max=1e30)
+        if method == "imex":
+            return adaptive_integrate_imex(
+                model, y0, 0.0, 0.2, dt0, create_fft_cache(grid), {'u': 0.0},
+                cfl_params=big, pid_params=pid)
+        return adaptive_integrate(
+            model, y0, 0.0, 0.2, dt0, method=method, cfl_params=big, pid_params=pid)
+
+    # The IMEX error estimate differs from the Euler estimate, so it needs a
+    # smaller atol to reject the step of 0.2.
+    @pytest.mark.parametrize("method,atol", [(IntegratorType.EULER, 0.004), ("imex", 0.001)])
+    def test_step_at_dt_min_is_tried_after_a_rejection(self, method, atol):
+        pid = PIDParams(atol=atol, rtol=0.0, dt_min=0.1)
+        result = self._run(method, 0.2, pid)
+        assert int(result.status) == StatusCode.SUCCESS
+        assert int(result.n_rejected) == 1
+        assert float(result.t_final) == pytest.approx(0.2)
+
+    @pytest.mark.parametrize("method", [IntegratorType.EULER, "imex"])
+    def test_rejection_at_dt_min_stops(self, method):
+        pid = PIDParams(atol=1e-6, rtol=0.0, dt_min=0.1)
+        result = self._run(method, 0.2, pid)
+        assert int(result.status) == StatusCode.DT_TOO_SMALL
+        assert int(result.n_accepted) == 0
+
+
+class TestPureRelativeTolerance:
+    """atol = 0 with a zero field gives a zero error ratio, not NaN.
+
+    With atol = 0 and y = 0 the error scale atol + rtol*|y| is zero. A zero
+    error then gave 0/0 = NaN, and the drivers rejected each step and
+    stopped with NON_FINITE_VALUES, also for the exact solution u = 0.
+    """
+
+    def _model(self):
+        grid = Grid1D.uniform(4, 0.0, 1.0)
+        model = MOLModel(
+            grid=grid,
+            bc_spec={'u': FieldBCSpec.periodic()},
+            params={'dtype': jnp.float64},
+            linear_ops=(),
+            nonlinear_ops=(NonlinearOp(name="decay", apply=lambda s, g, t, p: {
+                'u': -s['u']}),)
+        )
+        return model, {'u': jnp.zeros(grid.nx_total)}
+
+    @pytest.mark.parametrize("method", [IntegratorType.RK4, "imex"])
+    def test_zero_field_with_atol_zero_succeeds(self, method):
+        from moljax.core.fft_solvers import create_fft_cache
+        model, y0 = self._model()
+        pid = PIDParams(atol=0.0, rtol=0.01)
+        big = CFLParams(dt_max=1e30)
+        if method == "imex":
+            result = adaptive_integrate_imex(
+                model, y0, 0.0, 1.0, 0.1, create_fft_cache(model.grid), {'u': 0.0},
+                cfl_params=big, pid_params=pid)
+        else:
+            result = adaptive_integrate(
+                model, y0, 0.0, 1.0, 0.1, method=method, cfl_params=big, pid_params=pid)
+        assert int(result.status) == StatusCode.SUCCESS
+        assert int(result.n_rejected) == 0
+        assert float(result.t_final) == pytest.approx(1.0)
+
+    def test_scaled_error_norm_with_zero_scale(self):
+        from moljax.core.state import scaled_error_norm
+        grid = Grid1D.uniform(2, 0.0, 1.0)
+        zero = {'u': jnp.zeros(grid.nx_total)}
+        assert float(scaled_error_norm(zero, zero, grid, 0.0, 0.01)) == 0.0
+        err = {'u': jnp.ones(grid.nx_total)}
+        assert float(scaled_error_norm(err, zero, grid, 0.0, 0.01)) == float('inf')
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

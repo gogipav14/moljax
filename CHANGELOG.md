@@ -59,6 +59,53 @@ All notable changes to moljax are documented here.
   `dt0` of -0.1 ran the clock backward and the run reported `SUCCESS`. The
   two drivers now clip the first step to `[dt_min, dt_max]`, and a `dt0`
   that is not positive and finite raises a `ValueError`.
+- **The Richardson solvers do not report convergence for an infinite
+  residual.** `richardson_iteration_varcoeff_1d` and
+  `richardson_iteration_varcoeff_2d` set `converged` from
+  `final_res <= rtol * max(res0, 1e-30)`. When the residual norm
+  overflowed, this test was `inf <= inf` and gave `True`. In float32 the
+  1D solver with a right side of 1e22 returned the residual history
+  `[inf]` and `converged=True`. The two solvers now also require a finite
+  residual. A finite result does not change.
+- **The Neumann Poisson solvers keep the small nonzero modes of a large
+  domain.** `solve_poisson_neumann_cell` and `solve_poisson_neumann_node`
+  removed each mode with `|lambda| < 1e-14` as a null mode. The lowest
+  nonzero eigenvalue is about `(pi/L)^2`, so a domain length `L` above
+  about 3e7 lost its lowest modes. With `N = 2` cells and `dx = 2e7`, the
+  solve of `[1, -1]` gave `[0, 0]`, not `[-2e14, 2e14]`. The solvers now
+  remove only the modes where the symbol is exactly zero. The symbol
+  functions give exactly zero for the constant mode, so the results on
+  other grids do not change.
+- **`exact_cfl_dt` gives a finite limit for a spectrum below 1e-14.** The
+  function removed each eigenvalue with `|lambda| <= 1e-14` as a null
+  mode. When the spectral radius was below 1e-14, it removed all of the
+  spectrum and returned `inf`: `D = 1e-16` on a grid with `dx = 1` gave
+  `inf`, not 4.5e15. The threshold is now `1e-14 * min(1, rho)`, with
+  `rho` the spectral radius. For `rho >= 1` the threshold and the results
+  do not change.
+- **A pure relative tolerance accepts a zero field.** With `atol = 0` and
+  a field that is zero, the error scale `atol + rtol*|y|` is zero, and
+  `scaled_error_norm` divided 0 by 0. The NaN error ratio rejected each
+  step: `u' = -u` from `u = 0` with `PIDParams(atol=0, rtol=0.01)` stopped
+  with `NON_FINITE_VALUES` and no accepted step. A zero error now has a
+  zero ratio. A nonzero error over a zero scale stays `inf`, and the
+  controller rejects the step. Other results do not change.
+- **GMRES gives a finite iterate after a breakdown on an inconsistent
+  singular system.** For `A = diag(1, 0)` and `b = (0, 1)`, `A b = 0`, so
+  the Krylov space stops after one vector and the triangular factor of
+  the cycle has a zero diagonal entry. The back substitution divided by
+  zero, and `_gmres_solve` returned `[nan, nan]`. The cycle now sets the
+  coefficient of a zero diagonal entry to zero and solves the nonsingular
+  leading block, so the solve returns `x0`. Newton already rejected the
+  NaN step in its line search. Other results do not change.
+- **The adaptive drivers try a step at `dt_min` before they stop.** After
+  a rejection, `adaptive_integrate` and `adaptive_integrate_imex` stopped
+  with `DT_TOO_SMALL` when the next proposal was at `dt_min`, before a
+  trial of that step. With `u' = u`, `t_end = 0.2`, `atol = 0.004`,
+  `rtol = 0` and `dt_min = 0.1`, a first step of 0.2 failed and the run
+  stopped, but a step of 0.1 passes. The drivers now stop only when the
+  rejected step itself was at `dt_min`. Runs that do not reach `dt_min`
+  do not change.
 
 ## [1.3.1] - 2026-11-18
 
