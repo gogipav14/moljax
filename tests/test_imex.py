@@ -368,7 +368,13 @@ class TestIMEXAdaptive:
         grid = Grid2D.uniform(16, 16, 0, 2.5, 0, 2.5, n_ghost=1)
         model, fft_cache, diffusivities = create_gray_scott_periodic_fft(grid)
 
-        state = model.create_initial_state(fill_values={'u': 1.0, 'v': 0.0})
+        # A state with u = 1 and v = 0 is a fixed point of the Gray-Scott
+        # reaction, so an identity driver would pass. Start from a state
+        # that moves.
+        state = model.create_initial_state(init_fns={
+            'u': lambda X, Y: 1.0 - 0.3 * jnp.sin(2 * jnp.pi * X / 2.5) * jnp.cos(2 * jnp.pi * Y / 2.5),
+            'v': lambda X, Y: 0.25 * jnp.cos(2 * jnp.pi * X / 2.5) ** 2,
+        })
 
         dt = 0.05
         n_steps = 10
@@ -390,6 +396,9 @@ class TestIMEXAdaptive:
         # Should match
         assert jnp.allclose(y_fixed['u'], y_manual['u'], atol=1e-10)
         assert jnp.allclose(y_fixed['v'], y_manual['v'], atol=1e-10)
+        # The state must have changed, or the comparison proves nothing.
+        assert float(jnp.max(jnp.abs(y_fixed['u'] - state['u']))) > 1e-3
+        assert float(jnp.max(jnp.abs(y_fixed['v'] - state['v']))) > 1e-3
 
 
 class TestIMEXSolutionBounds:
