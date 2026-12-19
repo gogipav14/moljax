@@ -309,3 +309,106 @@ def test_copy_results_never_overwrites(tmp_path):
         gpu.copy_results(files, destination)
     assert (destination / record.name).read_text() == "{}\n"
     assert record.read_text() == '{"different": true}\n'
+
+
+def compare_synthetic_pairs(index, arm, reference, pairs):
+    config = gpu.CONFIGS[index]
+    seeds = list(range(42, 42 + len(pairs)))
+    rows = []
+    for seed, (trial, baseline) in zip(seeds, pairs, strict=True):
+        for name, (seconds, iterations) in ((arm, trial), (reference, baseline)):
+            rows.append(gpu.unit(config, seed, name, 0) | {
+                "status": "SUCCESS", "t_final": 1.0, "t_end": 1.0,
+                "accepted": 1, "rejected": 0, "seconds": seconds,
+                "counts": dict.fromkeys(gpu.WORK, 0) | {"lin_iters": iterations},
+            })
+    plan = {"units": rows, "configurations": [{"index": index, "hypothesis_seeds": seeds}]}
+    ratios, hypotheses = gpu.comparisons(plan, rows)
+    label = f"{arm}/{reference}"
+    return [row for row in ratios if row["ratio"] == label], next(
+        row for row in hypotheses if row["ratio"] == label
+    )
+
+
+def test_hg2_identical_counts_use_wall_time():
+    (row,), hypothesis = compare_synthetic_pairs(0, "E", "D1", [((1.02, 100), (1.0, 100))])
+    assert row["counts_identical"]
+    assert row["deciding_value"] == row["value"] == 1.02
+    assert row["decided_by"] == "wall time"
+    assert hypothesis["hypothesis"] == "HG2"
+    assert hypothesis["median"] == 1.02
+
+
+def test_hg2_diverged_pair_uses_time_per_krylov_iteration():
+    (row,), hypothesis = compare_synthetic_pairs(0, "E", "D1", [((1.25, 125), (1.0, 100))])
+    assert not row["counts_identical"]
+    assert row["value"] == 1.25
+    assert row["deciding_value"] == row["time_per_krylov_iteration_ratio"] == 1.0
+    assert row["decided_by"] == "time per Krylov iteration"
+    assert hypothesis["median"] == 1.0
+
+
+@pytest.mark.parametrize(
+    "trial,wall_time_median,deciding_median,passing_pairs,status",
+    [((1.25, 125), 1.25, 1.0, 3, "pass"), ((1.0, 80), 1.0, 1.25, 0, "fail")],
+    ids=["wall-fails-per-iteration-passes", "wall-passes-per-iteration-fails"],
+)
+def test_hg2_status_uses_deciding_values(trial, wall_time_median, deciding_median, passing_pairs, status):
+    _, hypothesis = compare_synthetic_pairs(0, "E", "D1", [(trial, (1.0, 100))] * 3)
+    assert hypothesis["status"] == status
+    assert hypothesis["wall_time_median"] == wall_time_median
+    assert hypothesis["median"] == deciding_median
+    assert hypothesis["passing_pairs"] == passing_pairs
+    assert hypothesis["over_seeds"]["geometric_mean"] == pytest.approx(deciding_median)
+    assert hypothesis["wall_time_over_seeds"]["geometric_mean"] == pytest.approx(wall_time_median)
+
+
+def test_hg1_diverged_control_pair_uses_wall_time():
+    (row,), hypothesis = compare_synthetic_pairs(4, "E", "D0", [((1.25, 125), (1.0, 100))])
+    assert not row["counts_identical"]
+    assert row["time_per_krylov_iteration_ratio"] == 1.0
+    assert row["deciding_value"] == 1.25
+    assert row["decided_by"] == "wall time"
+    assert hypothesis["hypothesis"] == "HG1"
+    assert hypothesis["status"] == "fail"
+    assert "wall_time_median" not in hypothesis
+
+
+@pytest.mark.parametrize("seconds,status", [(0.99, "pass"), (1.0, "fail")])
+def test_hg0_keeps_strict_wall_time_rule(seconds, status):
+    (row,), hypothesis = compare_synthetic_pairs(0, "D1", "D0", [((seconds, 125), (1.0, 100))])
+    assert row["time_per_krylov_iteration_ratio"] < 1.0
+    assert row["deciding_value"] == seconds
+    assert row["decided_by"] == "wall time"
+    assert hypothesis["hypothesis"] == "HG0"
+    assert hypothesis["status"] == status
+    assert hypothesis["passing_pairs"] is None
+
+
+def test_hg2_reports_wall_time_and_diverged_pairs():
+    _, hypothesis = compare_synthetic_pairs(
+        0, "E", "D1", [((0.9, 100), (1.0, 100)), ((1.1, 110), (1.0, 100)), ((1.2, 120), (1.0, 100))]
+    )
+    assert hypothesis["complete"] == 3
+    assert hypothesis["identical_count_pairs"] == 1
+    assert hypothesis["diverged_pairs"] == 2
+    assert hypothesis["median"] == pytest.approx(1.0)
+    assert hypothesis["wall_time_median"] == 1.1
+    assert hypothesis["over_seeds"]["geometric_mean"] == pytest.approx(0.9 ** (1 / 3))
+    assert hypothesis["wall_time_over_seeds"]["geometric_mean"] == pytest.approx((0.9 * 1.1 * 1.2) ** (1 / 3))
+
+
+def test_hg2_zero_iterations_excludes_diverged_pair():
+    ratios, hypothesis = compare_synthetic_pairs(
+        0, "E", "D1", [((1.0, 100), (1.0, 100)), ((1.5, 0), (1.0, 100)), ((1.6, 100), (1.0, 0))]
+    )
+    for row in ratios[1:]:
+        assert row["time_per_krylov_iteration_ratio"] is None
+        assert row["deciding_value"] is None
+        assert row["exclusion_reason"] == "Zero Krylov iterations in at least one arm"
+    assert hypothesis["complete"] == 1
+    assert hypothesis["planned"] == 3
+    assert hypothesis["status"] == "not assessable"
+    assert hypothesis["passing_pairs"] == 1
+    assert hypothesis["diverged_pairs"] == 2
+    assert hypothesis["wall_time_median"] == 1.5

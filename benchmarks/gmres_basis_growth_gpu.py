@@ -923,7 +923,8 @@ def comparisons(plan, trajectory):
             ref_seeds = sorted(r["seed"] for r in planned)
             if not ref_seeds:
                 continue
-            values = []
+            deciding_values, wall_times = [], []
+            identical_pairs = 0
             for seed in ref_seeds:
                 a, b = by_key.get((idx, seed, arm)), by_key.get((idx, seed, ref))
                 if not a or not b or not complete(a) or not complete(b):
@@ -935,31 +936,48 @@ def comparisons(plan, trajectory):
                 deltas = {
                     k: int(np.sign((a | counts_a)[k] - (b | counts_b)[k])) for k in comparable
                 }
-                values.append(ratio)
-                ratios.append({
+                counts_identical = not any(deltas.values())
+                per_iteration = ratio * n_b / n_a if n_a and n_b else None
+                deciding_value, decided_by = ratio, "wall time"
+                if name == "HG2" and not counts_identical:
+                    deciding_value, decided_by = per_iteration, "time per Krylov iteration"
+                row = {
                     "index": idx, "configuration": config.id, "seed": seed, "ratio": f"{arm}/{ref}",
-                    "value": ratio, "time_per_krylov_iteration_ratio": ratio * n_b / n_a if n_a and n_b else None,
-                    "counts_identical": not any(deltas.values()), "count_difference_signs": deltas,
-                })
-            med = median(values) if values else None
-            passing = sum(r <= 1.05 for r in values)
+                    "value": ratio, "time_per_krylov_iteration_ratio": per_iteration,
+                    "counts_identical": counts_identical, "count_difference_signs": deltas,
+                    "deciding_value": deciding_value, "decided_by": decided_by,
+                }
+                if deciding_value is None:
+                    row["exclusion_reason"] = "Zero Krylov iterations in at least one arm"
+                else:
+                    deciding_values.append(deciding_value)
+                ratios.append(row)
+                wall_times.append(ratio)
+                identical_pairs += counts_identical
+            med = median(deciding_values) if deciding_values else None
+            passing = sum(r <= 1.05 for r in deciding_values)
             planned_count = 1 if name == "HG0" else len(item["hypothesis_seeds"])
             required = planned_count - 1
             if name == "HG0":
-                status = "not assessable" if not values else "pass" if values[0] < 1.0 else "fail"
-            elif not values or len(values) < required:
+                status = "not assessable" if not deciding_values else "pass" if deciding_values[0] < 1.0 else "fail"
+            elif not deciding_values or len(deciding_values) < required:
                 status = "not assessable"
             else:
                 status = "pass" if med <= 1.05 and passing >= required else "fail"
-            hypotheses.append({
+            hypothesis = {
                 "index": idx, "configuration": config.id, "hypothesis": name,
-                "ratio": f"{arm}/{ref}", "complete": len(values), "planned": planned_count,
+                "ratio": f"{arm}/{ref}", "complete": len(deciding_values), "planned": planned_count,
                 "median": med, "passing_pairs": passing if name in ("HG1", "HG2") else None,
-                "identical_count_pairs": sum(
-                    r["counts_identical"] for r in ratios if r["index"] == idx and r["ratio"] == f"{arm}/{ref}"
-                ),
-                "status": status if name else "descriptive", "over_seeds": bootstrap(values),
-            })
+                "identical_count_pairs": identical_pairs,
+                "status": status if name else "descriptive", "over_seeds": bootstrap(deciding_values),
+            }
+            if name == "HG2":
+                hypothesis.update(
+                    wall_time_median=median(wall_times) if wall_times else None,
+                    wall_time_over_seeds=bootstrap(wall_times),
+                    diverged_pairs=len(wall_times) - identical_pairs,
+                )
+            hypotheses.append(hypothesis)
     return ratios, hypotheses
 
 
