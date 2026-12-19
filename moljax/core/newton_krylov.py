@@ -646,6 +646,16 @@ def newton_krylov_solve(
     return NKResult(solution=solution, stats=stats)
 
 
+def _rhs_like(F: StateDict, y: StateDict) -> StateDict:
+    """Cast the right-hand side to the dtype of each field of the state.
+
+    A float64 time can widen the right-hand side of a float32 state. The
+    Newton residual and its Jacobian-vector product need the dtype of the
+    state. A right-hand side of the same dtype is unchanged.
+    """
+    return {name: field.astype(y[name].dtype) for name, field in F.items()}
+
+
 def create_implicit_residual(
     model: "MOLModel",
     y_old: StateDict,
@@ -673,14 +683,14 @@ def create_implicit_residual(
 
     if method == "be":
         def residual(y_new: StateDict) -> StateDict:
-            F_new = model.rhs(y_new, t_new)
+            F_new = _rhs_like(model.rhs(y_new, t_new), y_new)
             # R = y_new - y_old - dt * F(y_new)
             return tree_sub(tree_sub(y_new, y_old), tree_scale(F_new, dt))
     elif method == "cn":
-        F_old = model.rhs(y_old, t_old)
+        F_old = _rhs_like(model.rhs(y_old, t_old), y_old)
 
         def residual(y_new: StateDict) -> StateDict:
-            F_new = model.rhs(y_new, t_new)
+            F_new = _rhs_like(model.rhs(y_new, t_new), y_new)
             # R = y_new - y_old - dt/2 * (F_old + F_new)
             F_avg = tree_add(F_old, F_new)
             return tree_sub(tree_sub(y_new, y_old), tree_scale(F_avg, 0.5 * dt))
@@ -748,7 +758,7 @@ def create_bdf2_residual(
     beta = dt
 
     def residual(y_new: StateDict) -> StateDict:
-        F_new = model.rhs(y_new, t_new)
+        F_new = _rhs_like(model.rhs(y_new, t_new), y_new)
         # R = alpha0 * y_new + alpha1 * y_n + alpha2 * y_nm1 - beta * F(y_new)
         result = tree_scale(y_new, alpha0)
         result = tree_add(result, tree_scale(y_n, alpha1))

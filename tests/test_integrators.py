@@ -1684,5 +1684,73 @@ class TestFirstAdaptiveStep:
             self._run(dt0, PIDParams(), method)
 
 
+def clock_source_model(dtype=jnp.float32):
+    """u' = t from u(0) = 0, written as t * ones_like(u).
+
+    The product with the float64 time gives a float64 right-hand side for
+    a float32 state. The exact solution at t = 1 is 0.5.
+    """
+    grid = Grid1D.uniform(1, 0.0, 1.0)
+    op = NonlinearOp(
+        name="source",
+        apply=lambda s, g, t, p: {'u': t * jnp.ones_like(s['u'])}
+    )
+    model = MOLModel(
+        grid=grid,
+        bc_spec={'u': FieldBCSpec.periodic()},
+        params={'dtype': dtype},
+        linear_ops=(),
+        nonlinear_ops=(op,)
+    )
+    return model, {'u': jnp.zeros(grid.nx_total, dtype=dtype)}
+
+
+class TestFloat64TimeInFloat32Model:
+    """A float64 time in a float32 model must not break the cond branches.
+
+    The Newton start (explicit Euler predictor) and the Newton residual
+    took the float64 type of a right-hand side that uses t. The lax.cond
+    that guards the predictor then raised a TypeError, and the Jacobian-
+    vector product of the residual raised a TypeError too. Each
+    adaptive_integrate method traces the implicit branch, so RK4 failed
+    as well as BE. The state keeps its own dtype now. The implicit runs
+    check the dtype only: the default Newton tolerance is below float32
+    resolution, so an implicit run can stop early.
+    """
+
+    @pytest.mark.parametrize("method", [
+        IntegratorType.RK4, IntegratorType.BE, IntegratorType.CN, IntegratorType.BDF2
+    ])
+    def test_adaptive_runs_and_keeps_float32(self, method):
+        model, y0 = clock_source_model()
+        result = adaptive_integrate(
+            model, y0, 0.0, 1.0, 0.1, method=method,
+            cfl_params=CFLParams(dt_max=1e9)
+        )
+        assert result.y_final['u'].dtype == jnp.float32
+        assert jnp.all(jnp.isfinite(result.y_final['u']))
+
+    def test_adaptive_rk4_value(self):
+        model, y0 = clock_source_model()
+        result = adaptive_integrate(
+            model, y0, 0.0, 1.0, 0.1, method=IntegratorType.RK4,
+            cfl_params=CFLParams(dt_max=1e9)
+        )
+        assert float(result.y_final['u'][1]) == pytest.approx(0.5, abs=1e-5)
+
+    @pytest.mark.parametrize("method", [IntegratorType.RK4, IntegratorType.BE])
+    def test_fixed_step_runs_and_keeps_float32(self, method):
+        model, y0 = clock_source_model()
+        # The default Newton tolerance is below float32 resolution, so
+        # an implicit run can stop with NK_FAILED. That is a separate
+        # matter. This test checks the dtype only, and the RK4 value.
+        _, _, y_final, _ = integrate_fixed_dt(
+            model, y0, 0.0, 1.0, 0.1, method=method, return_status=True
+        )
+        assert y_final['u'].dtype == jnp.float32
+        if method == IntegratorType.RK4:
+            assert float(y_final['u'][1]) == pytest.approx(0.5, abs=1e-5)
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

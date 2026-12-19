@@ -26,6 +26,18 @@ All notable changes to moljax are documented here.
 
 ### Fixed
 
+- **A float64 time no longer breaks a float32 model with a source term.**
+  With x64 on, a right-hand side such as `t * jnp.ones_like(u)` gave a
+  float64 result for a float32 state. The Newton start of the implicit
+  steps raised `TypeError: cond branches must have equal output types`,
+  and the Newton residual raised a `TypeError` in the Jacobian-vector
+  product. `adaptive_integrate` (RK4 and the implicit methods, which share
+  one traced body) and `integrate_fixed_dt` were affected. The predictor
+  and the right-hand side in the residuals now take the dtype of the
+  state. A model with one dtype everywhere gives the same results as
+  before. `tests/test_integrators.py` covers `adaptive_integrate` and
+  `integrate_fixed_dt`.
+
 - **`phi2` and `phi3` stay correct for a stiff mode in single precision.**
   Above the series threshold the two functions divided by `z*z` and
   `z**3`. In float32 these powers overflow above `|z| = 1.8e19` and
