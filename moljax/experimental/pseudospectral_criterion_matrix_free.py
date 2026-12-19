@@ -31,6 +31,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 from math import sqrt
+from numbers import Integral
 from time import perf_counter
 
 import jax
@@ -164,6 +165,16 @@ def estimate_operator_norm(
     return estimate, 4 * power_steps, perf_counter() - started
 
 
+def _validate_propack_limit(
+    value: int | None, name: str, minimum: int, *, allow_none: bool = False
+) -> None:
+    if allow_none and value is None:
+        return
+    if isinstance(value, bool) or not isinstance(value, Integral) or value < minimum:
+        optional = " or None" if allow_none else ""
+        raise ValueError(f"{name} must be an integer of at least {minimum}{optional}")
+
+
 def estimate_sigma_min_matrix_free(
     operator: LinearizedOperator,
     point: complex,
@@ -189,8 +200,10 @@ def estimate_sigma_min_matrix_free(
     first-order residual test can reject an accurate estimate because the
     Rayleigh-quotient error at an isolated eigenvalue is second order in
     the residual. The optional PROPACK operator
-    budget counts forward and adjoint actions together, including the final
-    residual check. It is independent of SciPy's PROPACK subspace-size limit.
+    budget is a positive integer and counts forward and adjoint actions
+    together, including the final residual check. It is independent of
+    ``propack_max_iterations``, the PROPACK subspace limit (an integer of at
+    least 3).
     """
     require_x64("matrix-free pseudospectral sigma-min estimate")
     if not 1 <= arnoldi_steps <= operator.n:
@@ -199,11 +212,8 @@ def estimate_sigma_min_matrix_free(
         raise ValueError("operator_norm_scale must be positive and finite")
     if propack_tolerance <= 0.0:
         raise ValueError("propack_tolerance must be positive")
-    if propack_max_iterations < 1:
-        raise ValueError("propack_max_iterations must be positive")
-
-    if propack_operator_budget is not None and propack_operator_budget < 1:
-        raise ValueError("propack_operator_budget must be positive")
+    _validate_propack_limit(propack_max_iterations, "propack_max_iterations", 3)
+    _validate_propack_limit(propack_operator_budget, "propack_operator_budget", 1, allow_none=True)
 
     shifted_norm_scale = operator_norm_scale + abs(complex(point))
     shifted_scale = shifted_norm_scale**2
@@ -271,18 +281,15 @@ def estimate_sigma_min_matrix_free(
             dtype=np.complex128,
         )
         started = perf_counter()
-        # SciPy's PROPACK maxiter sets kmax, not the total number of callback
-        # products. Bound storage as well as products when a budget is given.
-        subspace_limit = propack_max_iterations
-        if propack_operator_budget is not None:
-            subspace_limit = min(subspace_limit, max(2, propack_operator_budget))
+        # PROPACK's subspace limit is independent of the product budget,
+        # which the callbacks and final residual check enforce.
         try:
             _, _, right_adjoint = scipy.sparse.linalg.svds(
                 shifted,
                 k=1,
                 which="SM",
                 tol=propack_tolerance,
-                maxiter=subspace_limit,
+                maxiter=int(propack_max_iterations),
                 solver="propack",
                 return_singular_vectors=True,
                 random_state=seed,
@@ -653,8 +660,9 @@ def assess_targeted_pseudospectral_connectivity(
     points = np.asarray(spectrum_points, dtype=np.complex128).ravel()
     if points.size == 0 or not np.all(np.isfinite(points)):
         raise ValueError("spectrum_points must be a nonempty finite sequence")
-    if origin_propack_operator_budget is not None and origin_propack_operator_budget < 1:
-        raise ValueError("origin_propack_operator_budget must be positive")
+    _validate_propack_limit(
+        origin_propack_operator_budget, "origin_propack_operator_budget", 1, allow_none=True,
+    )
     if maximum_sigma_min_evaluations < 1:
         raise ValueError("maximum_sigma_min_evaluations must be positive")
     if bisection_iterations < 1:

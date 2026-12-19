@@ -2,11 +2,15 @@
 
 import importlib
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import jax
 import jax.numpy as jnp
+import numpy as np
 import pytest
+import scipy.sparse.linalg
 
 from moljax.conditioning import LinearizedOperator
 from moljax.experimental.pseudospectral_criterion_matrix_free import (
@@ -140,3 +144,106 @@ def test_small_propack_budget_counts_denials_without_applying_products() -> None
     exhaustion = exc_info.value
     assert exhaustion.operator_applications == applications <= 6
     assert exhaustion.denied_callbacks > 0
+
+
+def _diagonal_operator() -> LinearizedOperator:
+    jax.config.update("jax_enable_x64", True)
+    entries = jnp.linspace(1.0, 2.0, 10)
+    return LinearizedOperator(lambda v: entries * v, lambda v: entries * v, entries.size)
+
+
+def test_propack_maxiter_is_independent_of_budget(monkeypatch) -> None:
+    seen = []
+
+    def spy(_operator, *, maxiter, **_kwargs):
+        seen.append(maxiter)
+        return None, None, np.eye(1, 10)
+
+    monkeypatch.setattr(scipy.sparse.linalg, "svds", spy)
+    estimate_sigma_min_matrix_free(
+        _diagonal_operator(), 0j, arnoldi_steps=2, operator_norm_scale=2,
+        refine_with_propack=True, propack_operator_budget=np.int64(2),
+        propack_max_iterations=np.int64(20),
+    )
+    assert seen == [20]
+
+
+@pytest.fixture
+def reject_native_propack(monkeypatch):
+    def unexpected_call(*args, **kwargs):
+        pytest.fail("invalid inputs reached the PROPACK call")
+
+    monkeypatch.setattr(scipy.sparse.linalg, "svds", unexpected_call)
+
+
+@pytest.mark.parametrize("budget", [np.nan, np.inf, -np.inf, 2.5, True, 0])
+@pytest.mark.parametrize("argument", ["propack_operator_budget", "origin_propack_operator_budget"])
+def test_propack_rejects_invalid_budget(budget, argument, reject_native_propack) -> None:
+    operator = _diagonal_operator()
+    with pytest.raises(ValueError, match=argument):
+        if argument == "propack_operator_budget":
+            estimate_sigma_min_matrix_free(
+                operator, 0j, arnoldi_steps=2, operator_norm_scale=2,
+                refine_with_propack=True, propack_operator_budget=budget,
+            )
+        else:
+            assess_targeted_pseudospectral_connectivity(
+                operator, [1.0], spectrum_source="diagonal fixture",
+                spectrum_complete=True, exact_spectrum_points=True,
+                arnoldi_steps=2, operator_norm_scale=2, origin_propack_operator_budget=budget,
+            )
+
+
+@pytest.mark.parametrize("limit", [2, 2.5, True])
+def test_propack_rejects_invalid_max_iterations(limit, reject_native_propack) -> None:
+    with pytest.raises(ValueError, match="propack_max_iterations"):
+        estimate_sigma_min_matrix_free(
+            _diagonal_operator(), 0j, arnoldi_steps=2, operator_norm_scale=2,
+            refine_with_propack=True, propack_max_iterations=limit,
+        )
+
+
+@pytest.mark.parametrize("budget", [1, 2, 3])
+def test_small_propack_budget_subprocess(budget) -> None:
+    script = """
+import sys
+import jax
+import jax.numpy as jnp
+import scipy.sparse.linalg
+from moljax.conditioning import LinearizedOperator
+from moljax.experimental.pseudospectral_criterion_matrix_free import (
+    _PropackBudgetExhausted, estimate_sigma_min_matrix_free,
+)
+
+native_svds = scipy.sparse.linalg.svds
+
+
+def checked_svds(operator, *, maxiter, **kwargs):
+    if maxiter != 2000:
+        raise AssertionError("smoke test requires the default independent subspace limit")
+    return native_svds(operator, maxiter=maxiter, **kwargs)
+
+
+scipy.sparse.linalg.svds = checked_svds
+jax.config.update("jax_enable_x64", True)
+budget = int(sys.argv[1])
+diagonal = jnp.linspace(1.0, 2.0, 10)
+operator = LinearizedOperator(lambda v: diagonal * v, lambda v: diagonal * v, diagonal.size)
+try:
+    result = estimate_sigma_min_matrix_free(
+        operator, 0j, arnoldi_steps=2, operator_norm_scale=2,
+        refine_with_propack=True, propack_operator_budget=budget,
+    )
+except _PropackBudgetExhausted as exc:
+    assert exc.operator_applications == budget
+    print("budget abstention")
+else:
+    assert result.propack_operator_applications <= budget
+    print("result")
+"""
+    run = subprocess.run(
+        [sys.executable, "-c", script, str(budget)], cwd=ROOT, capture_output=True, text=True,
+        timeout=30, check=False,
+    )
+    assert run.returncode == 0, (run.returncode, run.stdout, run.stderr)
+    assert run.stdout.strip() in {"budget abstention", "result"}

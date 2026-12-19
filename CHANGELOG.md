@@ -80,6 +80,10 @@ All notable changes to moljax are documented here.
   `phi_{n+1}(z) = (phi_n(z) - 1/n!) / z`, with one division by `z` for each
   level. The rounding error is the same where the old form was finite, and
   the float64 results change only at the level of rounding.
+- **PROPACK validates product budgets independently of its subspace limit.**
+  Non-integer budgets and booleans are rejected. A small positive budget
+  no longer shrinks the solver's subspace limit. The limit must be an
+  integer of at least 3, and the callbacks still enforce the product budget.
 - **The matrix-free pseudospectral guard rejects scales shown to be too small.**
   A scale of `1e-3` for the nearly rank-one matrix with rows `(1, 1)` and
   `(1, 1 + 2^-48)` could understate the rounding allowance or blame the
