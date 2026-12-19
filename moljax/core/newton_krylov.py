@@ -241,9 +241,18 @@ def _gmres_cycle(matvec, r0, x0, m: int, tol_abs):
         cond, body, (V0, H0, Q0, g0, jnp.array(0, dtype=jnp.int32)))
 
     # Solve the k-by-k triangular system; the unused part is the identity.
+    # A breakdown (h_next = 0) on an inconsistent singular system can give a
+    # zero diagonal entry, and the back substitution then divided by zero
+    # (A = diag(1, 0), b = (0, 1) gave NaN). The loop stops at the
+    # breakdown, so only the last used diagonal entry can be zero. Its
+    # coefficient is set to zero, and the cycle solves the nonsingular
+    # leading block.
     used = jnp.arange(m) < k
     R = jnp.where(used[:, None] & used[None, :], H[:m, :], jnp.eye(m, dtype=dtype))
-    y = jax.scipy.linalg.solve_triangular(R, jnp.where(used, g[:m], 0.0), lower=False)
+    zero_pivot = jnp.diagonal(R) == 0
+    R = jnp.where(jnp.diag(zero_pivot), jnp.eye(m, dtype=dtype), R)
+    rhs_y = jnp.where(used & ~zero_pivot, g[:m], 0.0)
+    y = jax.scipy.linalg.solve_triangular(R, rhs_y, lower=False)
     return x0 + y @ V[:m], k
 
 
