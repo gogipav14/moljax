@@ -651,9 +651,16 @@ def _rhs_like(F: StateDict, y: StateDict) -> StateDict:
 
     A float64 time can widen the right-hand side of a float32 state. The
     Newton residual and its Jacobian-vector product need the dtype of the
-    state. A right-hand side of the same dtype is unchanged.
+    state. A right-hand side of the same dtype is unchanged. A complex
+    right-hand side of a real state is not cast, because the cast removes
+    the imaginary part with no error message.
     """
-    return {name: field.astype(y[name].dtype) for name, field in F.items()}
+    return {
+        name: field
+        if jnp.iscomplexobj(field) and not jnp.iscomplexobj(y[name])
+        else field.astype(y[name].dtype)
+        for name, field in F.items()
+    }
 
 
 def create_implicit_residual(

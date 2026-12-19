@@ -1754,3 +1754,14 @@ class TestFloat64TimeInFloat32Model:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+
+def test_rhs_like_keeps_complex_rhs_of_real_state():
+    """The dtype cast does not remove an imaginary part with no message."""
+    from moljax.core.newton_krylov import _rhs_like
+
+    y = {"u": jnp.ones(3, dtype=jnp.float32)}
+    wide = {"u": jnp.ones(3, dtype=jnp.float64)}
+    cplx = {"u": jnp.ones(3, dtype=jnp.complex64) * (1.0 + 2.0j)}
+    assert _rhs_like(wide, y)["u"].dtype == jnp.float32
+    assert _rhs_like(cplx, y)["u"].dtype == jnp.complex64
