@@ -61,12 +61,19 @@ def static_cache_key(obj: Any, _depth: int = 0) -> Any:
     would miss the cache on every call, so those are walked field by field
     and keyed by their contents.
 
-    What cannot be keyed by value is keyed by identity: arrays (walking
+    What cannot be keyed by value is keyed by identity: JAX arrays (walking
     every element of an FFT cache would cost more than the compilation it
     saves), callables, and anything else that is neither a container nor
-    hashable. Scalars carry their Python type alongside their value
-    because the type is part of the trace: a np.float32 dt is strongly
-    typed and promotes differently from a Python float of the same value.
+    hashable. A JAX array is immutable, so its id is a sound key. A NumPy
+    array is mutable, and a write in place keeps its id. A NumPy array is
+    therefore keyed by its shape, its dtype and a hash of its bytes. This
+    costs one copy and one hash of the array on each call; moljax itself
+    keeps its arrays (FFT caches, grids) as JAX arrays, so only NumPy
+    arrays from the caller pay this cost.
+
+    Scalars carry their Python type alongside their value because the type
+    is part of the trace: a np.float32 dt is strongly typed and promotes
+    differently from a Python float of the same value.
 
     Keying by identity is sound here only because every cache entry holds
     a reference to the objects its key was built from, so an id in a live
@@ -81,7 +88,11 @@ def static_cache_key(obj: Any, _depth: int = 0) -> Any:
         return (type(obj).__name__, obj)
     if isinstance(obj, np.generic):
         return (type(obj).__name__, obj.item())
-    if isinstance(obj, (jax.Array, np.ndarray)):
+    if isinstance(obj, np.ndarray):
+        # A NumPy array is mutable: a write in place keeps its id. Key it by
+        # its content, so that a changed value misses the cache and retraces.
+        return ('ndarray', obj.shape, str(obj.dtype), hash(obj.tobytes()))
+    if isinstance(obj, jax.Array):
         return ('array', type(obj).__name__, id(obj), obj.shape, str(obj.dtype))
     if _depth < _CACHE_KEY_MAX_DEPTH:
         if isinstance(obj, dict):
@@ -914,8 +925,15 @@ def create_gray_scott_periodic_fft(
     # Add FFT cache to metadata
     metadata = dict(model.metadata)
     metadata['fft_cache'] = fft_cache
-    metadata['diffusivities'] = diffusivities
+    # A copy: the caller owns the returned dictionary and can change it.
+    metadata['diffusivities'] = dict(diffusivities)
     metadata['supports_fft'] = True
+    # The linear operators are exactly D * Laplacian, with D read from
+    # params['Du'] and params['Dv']. When the IMEX split uses these values,
+    # it can take the nonlinear part as its explicit part (see
+    # stepping._split_equals_model_diffusion).
+    metadata['linear_ops_are_fft_diffusion'] = True
+    metadata['fft_diffusion_params'] = {'u': 'Du', 'v': 'Dv'}
 
     # Create new model with updated metadata
     model_fft = MOLModel(
@@ -942,6 +960,26 @@ def create_schnakenberg_periodic_fft(
     """
     Create Schnakenberg model with periodic BCs and precomputed FFT cache.
 
+    Newton-Krylov settings. At the default gamma = 1000, the CN and BDF2
+    integrators with the FFT diffusion preconditioner need
+    NKParams(restart=max_krylov_iters), so that GMRES uses its budget in
+    one cycle without a restart. With the default NKParams (restart 20,
+    max_krylov_iters 50), about half of the adaptive step attempts at
+    64 x 64 and rtol 1e-4 are rejected, almost all of them because the
+    Newton-Krylov solve failed: the restarted cycles stagnate, and on the
+    20 failing states probed at 64 x 64 the field of values of the
+    preconditioned Newton operator encloses the origin. With
+    restart = max_krylov_iters = 50 (64 x 64 and 128 x 128, CN and BDF2,
+    rtol 1e-4 and 1e-6, CPU), 80-93% of these failures disappear, the
+    runs use 0.12-0.29 of the default JVPs, and the interior endpoints
+    agree with the default to 4.3e-11 relative. At 64 x 64 and rtol 1e-4,
+    the wall time is 0.40-0.67 (CN) and 0.22-0.38 (BDF2) of the default
+    on two CPUs. The cost: each iteration works on the complete allocated
+    basis (see NKParams), so systems whose solves converge within one
+    short cycle become slower. Gray-Scott and the Brusselator in its Hopf
+    and Turing regimes ran 1.3-2.3 times slower with the same step counts.
+    Use the setting for this model, not as a default.
+
     Returns:
         Tuple of (model, fft_cache, diffusivities)
     """
@@ -957,8 +995,15 @@ def create_schnakenberg_periodic_fft(
 
     metadata = dict(model.metadata)
     metadata['fft_cache'] = fft_cache
-    metadata['diffusivities'] = diffusivities
+    # A copy: the caller owns the returned dictionary and can change it.
+    metadata['diffusivities'] = dict(diffusivities)
     metadata['supports_fft'] = True
+    # The linear operators are exactly D * Laplacian, with D read from
+    # params['Du'] and params['Dv']. When the IMEX split uses these values,
+    # it can take the nonlinear part as its explicit part (see
+    # stepping._split_equals_model_diffusion).
+    metadata['linear_ops_are_fft_diffusion'] = True
+    metadata['fft_diffusion_params'] = {'u': 'Du', 'v': 'Dv'}
 
     model_fft = MOLModel(
         grid=model.grid,
@@ -998,8 +1043,15 @@ def create_brusselator_periodic_fft(
 
     metadata = dict(model.metadata)
     metadata['fft_cache'] = fft_cache
-    metadata['diffusivities'] = diffusivities
+    # A copy: the caller owns the returned dictionary and can change it.
+    metadata['diffusivities'] = dict(diffusivities)
     metadata['supports_fft'] = True
+    # The linear operators are exactly D * Laplacian, with D read from
+    # params['Du'] and params['Dv']. When the IMEX split uses these values,
+    # it can take the nonlinear part as its explicit part (see
+    # stepping._split_equals_model_diffusion).
+    metadata['linear_ops_are_fft_diffusion'] = True
+    metadata['fft_diffusion_params'] = {'u': 'Du', 'v': 'Dv'}
 
     model_fft = MOLModel(
         grid=model.grid,

@@ -36,6 +36,15 @@ from jax import lax
 # and |z| = 2 in single precision, chosen from the dtype's epsilon at
 # trace time. The functions accept complex z (advection eigenvalues);
 # fft_integrators imports them so there is a single implementation.
+#
+# Above the threshold, phi_2 and phi_3 use the recurrence
+# phi_{n+1}(z) = (phi_n(z) - 1/n!) / z, which divides by z one time for each
+# level. The equivalent quotient with z^2 or z^3 in the denominator
+# overflows for a stiff mode: in float32, z^3 is infinite above
+# |z| = 7e12 (phi_3 became 0) and z^2 above |z| = 1.8e19 (phi_3 became NaN
+# and phi_2 became 0). The recurrence has the same rounding error as the
+# quotient where the quotient is finite, and it stays correct while 1/|z|
+# is a normal number.
 
 _PHI_TAYLOR_TERMS = 16
 
@@ -78,11 +87,12 @@ def phi1(z: jnp.ndarray) -> jnp.ndarray:
 def phi2(z: jnp.ndarray) -> jnp.ndarray:
     """φ₂(z) = (exp(z) - 1 - z) / z², series below the precision-dependent radius.
 
-    See phi1 for why each branch uses a safe placeholder for z.
+    See phi1 for why each branch uses a safe placeholder for z, and the
+    note above phi1 for why the direct branch is the recurrence.
     """
     small = jnp.abs(z) < _phi_series_radius(z)
     safe_z = jnp.where(small, 1.0, z)
-    direct = (jnp.exp(safe_z) - 1.0 - safe_z) / (safe_z * safe_z)
+    direct = ((jnp.exp(safe_z) - 1.0) / safe_z - 1.0) / safe_z
     safe_z_series = jnp.where(small, z, 0.0)
     return jnp.where(small, _phi_taylor(safe_z_series, 2), direct)
 
@@ -91,11 +101,12 @@ def phi2(z: jnp.ndarray) -> jnp.ndarray:
 def phi3(z: jnp.ndarray) -> jnp.ndarray:
     """φ₃(z) = (exp(z) - 1 - z - z²/2) / z³, series below the precision-dependent radius.
 
-    See phi1 for why each branch uses a safe placeholder for z.
+    See phi1 for why each branch uses a safe placeholder for z, and the
+    note above phi1 for why the direct branch is the recurrence.
     """
     small = jnp.abs(z) < _phi_series_radius(z)
     safe_z = jnp.where(small, 1.0, z)
-    direct = (jnp.exp(safe_z) - 1.0 - safe_z - safe_z**2/2.0) / (safe_z**3)
+    direct = (((jnp.exp(safe_z) - 1.0) / safe_z - 1.0) / safe_z - 0.5) / safe_z
     safe_z_series = jnp.where(small, z, 0.0)
     return jnp.where(small, _phi_taylor(safe_z_series, 3), direct)
 

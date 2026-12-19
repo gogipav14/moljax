@@ -64,6 +64,13 @@ class NKParams(NamedTuple):
     still limits the subspace built in a single cycle instead of being
     silently widened back out to 20.
 
+    restart also sets the cost of each iteration: _gmres_cycle works on
+    its complete allocated basis of restart_used + 1 vectors in every
+    iteration, also when the solve stops early. A smaller restart is not
+    always cheaper overall, because a restarted cycle can stagnate when
+    the field of values of the preconditioned operator encloses the origin
+    (see create_schnakenberg_periodic_fft).
+
     max_backtrack = 0 means "no line search": the damped step
     x + damping * dx is applied unconditionally every Newton iteration,
     with no candidate ever checked against the Armijo-style decrease test.
@@ -113,11 +120,10 @@ class NKParams(NamedTuple):
 class NKStats(NamedTuple):
     """Newton-Krylov solver statistics.
 
-    lin_iters is the Krylov budget that was made available, newton_iters
-    times max_krylov_iters (the NKParams field, i.e. the total matvec
-    ceiling _gmres_solve enforces via its derived restart/maxiter pair,
-    not the restart/maxiter values themselves), not the iterations spent:
-    jax.scipy.sparse.linalg.gmres returns (x, info) with no count.
+    lin_iters is the number of Krylov iterations that the GMRES solves
+    used, summed over the Newton iterations (see _gmres_solve). It is at
+    most newton_iters times the budget of NKParams.max_krylov_iters, plus
+    less than one restart cycle for each Newton iteration.
     final_res_norm is the unweighted 2-norm of the residual at the
     returned solution and converged is final_res_norm < newton_tol.
     """
@@ -161,6 +167,86 @@ def _jvp_matvec(
     return jvp_result
 
 
+def _gmres_cycle(matvec, r0, x0, m: int, tol_abs):
+    """One GMRES cycle of at most m iterations that stops at the tolerance.
+
+    Arnoldi with classical Gram-Schmidt and one reorthogonalization pass
+    (CGS2), and Givens rotations, so the residual norm is known after each
+    iteration and the loop stops when it is at most tol_abs. Each pass
+    computes all projection coefficients from the same vector in one matrix
+    product and subtracts them in another. r0 is the residual b -
+    matvec(x0) of the start vector. The caller computes it, so the cycle
+    does not use an operator product for it. Returns (x, iterations).
+    r0 and x0 are flat vectors. They can be real or complex.
+
+    The inner products use the complex conjugate (V.conj() @ w), and the
+    Givens rotations are unitary. For a real dtype, the arithmetic is the
+    same as the real algorithm.
+    """
+    beta = jnp.linalg.norm(r0)
+    n = r0.shape[0]
+    dtype = r0.dtype
+    V0 = jnp.zeros((m + 1, n), dtype=dtype).at[0].set(r0 / jnp.where(beta > 0, beta, 1.0))
+    H0 = jnp.zeros((m + 1, m), dtype=dtype)
+    # The product of the Givens rotations so far. One matrix product then
+    # applies them to a new column. A loop of scalar updates for the same
+    # work costs more than the matrix-vector product on a GPU.
+    Q0 = jnp.eye(m + 1, dtype=dtype)
+    g0 = jnp.zeros((m + 1,), dtype=dtype).at[0].set(beta)
+    index = jnp.arange(m + 1)
+
+    def cond(state):
+        _, _, _, g, k = state
+        return jnp.logical_and(k < m, jnp.abs(g[k]) > tol_abs)
+
+    def body(state):
+        V, H, Q, g, k = state
+        w = matvec(V[k])
+        active = (index <= k).astype(dtype)
+        # Two Gram-Schmidt passes against the vectors built so far. The
+        # projection coefficient on v_i is <v_i, w> = conj(v_i) . w.
+        h = active * (V.conj() @ w)
+        w = w - h @ V
+        corr = active * (V.conj() @ w)
+        w = w - corr @ V
+        h = h + corr
+        h_next = jnp.linalg.norm(w)
+        h = h.at[k + 1].set(h_next)
+        V = V.at[k + 1].set(w / jnp.where(h_next > 0, h_next, 1.0))
+
+        # Apply the earlier Givens rotations to the new column. Row k + 1
+        # of Q is still the unit row, so h[k + 1] stays h_next.
+        h = Q @ h
+
+        # A unitary rotation G with rows (conj(c), s) and (-s, c) on the
+        # rows k, k + 1. a = h[k] is complex, d = h_next is real and not
+        # negative. With r = sqrt(|a|^2 + d^2), c = a / r and s = d / r,
+        # G maps (a, d) to (r, 0): conj(c) a + s d = (|a|^2 + d^2) / r = r
+        # and -s a + c d = (-d a + a d) / r = 0. G is unitary because
+        # |c|^2 + s^2 = 1 and conj(c) (-s) + s conj(c) = 0. For real
+        # values, conj(c) = c and G is the real Givens rotation.
+        a = h[k]
+        d = h_next
+        r = jnp.sqrt(jnp.real(a * jnp.conj(a)) + d * d)
+        r = jnp.where(r > 0, r, 1.0)
+        c, s_ = a / r, d / r
+        c_bar = jnp.conj(c)
+        h = h.at[k].set(c_bar * a + s_ * d).at[k + 1].set(0.0)
+        g = g.at[k + 1].set(-s_ * g[k]).at[k].set(c_bar * g[k])
+        row_k, row_next = Q[k], Q[k + 1]
+        Q = Q.at[k].set(c_bar * row_k + s_ * row_next).at[k + 1].set(-s_ * row_k + c * row_next)
+        return V, H.at[:, k].set(h), Q, g, k + 1
+
+    V, H, _, g, k = lax.while_loop(
+        cond, body, (V0, H0, Q0, g0, jnp.array(0, dtype=jnp.int32)))
+
+    # Solve the k-by-k triangular system; the unused part is the identity.
+    used = jnp.arange(m) < k
+    R = jnp.where(used[:, None] & used[None, :], H[:m, :], jnp.eye(m, dtype=dtype))
+    y = jax.scipy.linalg.solve_triangular(R, jnp.where(used, g[:m], 0.0), lower=False)
+    return x0 + y @ V[:m], k
+
+
 def _gmres_solve(
     matvec: Callable[[jnp.ndarray], jnp.ndarray],
     b: jnp.ndarray,
@@ -169,73 +255,76 @@ def _gmres_solve(
     max_iters: int,
     restart: int = 20,
     M: Callable[[jnp.ndarray], jnp.ndarray] | None = None
-) -> tuple[jnp.ndarray, int]:
+) -> tuple[jnp.ndarray, jnp.ndarray]:
     """
-    GMRES solver wrapper.
+    Restarted GMRES that stops at the tolerance and counts its iterations.
 
-    Uses jax.scipy.sparse.linalg.gmres if available.
-    Falls back to basic implementation if needed.
+    jax.scipy.sparse.linalg.gmres in its default ("batched") mode builds the
+    complete Krylov space of the restart size in each cycle, and it returns
+    no iteration count. A solve that needs two iterations then costs
+    ``restart`` matrix-vector products (measured: one Crank-Nicolson step on
+    a 128 x 128 Brusselator took 908 ms at restart 30 and 8.6 ms at restart
+    2). This solver stops inside a cycle when the residual estimate reaches
+    the tolerance. After each cycle, it calculates the true residual of the
+    iterate and stops only when the true residual reaches the tolerance.
+    The arithmetic is correct for real and complex systems.
 
     Args:
         matvec: Matrix-vector product function
         b: Right-hand side
         x0: Initial guess
-        tol: Convergence tolerance
-        max_iters: Total Krylov budget (NKParams.max_krylov_iters), not
-            gmres's own maxiter. gmres takes a Krylov subspace size
-            ("restart") and a cycle count ("maxiter") that rebuilds that
-            subspace from the previous cycle's result; passing max_iters
-            straight through as maxiter with restart left at its default
-            of 20 (the pre-fix behavior) made the true budget 20x
-            max_iters, with no way to cap the Krylov space itself below
-            20. This derives restart_used = min(max_iters, restart) and
-            maxiter = ceil(max_iters / restart_used), so
-            restart_used * maxiter never exceeds max_iters by more than
-            restart_used - 1 (see NKParams.max_krylov_iters).
+        tol: Relative tolerance: the solve stops when the (preconditioned)
+            residual 2-norm is at most tol times the 2-norm of the
+            (preconditioned) right-hand side, as gmres does with atol = 0.
+        max_iters: Total Krylov budget (NKParams.max_krylov_iters). The
+            cycle size is restart_used = min(max_iters, restart) and the
+            number of cycles is ceil(max_iters / restart_used), so the
+            budget is exceeded by fewer than restart_used products.
         restart: Requested Krylov subspace size per restart cycle, capped
             by max_iters (NKParams.restart).
         M: Optional left preconditioner
 
     Returns:
-        Tuple of (solution, max_iters). JAX's gmres returns (x, info) with
-        info always None, so no iteration count is available inside a
-        traced loop; the requested budget (max_iters, not
-        restart_used * maxiter) is returned in its place and summed into
-        NKStats.lin_iters.
+        Tuple of (solution, iterations). iterations is the number of Krylov
+        iterations that the solve used (one matrix-vector product each).
+        The solve also uses one product for the initial residual and one
+        product for the true residual after each cycle.
     """
-    try:
-        from jax.scipy.sparse.linalg import gmres
+    restart_used = max(1, min(max_iters, restart))
+    maxiter = -(-max_iters // restart_used)  # ceil(max_iters / restart_used)
 
-        # Total Krylov budget -> gmres's own (restart, maxiter) pair. See
-        # the max_iters docstring above and NKParams.max_krylov_iters.
-        restart_used = max(1, min(max_iters, restart))
-        maxiter = -(-max_iters // restart_used)  # ceil(max_iters / restart_used)
+    if M is not None:
+        # Left preconditioning: solve M^-1 A x = M^-1 b
+        def op(v):
+            return M(matvec(v))
+        rhs = M(b)
+    else:
+        op = matvec
+        rhs = b
 
-        # Wrap matvec in LinearOperator-like callable
-        def linear_op(v):
-            return matvec(v)
+    tol_abs = tol * jnp.linalg.norm(rhs)
 
-        # Apply preconditioner if provided
-        if M is not None:
-            # Left preconditioning: solve M^-1 A x = M^-1 b
-            def precond_matvec(v):
-                return M(matvec(v))
-            b_precond = M(b)
-            result, info = gmres(
-                precond_matvec, b_precond, x0=x0, tol=tol,
-                restart=restart_used, maxiter=maxiter
-            )
-        else:
-            result, info = gmres(
-                linear_op, b, x0=x0, tol=tol,
-                restart=restart_used, maxiter=maxiter
-            )
+    # The outer loop stops on the true residual norm(rhs - op(x)), not on
+    # the estimate |g[k]| of the cycle. In float32 the estimate can be far
+    # below the true residual. The residual vector of the returned iterate
+    # is also the start residual of the next cycle, so this test does not
+    # add an operator product. If the working precision cannot reach
+    # tol_abs, the loop stops at the cycle budget.
+    def cond(state):
+        _, _, res, _, cycle = state
+        return jnp.logical_and(cycle < maxiter, res > tol_abs)
 
-        return result, max_iters
+    def body(state):
+        x, r, _, iters, cycle = state
+        x, k = _gmres_cycle(op, r, x, restart_used, tol_abs)
+        r = rhs - op(x)
+        return x, r, jnp.linalg.norm(r), iters + k, cycle + 1
 
-    except ImportError:
-        # Fallback to BiCGSTAB
-        return _bicgstab_solve(matvec, b, x0, tol, max_iters, M)
+    r0 = rhs - op(x0)
+    init = (x0, r0, jnp.linalg.norm(r0), jnp.array(0, dtype=jnp.int32),
+            jnp.array(0, dtype=jnp.int32))
+    x, _, _, iters, _ = lax.while_loop(cond, body, init)
+    return x, iters
 
 
 def _bicgstab_solve(

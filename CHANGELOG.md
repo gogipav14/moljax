@@ -4,6 +4,219 @@ All notable changes to moljax are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- **`numerical_range` compiles its support computation once per call.**
+  Each angle and restart of a call compiled its own
+  `jit(_lobpcg_standard_callable)`, so a repeated call with eight angles
+  and three restarts compiled 24 executables. A call now builds one jitted
+  kernel that takes the angle, the restart and the operator key as
+  arguments, and the same repeated call compiles one. The kernel is not
+  kept between calls: a kernel cached across calls keeps the arrays of the
+  operator it was traced with, so an operator whose matrix is replaced
+  would get the supports of the old matrix. On an 8 x 8 Grcar matrix the
+  supports and the enclosing disk agree with the earlier results to
+  rounding (at most 3.4e-16 relative). The boundary points move only along
+  their supporting lines, by up to 1.4e-8; against a dense eigensolver
+  their error along these lines is at most 1.7e-8 before and 3.4e-9 now,
+  so both are at the accuracy of the LOBPCG eigenvectors.
+  `tests/test_field_of_values.py` checks the compilations per call, a
+  changed operator against a fresh object and the dense numerical radius,
+  and two operators used in turn.
+
+### Fixed
+
+- **`phi2` and `phi3` stay correct for a stiff mode in single precision.**
+  Above the series threshold the two functions divided by `z*z` and
+  `z**3`. In float32 these powers overflow above `|z| = 1.8e19` and
+  `|z| = 7e12`: `phi3` returned 0 at `z = -1e13` (the value is 5e-14) and
+  NaN at `z = -1e20`, and `phi2` returned 0 at `z = -1e20`. ETD2 and ETDRK4
+  use these functions. The two functions now use the recurrence
+  `phi_{n+1}(z) = (phi_n(z) - 1/n!) / z`, with one division by `z` for each
+  level. The rounding error is the same where the old form was finite, and
+  the float64 results change only at the level of rounding.
+- **A NumPy parameter that changes in place does not give the old compiled
+  result.** The driver cache keyed a NumPy array by its id, shape and
+  dtype. A write in place keeps the id, so `u' = source` with `source`
+  changed from 1 to 2 gave 1.0 after one Euler step of `dt = 1`, not 2.0.
+  `static_cache_key` now keys a NumPy array by its shape, its dtype and a
+  hash of its bytes. A JAX array is immutable and keeps its id key.
+- **A 2D boundary value of an unsupported shape raises a `ValueError`.**
+  A 2D Dirichlet value or Neumann flux must be a scalar or a dict of
+  edges. An array of a different shape became zero boundary data with no
+  message: the value `ones_like(X)` on an interior of 1 gave a ghost value
+  of -1, not 1. Such an array now raises a `ValueError`.
+- **The IMEX FFT solves skip diffusion only for `D = 0`.** The solves
+  skipped a field when `D <= 1e-14`, an absolute test that ignores the grid
+  spacing. With `Du = 1e-14` and `dx = dy = 1e-7` (`D/dx^2 = 1`), one IMEX
+  Euler step of `dt = 1` gave 1.0, not 0.2, and IMEX Strang gave 1.0, not
+  0.0183156. The four FFT solves and the IMEX split validation now test
+  `D > 0`. A negative `D` still skips, as before.
+- **The first adaptive step obeys `dt_min` and `dt_max`, and `dt0` must be
+  positive.** `adaptive_integrate` and `adaptive_integrate_imex` took the
+  first step from `dt0` and the CFL limit only. With `u' = 1`,
+  `dt0 = 0.5` and `PIDParams(dt_max=0.1)`, the first step was 0.5. A
+  `dt0` of -0.1 ran the clock backward and the run reported `SUCCESS`. The
+  two drivers now clip the first step to `[dt_min, dt_max]`, and a `dt0`
+  that is not positive and finite raises a `ValueError`.
+
+## [1.3.1] - 2026-11-18
+
+### Fixed
+
+- **The GMRES of the Newton-Krylov solve is correct for complex systems.**
+  The solver of 1.3.0 used inner products with no complex conjugate and
+  Givens rotations for real values. A complex linear system did not
+  converge: for `A = diag(1+1j, 2-1j)` the true residual was 6.9 after 20
+  iterations, where the solver of 1.2.1 reached rounding. The projections
+  now use the conjugate and the rotations are unitary. For a real system
+  the arithmetic of a cycle does not change.
+- **GMRES stops on the true residual.** The outer loop of 1.3.0 stopped
+  when the residual estimate of a cycle reached the tolerance. In float32
+  the estimate can be far below the true residual: for
+  `A = diag(1, 1e-4)`, `b = (1, 1)` and a tolerance of 1e-6 the solve
+  stopped after 2 iterations with a true residual of 1.7e-4. The loop now
+  computes the residual of the iterate after each cycle and stops on it.
+  That residual is also the start residual of the next cycle, so the
+  number of operator products does not change. When the working precision
+  cannot reach the tolerance, the solve ends at its cycle budget.
+- **The direct explicit path of the IMEX step compares the split with the
+  parameters that the model uses.** In 1.3.0 the path compared the split
+  with `metadata['diffusivities']`, and the `create_*_periodic_fft`
+  factories returned that same dictionary to the caller. A caller who
+  changed a value of the split in place got the direct path for a split
+  that did not match the model: the explicit part had no diffusion
+  correction, and the IMEX step solved a different equation. The factories
+  now return a separate dictionary, the models name the parameter of each
+  field in `metadata['fft_diffusion_params']`, and the path is used only
+  when each value of the split is equal to the current value in
+  `model.params`.
+- **The changelog of 1.3.0 gave a wrong reason for the Schnakenberg
+  Crank-Nicolson failure at dt = 0.01.** It said that no Newton solve
+  converges at this step and that Crank-Nicolson needs dt below 0.0049.
+  The measured behavior with the Newton settings of the benchmark is: at
+  dt = 0.01 the first step converges and the second fails; at dt = 0.005
+  the first step fails; at dt = 0.004 the third step fails; at dt = 0.002
+  all 50,000 steps converge. The value 0.0049 is the step above which the
+  Crank-Nicolson amplification factor of the fastest growing mode is
+  negative. It is not a convergence limit of the Newton solve. The 1.3.0
+  entry is corrected.
+- **The adaptive drivers stop after `max_steps` accepted steps.**
+  `adaptive_integrate` and `adaptive_integrate_imex` enforced `max_steps`
+  only through the capacity of the history buffers, so a run could take up
+  to `(max_steps // save_every + 1) * save_every` accepted steps. With
+  `max_steps = 40` a run took 41, 50 and 80 steps for `save_every` 1, 25
+  and 40. The loop now also stops at `max_steps` accepted steps, with the
+  status `MAX_STEPS_REACHED` when `t_end` is not reached. A run that needs
+  exactly `max_steps` steps ends with `SUCCESS`. Reported by Georgios
+  Vourvachakis.
+
+## [1.3.0] - 2026-11-17
+
+### Added
+
+- **`benchmarks/controller_work_precision.py`** with its results: a
+  comparison of the old exponent, the new exponent and the new exponent
+  with the Newton cap on scalar test problems. The script has its own copy
+  of the controller. The library drivers are measured by
+  `benchmarks/benchmark_adaptive_gray_scott.py`; its results are in
+  `benchmarks/results/adaptive_gray_scott.json` and `.csv`.
+- **`integrate_fixed_dt(..., return_stats=True)` returns a `FixedStepStats`**
+  with the Newton iteration total and the Krylov iteration total of the run.
+  The default return value does not change.
+- **`benchmarks/rd_steppers.py`**: an independent implementation of RK4,
+  IMEX-Strang, ETDRK4 and Crank-Nicolson (Newton-GMRES) for two-species
+  periodic systems. `tests/test_rd_benchmark_steppers.py` uses it to verify
+  the convergence orders and to compare the library solvers with it.
+- **`benchmarks/benchmark_reactor_sensitivity.py`** and
+  **`benchmarks/benchmark_adaptive_gray_scott.py`**: scripts for the reactor
+  sensitivity with automatic differentiation (with an analytical check) and
+  for the step statistics of the adaptive integrators.
+
+### Changed
+
+- **The step sequence of every adaptive run changes**, because the
+  controller exponent changes for all eight methods. Results agree with the
+  earlier ones within the tolerance of the controller, not bit for bit.
+  The `order` argument of `pid_controller_dt`, `handle_rejected_step`,
+  `propose_dt` and `propose_dt_imex` now means the power of h of the local
+  error estimate. A caller that passes a method order must add 1 for a
+  step-doubling estimate.
+- **An unknown method value raises `ValueError`** in `compute_error_order`,
+  `adaptive_integrate` and `integrate_fixed_dt`. Before, an IMEX value or an
+  out-of-range value ran as BDF2 with no message.
+- **`_gmres_solve` stops at the tolerance and counts its iterations.** The
+  solver used `jax.scipy.sparse.linalg.gmres` in its default mode, which
+  builds the complete Krylov space of the restart size in each cycle and
+  returns no iteration count. The new solver is a restarted GMRES with
+  Givens rotations and an early stop. `NKStats.lin_iters` is now the number
+  of Krylov iterations used. A fixed-step Crank-Nicolson run on the
+  256 x 256 Brusselator and Gray-Scott benchmarks is 5 to 6 times faster.
+- **`integrate_imex_fixed_dt` with Strang splitting combines the diffusion
+  half steps of adjacent steps inside one saved block.** The result is equal
+  to that of repeated `imex_strang_step` calls to rounding. The models from
+  `create_gray_scott_periodic_fft`, `create_schnakenberg_periodic_fft` and
+  `create_brusselator_periodic_fft` also give their nonlinear part directly
+  as the explicit part. The Schnakenberg benchmark run is 3.5 times faster.
+
+### Fixed
+
+- **The adaptive controller uses the power of h of the local error
+  estimate, not the order of the method.** `compute_error_order` returned
+  `[1, 3, 4, 1, 2, 2, 1, 2]` for Euler, SSPRK3, RK4, BE, CN, BDF2, IMEX
+  Euler and IMEX Strang. The estimates are step doubling (explicit and IMEX
+  methods) and a difference from the backward-Euler solution (BE, CN,
+  BDF2), so the correct values are `[2, 4, 5, 2, 2, 2, 2, 3]`. The adaptive
+  IMEX driver had its own values (1 and 2) and now uses the same table. With
+  the old exponents the controller proposed steps that were too large and
+  then rejected them. Accepted / rejected steps before and after:
+  adaptive IMEX-Strang on the 256 x 256 Gray-Scott pattern setup to
+  t = 10000 at rtol 1e-4, 10,855 / 5,422 and 7,631 / 0; adaptive backward
+  Euler on the cubic test model to t = 0.5, 95 / 94 and 55 / 1.
+- **A fast Newton solve does not enlarge the step proposal.**
+  `implicit_robustness_dt` multiplied the proposal of the error controller
+  by 1.2 after each fast solve. With the safety factor 0.9 this put the
+  steady state of the controller above the acceptance limit and gave a
+  rejection cycle. The factor is now capped at 1, and the default of
+  `growth_factor` is 1.0. A failed solve halves the step as before.
+- **An implicit adaptive run can use steps up to `PIDParams.dt_max`.**
+  `propose_dt` called the Newton limiter without the limits of the
+  controller, so the limiter used its own default `dt_max = 1.0`. The
+  largest step of an adaptive BE or CN run was 1.0 with
+  `PIDParams(dt_max=20)`; BDF2 uses the same path.
+- **The reaction-diffusion benchmark scripts now call the library solvers.**
+  `benchmark_gray_scott.py`, `benchmark_schnakenberg.py`,
+  `benchmark_brusselator.py`, the work-precision scripts and the two figure
+  scripts had hand-written steppers. Three of these steppers were not
+  correct: the Crank-Nicolson loop was a fixed-point iteration with a
+  constant count and no convergence check, the IMEX half steps were
+  first-order, and one ETDRK4 weight was too small by a factor of 2. The
+  library solvers (`integrate_fixed_dt`, `integrate_imex_fixed_dt`,
+  `etd_integrate`) did not have these errors. The scripts now use them
+  through `benchmarks/rd_library_benchmark.py`, record the status of each
+  run, and write CSV files beside the JSON files. `gray_scott.json`,
+  `brusselator.json` and `schnakenberg.json` (with two more Schnakenberg
+  files for ETDRK4 at dt = 0.0005 and Crank-Nicolson at dt = 0.002) are
+  generated again with the new scripts. The work-precision files
+  (`wp_*.json`, `work_precision_*.json`, each with a CSV file) are also
+  generated again; their reference is ETDRK4 at a small step, with RK4 as
+  an independent cross-check. The five stored `.npy` states now hold the
+  ETDRK4 final states of the new table runs. The earlier Schnakenberg
+  state was not finite.
+- **The Schnakenberg Crank-Nicolson row at dt = 0.01 is not a valid run.**
+  With the Newton settings of the benchmark (20 iterations, tolerance
+  1e-6, FFT diffusion preconditioner) the first step converges and the
+  second step does not. The benchmark
+  now reports `NK_FAILED` for this row and records no time.
+- **`dst_I_fast` keeps the dtype of its input.** The odd extension used
+  `jnp.array([0.0])` for its zero pads, which is float64 when x64 is on, so
+  a float32 input was transformed in float64. The pads now use the dtype of
+  the input.
+- **The Weeks error-estimate test uses a threshold, not a pinned value.**
+  The pinned true error (90057 with a relative tolerance of 1e-3) failed
+  under JAX 0.12.0.1 on CPU, where the value is 89966.9. This was a test
+  defect only.
+
 ## [1.2.1] - 2026-09-20
 
 ### Added
@@ -1206,9 +1419,9 @@ All notable changes to moljax are documented here.
 ### Added
 
 - **`moljax.conditioning`**: matrix-free conditioning diagnostics, contributed
-  by **Georgios Vakis (Vourvachakis)** (IACM and IESL, Foundation for Research
-  and Technology Hellas), who is added to `CITATION.cff` as a software author
-  and joins the project as a maintainer.
+  by **Georgios Vourvachakis (alias Vakis)** (IACM and IESL, Foundation for
+  Research and Technology Hellas), who is added to `CITATION.cff` as a software
+  author and joins the project as a maintainer.
 
   The subpackage provides a numerical range traced by the Johnson support
   construction, forward-only Arnoldi pseudospectra, non-normality rate
@@ -1734,9 +1947,9 @@ the paper and is unchanged.
   `BCType.NEUMANN_CELL`, or via `centering='cell'` on the affected
   functions.
 
-  Thanks to Georgios Vakis (Vourvachakis), IACM/IESL-FORTH and University
-  of Crete, who identified this while building a coupled two-temperature
-  solver on moljax.
+  Thanks to Georgios Vourvachakis (alias Vakis), IACM/IESL-FORTH and
+  University of Crete, who identified this while building a coupled
+  two-temperature solver on moljax.
 
 - Package version reported `0.1.0` despite the paper citing release
   v1.0.0. Now `1.1.0` in both `pyproject.toml` and `moljax.__version__`.

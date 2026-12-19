@@ -147,3 +147,58 @@ def test_phi_gradients_finite_at_large_negative_z_float32(n, z0):
     assert abs(float(grad_jit) - ref) / abs(ref) < 1e-2, (
         f"jitted phi{n}'({z0}) = {float(grad_jit)} vs analytic {ref}"
     )
+
+
+# For a stiff mode, exp(z) is zero to working precision and
+# phi_n(z) = -sum_{j<n} z^(j-n)/j!. The quotient form of phi2 and phi3 has
+# z^2 or z^3 in the denominator, and these powers overflow in float32 above
+# |z| = 1.8e19 and |z| = 7e12: phi3 returned 0 at z = -1e13 and NaN at
+# z = -1e20, and phi2 returned 0 at z = -1e20. The recurrence divides by z
+# one time for each level and stays correct while 1/|z| is a normal number.
+STIFF_MAGNITUDES = [1e3, 1e8, 1e13, 1e20, 1e30, 1e37]
+
+
+def phi_stiff_reference(z: complex, n: int) -> complex:
+    """phi_n(z) for exp(z) = 0, with one division by z for each level."""
+    value = 0.0
+    for j in range(n):
+        value = (value - 1.0 / factorial(j)) / z
+    return value
+
+
+@pytest.mark.parametrize("n", [1, 2, 3])
+@pytest.mark.parametrize("magnitude", STIFF_MAGNITUDES)
+def test_phi_float32_stiff_real(n, magnitude):
+    z = jnp.array([-magnitude], dtype=jnp.float32)
+    value = float(PHI[n](z)[0])
+    ref = phi_stiff_reference(float(z[0]), n)
+    assert np.isfinite(value)
+    assert abs(value - ref) / abs(ref) < 1e-6, f"phi{n}({float(z[0])}): {value} vs {ref}"
+
+
+@pytest.mark.parametrize("n", [1, 2, 3])
+@pytest.mark.parametrize("magnitude", [1e3, 1e8, 1e13, 1e17])
+def test_phi_complex64_stiff(n, magnitude):
+    """A damped advection mode. |z|^2 must stay finite for the complex division."""
+    z = jnp.array([magnitude * (-0.6 + 0.8j)], dtype=jnp.complex64)
+    value = complex(PHI[n](z)[0])
+    ref = phi_stiff_reference(complex(z[0]), n)
+    assert abs(value - ref) / abs(ref) < 1e-6, f"phi{n}({complex(z[0])}): {value} vs {ref}"
+
+
+@pytest.mark.parametrize("n", [1, 2, 3])
+@pytest.mark.parametrize("magnitude", [1e3, 1e60, 1e110, 1e200, 1e300])
+def test_phi_float64_stiff_real(n, magnitude):
+    z = jnp.array([-magnitude], dtype=jnp.float64)
+    value = float(PHI[n](z)[0])
+    ref = phi_stiff_reference(float(z[0]), n)
+    assert abs(value - ref) / abs(ref) < 1e-13, f"phi{n}({float(z[0])}): {value} vs {ref}"
+
+
+@pytest.mark.parametrize("n", [1, 2, 3])
+def test_phi_float32_stiff_gradient_is_finite(n):
+    """d phi_n / dz = -phi_n / z for exp(z) = 0."""
+    z = jnp.float32(-1e13)
+    grad = float(jax.grad(lambda x: PHI[n](x))(z))
+    ref = -phi_stiff_reference(-1e13, n) / -1e13
+    assert abs(grad - ref) / abs(ref) < 1e-5
