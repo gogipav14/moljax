@@ -59,6 +59,14 @@ All notable changes to moljax are documented here.
   `dt0` of -0.1 ran the clock backward and the run reported `SUCCESS`. The
   two drivers now clip the first step to `[dt_min, dt_max]`, and a `dt0`
   that is not positive and finite raises a `ValueError`.
+- **The Richardson solvers do not report convergence for an infinite
+  residual.** `richardson_iteration_varcoeff_1d` and
+  `richardson_iteration_varcoeff_2d` set `converged` from
+  `final_res <= rtol * max(res0, 1e-30)`. When the residual norm
+  overflowed, this test was `inf <= inf` and gave `True`. In float32 the
+  1D solver with a right side of 1e22 returned the residual history
+  `[inf]` and `converged=True`. The two solvers now also require a finite
+  residual. A finite result does not change.
 
 ## [1.3.1] - 2026-11-18
 
