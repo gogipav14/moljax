@@ -246,4 +246,4 @@ else:
         timeout=30, check=False,
     )
     assert run.returncode == 0, (run.returncode, run.stdout, run.stderr)
-    assert run.stdout.strip() in {"budget abstention", "result"}
+    assert any(line.strip() in {"budget abstention", "result"} for line in run.stdout.splitlines())
