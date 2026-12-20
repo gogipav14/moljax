@@ -133,12 +133,19 @@ def linearized_operator(
     return LinearizedOperator(matvec=matvec, matvec_adjoint=matvec_adjoint, n=int(flat_x.size))
 
 
-def adjoint_identity(op: LinearizedOperator, key: jax.Array, n: int) -> float:
+def adjoint_identity(
+    op: LinearizedOperator,
+    key: jax.Array,
+    n: int,
+    *,
+    return_norm_lower_bound: bool = False,
+) -> float | tuple[float, float]:
     """Return the absolute complex inner-product adjoint residual.
 
     The random vectors are normalized so the returned value is an absolute
     error on unit-scale test vectors:
-    ``|<A v, w> - <v, A* w>|``.
+    ``|<A v, w> - <v, A* w>|``. With ``return_norm_lower_bound``, also
+    return the larger of the two product norm ratios from these same vectors.
     """
     if n != op.n:
         raise ValueError(f"n={n} does not match operator dimension {op.n}")
@@ -153,6 +160,12 @@ def adjoint_identity(op: LinearizedOperator, key: jax.Array, n: int) -> float:
     forward = op.matvec(v)
     adjoint = op.matvec_adjoint(w)
     error = jnp.abs(jnp.vdot(forward, w) - jnp.vdot(v, adjoint))
+    if return_norm_lower_bound:
+        bound = max(
+            float(jnp.linalg.norm(forward) / jnp.linalg.norm(v)),
+            float(jnp.linalg.norm(adjoint) / jnp.linalg.norm(w)),
+        )
+        return float(error), bound
     return float(error)
 
 

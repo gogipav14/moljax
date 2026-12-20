@@ -8,12 +8,14 @@ import pytest
 jax.config.update("jax_enable_x64", True)
 
 import jax.numpy as jnp
+import numpy as np
 
 from moljax.experimental.node_centered import NodeCenteredDirichletGrid
 from moljax.experimental.nonlinear_diffusion import regularized_porous_medium_potential
-from moljax.experimental.pme_conditioning import build_pme_linearization
+from moljax.experimental.pme_conditioning import _counted_gmres, build_pme_linearization
 from moljax.experimental.pme_dst_tau_blend import (
     build_pme_single_reference_linearization,
+    build_pme_tau_blend_linearization,
     pme_active_single_reference_values,
     pme_dst_tau_blend_preconditioner,
     porous_medium_diffusivity,
@@ -194,3 +196,40 @@ def test_tau_blend_weights_stay_finite_far_from_every_reference() -> None:
     sums = jnp.sum(blend.input_weights, axis=0)
     assert bool(jnp.all(jnp.isfinite(blend.input_weights)))
     assert jnp.allclose(sums[active], 1.0, rtol=0.0, atol=1.0e-14)
+
+
+def test_singleton_tau_reference_is_the_minimum_active_diffusivity() -> None:
+    grid = NodeCenteredDirichletGrid.uniform(5, -1.0, 1.0)
+    state = jnp.array([0.0, 0.3, 0.0, 0.8, 1.2])
+    blend = pme_dst_tau_blend_preconditioner(state, 4.0, 0.05, grid, 1.0e-5, reference_count=1)
+    expected = porous_medium_diffusivity(state[1:2], 4.0, 1.0e-5)
+    np.testing.assert_array_equal(blend.reference_values, expected)
+
+
+def test_tau_blend_action_matches_dense_weighted_inverses() -> None:
+    grid = NodeCenteredDirichletGrid.uniform(7, -1.0, 1.0)
+    state = jnp.array([0.0, 0.35, 0.65, 1.0, 0.8, 0.25, 0.0])
+    dt = 0.06
+    blend = pme_dst_tau_blend_preconditioner(state, 4.0, dt, grid, 1.0e-5, reference_count=3)
+    eye = np.eye(grid.nx)
+    offdiag = np.ones(grid.nx - 1)
+    laplacian = (np.diag(offdiag, -1) - 2 * eye + np.diag(offdiag, 1)) / grid.dx**2
+    dense = np.diag(np.asarray(blend.inactive_weight))
+    for coefficient, weights in zip(blend.reference_values, blend.input_weights, strict=True):
+        dense += np.linalg.solve(eye - dt * float(coefficient) * laplacian, np.diag(weights))
+    actual = jax.vmap(blend.apply)(jnp.asarray(eye)).T
+    np.testing.assert_allclose(actual, dense, atol=1e-13, rtol=1e-13)
+
+
+def test_three_reference_blend_reduces_gmres_work_on_a_smooth_state() -> None:
+    grid = NodeCenteredDirichletGrid.uniform(32, -1.0, 1.0)
+    state = 0.75 + 0.1 * jnp.cos(jnp.pi * grid.x_coords())
+    dt, eps = 0.05, 1.0e-5
+    identity = build_pme_linearization(state, grid, 2.0, dt, eps, "identity")
+    blend = build_pme_tau_blend_linearization(state, grid, 2.0, dt, eps, reference_count=3)
+    raw, preconditioned = [
+        _counted_gmres(case.operator.matvec, case.rhs, tol=1.0e-8, max_iters=grid.nx)
+        for case in (identity, blend)
+    ]
+    assert raw["converged"] and preconditioned["converged"]
+    assert preconditioned["iterations"] < raw["iterations"]

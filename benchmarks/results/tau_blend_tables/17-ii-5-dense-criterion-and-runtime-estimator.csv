@@ -1,0 +1,4 @@
+m,certified,rate,predicted iterations,GMRES (preconditioned)
+2,no,--,--,50
+4,yes,0.79420796,104,15
+8,yes,0.93724655,368,17

@@ -1,0 +1,4 @@
+Name,Mask,Helmholtz references
+`repository_blend_B3`,"repository rule `D <= max(1e-14, 1e-6 max(D))`",3 active-support quantiles with Gaussian log-coefficient weights
+`cfl_reference_blend_B3`,"CFL mask `chi_j = 4 dt d_j / h^2 <= eta`, `eta = 0.3` at `m = 2` and `0.1` otherwise",3 quantiles of the CFL-active coefficients with the same weights
+`one_inverse_cfl_mask`,the same CFL mask,one inverse at the active maximum

@@ -1,0 +1,18 @@
+File,README heading,Rows
+01-preconditioners-compared.csv,Preconditioners compared,3
+02-2-why-a-scalar-reference-leaves-a-tail-lemma-6.csv,2. Why a scalar reference leaves a tail (Lemma 6),18
+03-3-the-mask-at-m-2-under-the-corrected-coefficient.csv,3. The mask at m = 2 under the corrected coefficient,6
+04-5-from-the-active-block-to-a-gmres-bound-lemma-1-ours.csv,"5. From the active block to a GMRES bound (Lemma 1', ours)",21
+05-the-certificate.csv,The certificate,17
+06-the-merged-decision.csv,The merged decision,21
+07-direct-certificates-for-the-regularized-operator.csv,Direct certificates for the regularized operator,3
+08-7-limits-of-the-result.csv,7. Limits of the result,16
+09-8-fidelity-what-the-counts-and-trajectories-mean-lemmas-3-and-4.csv,8. Fidelity: what the counts and trajectories mean (Lemmas 3 and 4),3
+10-8-fidelity-what-the-counts-and-trajectories-mean-lemmas-3-and-4.csv,8. Fidelity: what the counts and trajectories mean (Lemmas 3 and 4),2
+11-10-cost-of-the-certificate-and-a-corrected-claim.csv,"10. Cost of the certificate, and a corrected claim",4
+12-part-ii-single-reference-baseline-study-corrected-coefficient.csv,Part II. Single-reference baseline study (corrected coefficient),6
+13-ii-1-scalar-references-and-the-lemma-6-boundary.csv,II.1 Scalar references and the Lemma 6 boundary,25
+14-ii-2-linear-solve-work-at-one-linearization.csv,II.2 Linear-solve work at one linearization,18
+15-ii-2-linear-solve-work-at-one-linearization.csv,II.2 Linear-solve work at one linearization,18
+16-ii-3-later-states-contrast-sweep.csv,II.3 Later states (contrast sweep),8
+17-ii-5-dense-criterion-and-runtime-estimator.csv,II.5 Dense criterion and runtime estimator,3

@@ -49,6 +49,13 @@ set `Z`, and diagonal input weights `W_w` that vanish on `Z`.
 | `cfl_reference_blend_B3` | CFL mask `chi_j = 4 dt d_j / h^2 <= eta`, `eta = 0.3` at `m = 2` and `0.1` otherwise | 3 quantiles of the CFL-active coefficients with the same weights |
 | `one_inverse_cfl_mask` | the same CFL mask | one inverse at the active maximum |
 
+The repository blend chooses active-support diffusivity quantiles. With one reference
+the quantile is zero, so it uses the minimum active diffusivity, not the median.
+Increasing the reference count need not reduce the GMRES count.
+
+Source: `moljax/experimental/pme_dst_tau_blend.py` and `tau_blend_reference_count.json`,
+`/rows/*/gmres` [F7].
+
 At `m = 4` and `m = 8` the repository blend and the CFL blend select the same nodes and
 references in the committed cross-checks, so the study has 21 unique cases: the two CFL
 methods at all nine `(N, m)` pairs, and the repository blend at `m = 2`.
@@ -494,12 +501,12 @@ Pavlov’s 10-core CPU (model not recorded) at `39f4091`. Same-host denominators
 fresh linearisation and preconditioner construction and are medians over 50 synchronised
 measurements after warm-up.
 
-| m | Method | Archived denominator ratio | Same-host denominator ratio |
+| m | Method | Same-host denominator ratio | Cross-host archived denominator ratio |
 |---:|---|---|---|
-| 2 | tau_blend | 15.5 | 10.5 |
-| 4 | tau_blend | 59 | 50.4 |
-| 8 | tau_blend | 64.5 | 53.3 |
-| 8 | frozen_mean | 0.533 | 0.316 |
+| 2 | tau_blend | 10.5 | 15.5 |
+| 4 | tau_blend | 50.4 | 59 |
+| 8 | tau_blend | 53.3 | 64.5 |
+| 8 | frozen_mean | 0.316 | 0.533 |
 
 These are not dense-certificate costs. An earlier version of this report called the
 range a "fundamental evidence floor". That claim is withdrawn: no result here
@@ -722,11 +729,15 @@ Source: `pme_dst_tau_blend_pseudospectral_criterion.json`,
 `/records/*/pseudospectral_criterion` and `/records/*/actual_counted_gmres/iterations`
 [P8].
 
-The archived rerun at `92e279e` preserves every legacy verdict. Legacy rate/predicted
-count to archived rerun: `m = 2`: -- / -- to -- / --; `m = 4`: 0.79420796 / 104 to
-0.79373709 / 104; `m = 8`: 0.93724655 / 368 to 0.93367218 / 352. Source:
-`pme_dst_tau_blend_pseudospectral_criterion_current.json`, `/provenance/repository_head`
-and `/records/*`.
+The archived rerun at `92e279e` predates the later dense-criterion changes in `39ddcfa`,
+`6dad61f`, `47b5b3d`, `9473e1c`, `140ea7f`, `18f684d`, `b2f522c`, `6173dc5`, `b4eab85`,
+`9fd00aa` and `c8fdf4e`. The benchmark's change record also lists `61fa907`, `a7d6dae`
+and `c9c4a8e`, all of which precede the rerun. The archived rerun preserves every legacy
+verdict. Legacy rate/predicted count to archived rerun: `m = 2`: -- / -- to -- / --;
+`m = 4`: 0.79420796 / 104 to 0.79373709 / 104; `m = 8`: 0.93724655 / 368 to 0.93367218 /
+352. Source: `pme_dst_tau_blend_pseudospectral_criterion_92e279e.json`,
+     `/provenance/repository_head` and `/records/*`, and `tau_blend_active_block.json`,
+     `/configuration/certificate_changes`.
 
 The round-one dense audit found no archived certificate that needed recomputing. The
 matrices are exactly real, the SVD calls use the same singular-values-only operation,
@@ -739,8 +750,14 @@ At `m = 2` the criterion abstains in both runs on the unmasked blend, as Part I'
 active-block certificate does. At `m = 4` and `8` it certifies, with archived
 predictions 6.93 and 20.7 times the measured counts. The provisional sparse estimator's
 costs are given in Part I, Section 10; none of its modes provides a rate bound. Its
-non-certification of the frozen mean at `m = 8`, at 0.533 times the cost of a solve, is
-the failure of a sufficient test, not evidence that GMRES is slow.
+non-certification of the frozen mean at `m = 8`, at 0.316 times the cost of a same-host
+solve, is the failure of a sufficient test, not evidence that GMRES is slow.
+
+The recorded runtime-estimator `converged` flags use the earlier scale-relative test.
+Under the relative test, 3 of the 8 read False, although their dense-SVD relative errors
+are 6.9e-14, 5.3e-15 and 1.3e-13. Source:
+`pme_dst_tau_blend_pseudospectral_runtime_estimator.json`,
+`/records/*/sigma_min_validation/points/*`.
 
 ## II.6 What changed from the previous version
 

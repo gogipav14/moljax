@@ -36,7 +36,7 @@ FILES = {
     "batch_cpu": "pme_dst_tau_blend_batching_audit_cpu.json",
     "batch_gpu": "pme_dst_tau_blend_batching_audit_gpu.json",
     "criterion_legacy": "pme_dst_tau_blend_pseudospectral_criterion.json",
-    "criterion_current": "pme_dst_tau_blend_pseudospectral_criterion_current.json",
+    "criterion_rerun": "pme_dst_tau_blend_pseudospectral_criterion_92e279e.json",
 }
 
 PART_II_METHODS = (
@@ -484,7 +484,7 @@ def _assert_evidence(data: dict[str, dict[str, Any]]) -> None:
     _require(len(mismatches) == 1, "the batching audit does not contain exactly one mismatch")
     legacy_low = next(row for row in data["criterion_legacy"]["records"] if int(row["m"]) == low_m)
     current_low = next(
-        row for row in data["criterion_current"]["records"] if int(row["m"]) == low_m
+        row for row in data["criterion_rerun"]["records"] if int(row["m"]) == low_m
     )
     _require(
         not legacy_low["pseudospectral_criterion"]["certified"]
@@ -497,7 +497,7 @@ def _assert_evidence(data: dict[str, dict[str, Any]]) -> None:
     }
     current_verdicts = {
         int(row["m"]): bool(row["pseudospectral_criterion"]["certified"])
-        for row in data["criterion_current"]["records"]
+        for row in data["criterion_rerun"]["records"]
     }
     _require(
         legacy_verdicts == current_verdicts,
@@ -1035,7 +1035,7 @@ def _render_part_ii(data: dict[str, dict[str, Any]]) -> str:
     sequential_mismatch_count = mismatch["forced_sequential"]["iterations"][0]
 
     legacy = {int(row["m"]): row for row in data["criterion_legacy"]["records"]}
-    current = {int(row["m"]): row for row in data["criterion_current"]["records"]}
+    current = {int(row["m"]): row for row in data["criterion_rerun"]["records"]}
     criterion_rows = []
     for m in m_values:
         row = legacy[m]
@@ -1065,6 +1065,43 @@ def _render_part_ii(data: dict[str, dict[str, Any]]) -> str:
         / current[m]["actual_counted_gmres"]["iterations"]
         for m in (middle_m, high_m)
     }
+
+    validation_errors = []
+    validation_count = 0
+    for row in data["runtime"]["records"]:
+        for sample in row["sigma_min_validation"]["points"]:
+            validation_count += 1
+            estimate = sample["matrix_free"]
+            tolerance = 1.0e-6 if estimate["solver"] == "propack" else 1.0e-8
+            if (
+                estimate["converged"]
+                and estimate["normal_residual_norm"]
+                > tolerance * estimate["squared_rayleigh_quotient"]
+            ):
+                validation_errors.append(_sig(sample["relative_error"], 2))
+    validation_note = (
+        "The recorded runtime-estimator `converged` flags use the earlier scale-relative test"
+    )
+    if validation_errors:
+        error_list = " and ".join(filter(None, (
+            ", ".join(validation_errors[:-1]), validation_errors[-1],
+        )))
+        validation_note += (
+            f". Under the relative test, {len(validation_errors)} of the {validation_count} "
+            f"read False, although their dense-SVD relative errors are {error_list}"
+        )
+
+    frozen_cost = next(
+        row["cost"] for row in data["runtime"]["records"] if row["method"] == "frozen_mean"
+    )
+    frozen_same_host_ratio = frozen_cost.get("runtime_estimate_time_over_laptop_gmres")
+    if frozen_same_host_ratio is None:
+        frozen_cost_comparison = (
+            f"{_sig(frozen_cost['runtime_estimate_time_over_gmres'])} times the cost "
+            "of an archived cross-host solve"
+        )
+    else:
+        frozen_cost_comparison = f"{_sig(frozen_same_host_ratio)} times the cost of a same-host solve"
 
     result = f"""# Part II. Single-reference baseline study (corrected coefficient)
 
@@ -1233,10 +1270,15 @@ Source: `pme_dst_tau_blend_pseudospectral_criterion.json`,
 `/records/*/pseudospectral_criterion` and
 `/records/*/actual_counted_gmres/iterations` [P8].
 
-The archived rerun at `{data["criterion_current"]["provenance"]["repository_head"][:7]}`
-preserves every legacy verdict. Legacy rate/predicted count to archived rerun:
-{current_comparison}. Source: `pme_dst_tau_blend_pseudospectral_criterion_current.json`,
-`/provenance/repository_head` and `/records/*`.
+The archived rerun at `{data["criterion_rerun"]["provenance"]["repository_head"][:7]}`
+predates the later dense-criterion changes in `39ddcfa`, `6dad61f`, `47b5b3d`,
+`9473e1c`, `140ea7f`, `18f684d`, `b2f522c`, `6173dc5`, `b4eab85`, `9fd00aa`
+and `c8fdf4e`. The benchmark's change record also lists `61fa907`, `a7d6dae`
+and `c9c4a8e`, all of which precede the rerun. The archived rerun preserves every
+legacy verdict. Legacy rate/predicted count to archived rerun:
+{current_comparison}. Source: `{FILES['criterion_rerun']}`,
+`/provenance/repository_head` and `/records/*`, and `tau_blend_active_block.json`,
+`/configuration/certificate_changes`.
 
 The round-one dense audit found no archived certificate that needed recomputing.
 The matrices are exactly real, the SVD calls use the same singular-values-only
@@ -1251,9 +1293,11 @@ archived predictions {_sig(current_prediction_ratios[middle_m])} and
 {_sig(current_prediction_ratios[high_m])} times the measured counts. The provisional
 sparse estimator's costs are given in Part I, Section 10; none of its modes provides a
 rate bound. Its non-certification of the frozen mean at `m = {high_m}`, at
-{_sig(next(row['cost']['runtime_estimate_time_over_gmres'] for row in data['runtime']['records'] if row['method'] == 'frozen_mean'))}
-times the cost of a solve, is the failure of a sufficient test, not evidence that
+{frozen_cost_comparison}, is the failure of a sufficient test, not evidence that
 GMRES is slow.
+
+{validation_note}. Source: `{FILES['runtime']}`,
+`/records/*/sigma_min_validation/points/*`.
 
 ## II.6 What changed from the previous version
 
@@ -1419,15 +1463,15 @@ def render(results_dir: Path = RESULTS_DIR) -> str:
     status = status_changes[0]
 
     runtime_comparison = _table(
-        ("m", "Method", "Archived denominator ratio", "Same-host denominator ratio"),
+        ("m", "Method", "Same-host denominator ratio", "Cross-host archived denominator ratio"),
         [
             (
                 row["m"],
                 row["method"],
-                _sig(row["cost"]["runtime_estimate_time_over_gmres"]),
                 _sig(row["cost"]["runtime_estimate_time_over_laptop_gmres"])
                 if "runtime_estimate_time_over_laptop_gmres" in row["cost"]
                 else None,
+                _sig(row["cost"]["runtime_estimate_time_over_gmres"]),
             )
             for row in runtime["records"]
         ],
@@ -1665,6 +1709,13 @@ masked set `Z`, and diagonal input weights `W_w` that vanish on `Z`.
 | `repository_blend_B3` | repository rule {mask_rule} | {reference_count} active-support quantiles with Gaussian log-coefficient weights |
 | `cfl_reference_blend_B3` | CFL mask `chi_j = 4 dt d_j / h^2 <= eta`, `eta = {_fmt(eta_m2)}` at `m = 2` and `{_fmt(eta_other)}` otherwise | {reference_count} quantiles of the CFL-active coefficients with the same weights |
 | `one_inverse_cfl_mask` | the same CFL mask | one inverse at the active maximum |
+
+The repository blend chooses active-support diffusivity quantiles. With one
+reference the quantile is zero, so it uses the minimum active diffusivity, not
+the median. Increasing the reference count need not reduce the GMRES count.
+
+Source: `moljax/experimental/pme_dst_tau_blend.py` and
+`tau_blend_reference_count.json`, `/rows/*/gmres` [F7].
 
 At `m = 4` and `m = 8` the repository blend and the CFL blend select the same
 nodes and references in the committed cross-checks, so the study has {case_count}

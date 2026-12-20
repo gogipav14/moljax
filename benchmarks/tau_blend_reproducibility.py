@@ -37,8 +37,11 @@ def _git_revision(*args: str) -> str | None:
     return result.stdout.strip() or None
 
 
-def provenance_revisions() -> dict[str, str]:
+def provenance_revisions() -> dict[str, Any]:
     """Capture merge-base, tag, or HEAD provenance without making it fatal."""
+    from benchmarks.tau_blend_benchmark_support import blas_thread_provenance
+
+    blas_threads = blas_thread_provenance()
     repository_head = _git_revision("rev-parse", "HEAD")
     base_revision = _git_revision("merge-base", "HEAD", "upstream/main")
     if base_revision is not None:
@@ -46,6 +49,7 @@ def provenance_revisions() -> dict[str, str]:
             "repository_head": repository_head or "unavailable",
             "base_revision": base_revision,
             "base_revision_source": "merge-base-upstream",
+            "blas_threads": blas_threads,
         }
     tag_revision = _git_revision("describe", "--tags", "--abbrev=0")
     if tag_revision is not None:
@@ -53,17 +57,20 @@ def provenance_revisions() -> dict[str, str]:
             "repository_head": repository_head or "unavailable",
             "base_revision": tag_revision,
             "base_revision_source": "describe-tags",
+            "blas_threads": blas_threads,
         }
     if repository_head is not None:
         return {
             "repository_head": repository_head,
             "base_revision": repository_head,
             "base_revision_source": "head-fallback",
+            "blas_threads": blas_threads,
         }
     return {
         "repository_head": "unavailable",
         "base_revision": "unavailable",
         "base_revision_source": "unavailable",
+        "blas_threads": blas_threads,
     }
 
 

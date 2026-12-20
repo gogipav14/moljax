@@ -41,8 +41,18 @@ def test_inexact_newton_adapts_forcing_and_reaches_the_same_root() -> None:
         assert result.converged
         assert result.final_residual_norm <= config.nonlinear_tolerance
         assert all(step.forcing_target_met for step in result.steps)
-        assert len({round(step.eta, 12) for step in result.steps}) > 1
-        assert all(config.eta_min <= step.next_eta <= config.eta_max for step in result.steps)
+        for step in result.steps:
+            expected = abs(step.residual_norm_after - step.linear_model_residual_norm)
+            expected /= step.residual_norm_before
+            safe = step.eta ** ((1.0 + 5.0**0.5) / 2.0)
+            if safe > config.ew_safeguard_threshold:
+                expected = max(expected, safe)
+            assert step.next_eta == pytest.approx(
+                max(config.eta_min, min(config.eta_max, expected))
+            )
+        assert [step.next_eta for step in result.steps[:-1]] == [
+            step.eta for step in result.steps[1:]
+        ]
         assert jnp.linalg.norm(result.solution - reference) <= 1.0e-7 * jnp.linalg.norm(reference)
 
 
@@ -89,3 +99,55 @@ def test_line_search_tests_full_step_and_final_halving(start, backtracks, step_l
         config=InexactNewtonConfig(max_newton_iters=1, max_backtracks=backtracks),
     )
     assert result.steps[0].step_length == step_length
+    assert not result.converged
+    assert result.status == "max_newton_iters"
+
+
+class _ScalarNewton:
+    dt = 0.02
+    grid = NodeCenteredDirichletGrid.uniform(8, -1.0, 1.0)
+
+    def __init__(self, value=1.1, *, jacobian_scale=1.0):
+        self.previous_state = jnp.full((self.grid.nx,), value)
+        self.jacobian_scale = jacobian_scale
+
+    def residual(self, state):
+        return state**3 - 1.0
+
+    def jacobian_action(self, state, vector):
+        return self.jacobian_scale * 3.0 * state**2 * vector
+
+
+def test_newton_rejects_nonfinite_residual_and_gmres_action() -> None:
+    with pytest.raises(FloatingPointError, match="initial Newton residual is non-finite"):
+        solve_pme_inexact_newton(_ScalarNewton(float("nan")), method="identity")
+    with pytest.raises(FloatingPointError, match="GMRES Arnoldi action is non-finite"):
+        solve_pme_inexact_newton(_ScalarNewton(jacobian_scale=float("nan")), method="identity")
+
+
+def test_gmres_failure_reports_the_forcing_target() -> None:
+    with pytest.raises(RuntimeError, match="GMRES did not meet the Eisenstat--Walker forcing target"):
+        solve_pme_inexact_newton(_ScalarNewton(jacobian_scale=0.0), method="identity")
+
+
+def test_line_search_rejects_a_bad_full_step_with_no_backtracks() -> None:
+    with pytest.raises(RuntimeError, match="Newton line search failed"):
+        solve_pme_inexact_newton(
+            _ScalarNewton(0.5), method="identity", config=InexactNewtonConfig(max_backtracks=0)
+        )
+
+
+def test_fixed_tight_forcing_recovers_quadratic_newton_convergence() -> None:
+    result = solve_pme_inexact_newton(
+        _ScalarNewton(),
+        method="identity",
+        config=InexactNewtonConfig(
+            eta_initial=1e-10, eta_min=1e-10, eta_max=1e-10, nonlinear_tolerance=1e-14,
+        ),
+    )
+    assert result.status == "converged"
+    assert len(result.steps) >= 3
+    for step in result.steps[:3]:
+        ratio = step.residual_norm_after / step.residual_norm_before**2
+        assert 0.05 < ratio < 0.2
+        assert step.gmres_iterations == 1

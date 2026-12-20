@@ -28,6 +28,7 @@ from pme_breakdown import _initial_state
 from pme_dst_tau_blend_stage1_validation import Stage1Config, _project_physical_state
 from tau_blend_reproducibility import provenance_revisions
 
+from benchmarks.tau_blend_benchmark_support import package_versions
 from moljax._precision import require_x64
 from moljax.experimental.node_centered import NodeCenteredDirichletGrid
 from moljax.experimental.pme_conditioning import build_pme_linearization
@@ -322,7 +323,7 @@ def run_experiment(config: RuntimeEstimatorConfig | None = None) -> dict[str, An
     ]
     report = {
         "schema": "pme_dst_tau_blend_pseudospectral_runtime_estimator_v1",
-        "provenance": provenance_revisions(),
+        "provenance": {**provenance_revisions(), **package_versions()},
         "scope": (
             "Experimental sparse-path pseudospectral connectivity estimate. Exact-spectrum "
             "mode is a sufficient qualitative certificate; the fully matrix-free reduced-"
