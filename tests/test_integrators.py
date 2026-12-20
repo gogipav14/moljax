@@ -1713,43 +1713,43 @@ class TestFloat64TimeInFloat32Model:
     that guards the predictor then raised a TypeError, and the Jacobian-
     vector product of the residual raised a TypeError too. Each
     adaptive_integrate method traces the implicit branch, so RK4 failed
-    as well as BE. The state keeps its own dtype now. The implicit runs
-    check the dtype only: the default Newton tolerance is below float32
-    resolution, so an implicit run can stop early.
+    as well as BE. The state keeps its own dtype now.
+
+    The implicit runs use newton_tol = 1e-6. The default of 1e-8 is below
+    float32 resolution: with it, BE and CN stop at the step limit and BDF2
+    stops with DT_TOO_SMALL before t_end.
     """
 
-    @pytest.mark.parametrize("method", [
-        IntegratorType.RK4, IntegratorType.BE, IntegratorType.CN, IntegratorType.BDF2
+    NK_FLOAT32 = NKParams(newton_tol=1e-6)
+
+    @pytest.mark.parametrize("method,tol", [
+        (IntegratorType.RK4, 1e-5), (IntegratorType.BE, 5e-3),
+        (IntegratorType.CN, 1e-5), (IntegratorType.BDF2, 1e-5),
     ])
-    def test_adaptive_runs_and_keeps_float32(self, method):
+    def test_adaptive_completes_and_keeps_float32(self, method, tol):
         model, y0 = clock_source_model()
         result = adaptive_integrate(
             model, y0, 0.0, 1.0, 0.1, method=method,
-            cfl_params=CFLParams(dt_max=1e9)
+            cfl_params=CFLParams(dt_max=1e9), nk_params=self.NK_FLOAT32
         )
+        assert int(result.status) == StatusCode.SUCCESS
+        assert float(result.t_final) == pytest.approx(1.0, abs=1e-6)
         assert result.y_final['u'].dtype == jnp.float32
-        assert jnp.all(jnp.isfinite(result.y_final['u']))
+        assert float(result.y_final['u'][1]) == pytest.approx(0.5, abs=tol)
 
-    def test_adaptive_rk4_value(self):
+    # Backward Euler with dt = 0.1 gives the sum of t_(n+1) * dt = 0.55.
+    @pytest.mark.parametrize("method,value", [
+        (IntegratorType.RK4, 0.5), (IntegratorType.BE, 0.55)
+    ])
+    def test_fixed_step_completes_and_keeps_float32(self, method, value):
         model, y0 = clock_source_model()
-        result = adaptive_integrate(
-            model, y0, 0.0, 1.0, 0.1, method=IntegratorType.RK4,
-            cfl_params=CFLParams(dt_max=1e9)
+        _, _, y_final, status = integrate_fixed_dt(
+            model, y0, 0.0, 1.0, 0.1, method=method, return_status=True,
+            nk_params=self.NK_FLOAT32
         )
-        assert float(result.y_final['u'][1]) == pytest.approx(0.5, abs=1e-5)
-
-    @pytest.mark.parametrize("method", [IntegratorType.RK4, IntegratorType.BE])
-    def test_fixed_step_runs_and_keeps_float32(self, method):
-        model, y0 = clock_source_model()
-        # The default Newton tolerance is below float32 resolution, so
-        # an implicit run can stop with NK_FAILED. That is a separate
-        # matter. This test checks the dtype only, and the RK4 value.
-        _, _, y_final, _ = integrate_fixed_dt(
-            model, y0, 0.0, 1.0, 0.1, method=method, return_status=True
-        )
+        assert int(status) == StatusCode.SUCCESS
         assert y_final['u'].dtype == jnp.float32
-        if method == IntegratorType.RK4:
-            assert float(y_final['u'][1]) == pytest.approx(0.5, abs=1e-5)
+        assert float(y_final['u'][1]) == pytest.approx(value, abs=1e-5)
 
 
 class TestMinimumStepIsTried:
@@ -1761,7 +1761,7 @@ class TestMinimumStepIsTried:
     at dt_min, and did not try 0.1.
     """
 
-    def _run(self, method, dt0, pid):
+    def _run(self, method, dt0, pid, t_end=0.2):
         from moljax.core.fft_solvers import create_fft_cache
         grid = Grid1D.uniform(1, 0.0, 1.0)
         model = MOLModel(
@@ -1776,10 +1776,10 @@ class TestMinimumStepIsTried:
         big = CFLParams(dt_max=1e30)
         if method == "imex":
             return adaptive_integrate_imex(
-                model, y0, 0.0, 0.2, dt0, create_fft_cache(grid), {'u': 0.0},
+                model, y0, 0.0, t_end, dt0, create_fft_cache(grid), {'u': 0.0},
                 cfl_params=big, pid_params=pid)
         return adaptive_integrate(
-            model, y0, 0.0, 0.2, dt0, method=method, cfl_params=big, pid_params=pid)
+            model, y0, 0.0, t_end, dt0, method=method, cfl_params=big, pid_params=pid)
 
     # The IMEX error estimate differs from the Euler estimate, so it needs a
     # smaller atol to reject the step of 0.2.
@@ -1790,6 +1790,19 @@ class TestMinimumStepIsTried:
         assert int(result.status) == StatusCode.SUCCESS
         assert int(result.n_rejected) == 1
         assert float(result.t_final) == pytest.approx(0.2)
+
+    # A first step between dt_min and 1.1 * dt_min. The stop test had a
+    # margin of 10 percent, so the run stopped without a trial of 0.1.
+    @pytest.mark.parametrize("method,atol", [(IntegratorType.EULER, 0.0027), ("imex", 0.00013)])
+    def test_step_near_dt_min_gets_a_trial_at_dt_min(self, method, atol):
+        pid = PIDParams(atol=atol, rtol=0.0, dt_min=0.1)
+        model_end = 0.109
+        ok = self._run(method, 0.1, pid, t_end=model_end)
+        assert int(ok.status) == StatusCode.SUCCESS
+        result = self._run(method, model_end, pid, t_end=model_end)
+        assert int(result.status) == StatusCode.SUCCESS
+        assert int(result.n_rejected) == 1
+        assert float(result.t_final) == pytest.approx(model_end)
 
     @pytest.mark.parametrize("method", [IntegratorType.EULER, "imex"])
     def test_rejection_at_dt_min_stops(self, method):
