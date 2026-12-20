@@ -1509,8 +1509,10 @@ def _build_adaptive_driver(model, method, max_steps, save_every, cfl_params, pid
                 # A test on dt_reject stopped before a trial at dt_min: with
                 # dt_min = 0.1, a rejected step of 0.2 proposed 0.1 and the
                 # run stopped with DT_TOO_SMALL, but a step of 0.1 passes.
+                # The comparison has no margin and uses the step dtype, so
+                # a rejected step of 0.109 also gets its trial at 0.1.
                 new_status = jnp.where(
-                    dt_clamped <= pid_params.dt_min * 1.1,
+                    dt_clamped <= jnp.asarray(pid_params.dt_min).astype(dt_clamped.dtype),
                     jnp.array(StatusCode.DT_TOO_SMALL, dtype=jnp.int32),
                     jnp.where(
                         n_rejects >= max_rejections_per_step,
@@ -2250,8 +2252,10 @@ def _build_adaptive_imex_driver(model, fft_cache, diffusivities, use_strang, max
                 # A test on dt_reject stopped before a trial at dt_min: with
                 # dt_min = 0.1, a rejected step of 0.2 proposed 0.1 and the
                 # run stopped with DT_TOO_SMALL, but a step of 0.1 passes.
+                # The comparison has no margin and uses the step dtype, so
+                # a rejected step of 0.109 also gets its trial at 0.1.
                 new_status = jnp.where(
-                    dt_clamped <= pid_params.dt_min * 1.1,
+                    dt_clamped <= jnp.asarray(pid_params.dt_min).astype(dt_clamped.dtype),
                     jnp.array(StatusCode.DT_TOO_SMALL, dtype=jnp.int32),
                     jnp.where(
                         n_rejects >= max_rejections_per_step,

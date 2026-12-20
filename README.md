@@ -141,10 +141,13 @@ periodic, Dirichlet and Neumann boundaries.
 
 | Operator | BC Support | Complexity | Accuracy |
 |----------|------------|------------|----------|
-| FFT Laplacian | Periodic | O(N log N) | Spectral |
+| FFT Laplacian | Periodic | O(N log N) | O(Δx²)† |
 | DST Laplacian | Dirichlet | O(N log N) | O(Δx²) |
 | DCT Laplacian | Neumann | O(N log N) | O(Δx²) |
 | FD Stencils | Any | O(N) | O(Δx²) to O(Δx⁶)* |
+
+† The FFT solves the second-order stencil exactly: the symbol is
+`-4 sin²(k Δx / 2) / Δx²`. The spatial accuracy is that of the stencil.
 
 \* Higher-order (4th/6th) stencils reach their nominal order only with
 periodic boundaries. With the current Dirichlet and Neumann ghost
