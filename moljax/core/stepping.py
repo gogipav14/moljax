@@ -48,6 +48,7 @@ from moljax.core.model import clear_compiled_drivers as clear_compiled_drivers
 from moljax.core.newton_krylov import (
     NKParams,
     NKStats,
+    _rhs_like,
     bdf2_alpha0,
     create_bdf2_residual,
     create_implicit_residual,
@@ -253,6 +254,11 @@ def _newton_start(model: MOLModel, y: StateDict, t: float, dt: float) -> StateDi
     than tighter.
     """
     y_pred = euler_step(model, y, t, dt)
+    # A float64 t can widen the predictor of a float32 state. The two
+    # branches of the lax.cond need the same dtype, so each field takes
+    # the dtype of the matching field of y. A same-dtype predictor is
+    # unchanged.
+    y_pred = _rhs_like(y_pred, y)
     return lax.cond(_predictor_is_valid(model, y_pred, y), lambda: y_pred, lambda: y)
 
 

@@ -26,6 +26,24 @@ All notable changes to moljax are documented here.
 
 ### Fixed
 
+- **Documentation corrections.** The Neumann `flux` is `du/dx` in the +x
+  direction (`du/dy` in the +y direction), not the normal derivative. The
+  README example no longer sets `cfl_diffusion`, which the explicit CFL
+  step does not use. The eight-method entry says six of the eight exponents
+  change. The ETD2 module text names exponential Adams-Bashforth 2. The
+  Newton-Krylov module text names GMRES, the only inner solver in use.
+- **A float64 time no longer breaks a float32 model with a source term.**
+  With x64 on, a right-hand side such as `t * jnp.ones_like(u)` gave a
+  float64 result for a float32 state. The Newton start of the implicit
+  steps raised `TypeError: cond branches must have equal output types`,
+  and the Newton residual raised a `TypeError` in the Jacobian-vector
+  product. `adaptive_integrate` (RK4 and the implicit methods, which share
+  one traced body) and `integrate_fixed_dt` were affected. The predictor
+  and the right-hand side in the residuals now take the dtype of the
+  state. A model with one dtype everywhere gives the same results as
+  before. `tests/test_integrators.py` covers `adaptive_integrate` and
+  `integrate_fixed_dt`.
+
 - **`phi2` and `phi3` stay correct for a stiff mode in single precision.**
   Above the series threshold the two functions divided by `z*z` and
   `z**3`. In float32 these powers overflow above `|z| = 1.8e19` and
@@ -183,7 +201,8 @@ All notable changes to moljax are documented here.
 ### Changed
 
 - **The step sequence of every adaptive run changes**, because the
-  controller exponent changes for all eight methods. Results agree with the
+  controller exponent changes for six of the eight methods (CN and BDF2
+  keep the value 2). Results agree with the
   earlier ones within the tolerance of the controller, not bit for bit.
   The `order` argument of `pid_controller_dt`, `handle_rejected_step`,
   `propose_dt` and `propose_dt_imex` now means the power of h of the local

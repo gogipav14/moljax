@@ -40,7 +40,8 @@ class FieldBCSpec:
         kind: BCType enum value (PERIODIC, DIRICHLET, or NEUMANN)
         value: Optional callable (x, t, params) -> boundary value for Dirichlet
                If None, uses 0.0 for Dirichlet
-        flux: Optional callable (x, t, params) -> normal flux for Neumann
+        flux: Optional callable (x, t, params) -> du/dx in the +x direction
+              (du/dy in the +y direction) for Neumann
               If None, uses zero gradient (homogeneous Neumann)
 
     For 1D:
@@ -75,7 +76,8 @@ class FieldBCSpec:
         Create Neumann BC spec.
 
         Args:
-            flux: Callable (x, t, params) -> normal derivative, or None for zero
+            flux: Callable (x, t, params) -> du/dx in the +x direction
+                (du/dy in the +y direction), or None for zero
         """
         return cls(kind=BCType.NEUMANN, flux=flux)
 
