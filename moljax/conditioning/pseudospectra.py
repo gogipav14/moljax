@@ -134,7 +134,26 @@ def arnoldi(
     Raises:
         RuntimeError: If 64-bit precision is not enabled.
     """
+    result, _ = _arnoldi_with_matvec_count(matvec, v0, k, reorthogonalize=reorthogonalize)
+    return result
+
+
+def _arnoldi_with_matvec_count(
+    matvec: Matvec,
+    v0: jax.Array,
+    k: int,
+    *,
+    reorthogonalize: bool = True,
+) -> tuple[ArnoldiResult, int]:
+    """Factor as in `arnoldi` and count each vector passed to the supplied action."""
     require_x64("conditioning diagnostics")
+    applications = 0
+
+    def counted_matvec(vector: jax.Array, batch_size: int = 1) -> jax.Array:
+        nonlocal applications
+        applications += batch_size
+        return matvec(vector)
+
     if k < 1:
         raise ValueError("k must be positive")
 
@@ -156,7 +175,7 @@ def arnoldi(
     breakdown_occurred = False
 
     for column in range(k):
-        candidate = _complex_action(matvec, basis[:, column])
+        candidate = _complex_action(counted_matvec, basis[:, column])
         # The pre-orthogonalization norm is the scale of this Krylov step:
         # ``A q`` for the current basis vector ``q``.  A fixed absolute
         # tolerance treats an operator far from unit scale as if every
@@ -181,14 +200,20 @@ def arnoldi(
 
     trimmed_basis = basis[:, : k_eff + 1]
     trimmed_hessenberg = hessenberg[: k_eff + 1, :k_eff]
-    return ArnoldiResult(
+    # The residual applies matvec to a batch of k_eff columns. Charge each
+    # vector, even though vmap invokes Python only once per real or imaginary batch.
+    residual = _forward_residual_norm(
+        lambda vector: counted_matvec(vector, k_eff), trimmed_basis, trimmed_hessenberg, k_eff,
+    )
+    result = ArnoldiResult(
         basis=trimmed_basis,
         hessenberg=trimmed_hessenberg,
         k_requested=k,
         k_achieved=k_eff,
         breakdown=breakdown_occurred,
-        residual_norm=_forward_residual_norm(matvec, trimmed_basis, trimmed_hessenberg, k_eff),
+        residual_norm=residual,
     )
+    return result, applications
 
 
 def _forward_residual_norm(

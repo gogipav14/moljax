@@ -9,6 +9,7 @@ jax.config.update("jax_enable_x64", True)
 import jax.numpy as jnp
 import numpy as np
 import pytest
+from scipy.sparse import linalg as sparse_linalg
 
 from moljax.conditioning import LinearizedOperator
 from moljax.experimental.pseudospectral_criterion_matrix_free import (
@@ -43,7 +44,65 @@ def test_matrix_free_sigma_min_matches_dense_diagonal_value() -> None:
     truth = np.linalg.svd(point * np.eye(operator.n) - dense, compute_uv=False)[-1]
     assert result.estimate == pytest.approx(truth, rel=1.0e-12, abs=1.0e-12)
     assert result.normal_residual_norm < 1.0e-12
-    assert result.operator_applications == 2 * (result.arnoldi_steps + 1)
+
+
+@pytest.mark.parametrize(("steps", "case"), [
+    (2, "normal"),
+    (5, "normal"),
+    (10, "normal"),
+    (5, "propack_fallback"),
+    (10, "breakdown"),
+])
+def test_arnoldi_reports_every_operator_application(steps: int, case: str, monkeypatch) -> None:
+    rng = np.random.default_rng(42)
+    matrix = jnp.asarray(rng.normal(size=(10, 10)) + 1j * rng.normal(size=(10, 10)))
+    counted = {"forward": 0, "adjoint": 0}
+    point = 0.1 + 0.2j
+    if case == "breakdown":
+        matrix = jnp.eye(10)
+        point = 0j
+
+    def fail_propack(operator, **kwargs):
+        vector = np.ones(10, dtype=np.complex128)
+        operator.matvec(vector)
+        operator.matvec(vector)
+        operator.rmatvec(vector)
+        raise ValueError("test PROPACK fallback")
+
+    if case == "propack_fallback":
+        monkeypatch.setattr(sparse_linalg, "svds", fail_propack)
+
+    def count(role: str, vector: jax.Array) -> None:
+        # A callback depending on the vector observes every member of a vmap batch.
+        def increment(_):
+            counted[role] += 1
+
+        jax.debug.callback(increment, vector[0])
+
+    def forward(vector: jax.Array) -> jax.Array:
+        count("forward", vector)
+        return matrix @ vector
+
+    def adjoint(vector: jax.Array) -> jax.Array:
+        count("adjoint", vector)
+        return matrix.conj().T @ vector
+
+    result = estimate_sigma_min_matrix_free(
+        LinearizedOperator(forward, adjoint, 10),
+        point,
+        arnoldi_steps=steps,
+        operator_norm_scale=20.0,
+        refine_with_propack=case == "propack_fallback",
+    )
+    jax.effects_barrier()
+
+    assert result.solver == "normal_arnoldi"
+    assert result.arnoldi_steps == (1 if case == "breakdown" else steps)
+    assert result.operator_applications == counted["forward"] + counted["adjoint"]
+    assert result.forward_applications == counted["forward"]
+    assert result.adjoint_applications == counted["adjoint"]
+    assert result.forward_adjoint_pairs == min(counted.values())
+    assert result.propack_operator_applications == (3 if case == "propack_fallback" else 0)
 
 
 def test_robust_refinement_is_matrix_free_and_matches_dense() -> None:
@@ -254,7 +313,6 @@ def test_norm_scale_at_dense_norm_keeps_guarded_path_value(point) -> None:
     singular_values = np.linalg.svd(point * np.eye(2) - np.diag([1.0, 0.5]), compute_uv=False)
     assert 0.0 < result.shifted_norm_lower_bound <= singular_values[0] * (1.0 + 4.0e-15)
     assert estimator.path_value(result) >= singular_values[-1]
-    assert result.operator_applications == 6
 
 
 @pytest.mark.parametrize("refine_with_propack", [False, True])
