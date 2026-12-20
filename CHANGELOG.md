@@ -42,7 +42,11 @@ All notable changes to moljax are documented here.
   and the right-hand side in the residuals now take the dtype of the
   state. A model with one dtype everywhere gives the same results as
   before. `tests/test_integrators.py` covers `adaptive_integrate` and
-  `integrate_fixed_dt`.
+  `integrate_fixed_dt`. A float32 model with an implicit method needs a
+  Newton tolerance above float32 resolution, for example
+  `NKParams(newton_tol=1e-6)`. With the default of 1e-8, the test model
+  `u' = t` does not reach `t_end`: BE and CN stop at the step limit and
+  BDF2 stops with `DT_TOO_SMALL`.
 
 - **`phi2` and `phi3` stay correct for a stiff mode in single precision.**
   Above the series threshold the two functions divided by `z*z` and
@@ -69,14 +73,18 @@ All notable changes to moljax are documented here.
   spacing. With `Du = 1e-14` and `dx = dy = 1e-7` (`D/dx^2 = 1`), one IMEX
   Euler step of `dt = 1` gave 1.0, not 0.2, and IMEX Strang gave 1.0, not
   0.0183156. The four FFT solves and the IMEX split validation now test
-  `D > 0`. A negative `D` still skips, as before.
+  `D > 0`. A negative `D` still skips, as before. A NaN `D` also skips,
+  as before, because the test `D > 0` is false for it; the solves do not
+  examine `D` for a NaN.
 - **The first adaptive step obeys `dt_min` and `dt_max`, and `dt0` must be
   positive.** `adaptive_integrate` and `adaptive_integrate_imex` took the
   first step from `dt0` and the CFL limit only. With `u' = 1`,
   `dt0 = 0.5` and `PIDParams(dt_max=0.1)`, the first step was 0.5. A
   `dt0` of -0.1 ran the clock backward and the run reported `SUCCESS`. The
   two drivers now clip the first step to `[dt_min, dt_max]`, and a `dt0`
-  that is not positive and finite raises a `ValueError`.
+  that is not positive and finite raises a `ValueError`. The `ValueError`
+  occurs only for a concrete `dt0`. When `dt0` is a traced value inside
+  `jax.jit`, the drivers do not examine it, as before.
 - **The Richardson solvers do not report convergence for an infinite
   residual.** `richardson_iteration_varcoeff_1d` and
   `richardson_iteration_varcoeff_2d` set `converged` from
@@ -100,7 +108,9 @@ All notable changes to moljax are documented here.
   spectrum and returned `inf`: `D = 1e-16` on a grid with `dx = 1` gave
   `inf`, not 4.5e15. The threshold is now `1e-14 * min(1, rho)`, with
   `rho` the spectral radius. For `rho >= 1` the threshold and the results
-  do not change.
+  do not change. The limit applies to a spectrum whose squared magnitudes
+  the dtype can hold: in float32, `D = 1e-21` still gives `inf`, because
+  the squares underflow to zero.
 - **A pure relative tolerance accepts a zero field.** With `atol = 0` and
   a field that is zero, the error scale `atol + rtol*|y|` is zero, and
   `scaled_error_norm` divided 0 by 0. The NaN error ratio rejected each
@@ -122,8 +132,10 @@ All notable changes to moljax are documented here.
   trial of that step. With `u' = u`, `t_end = 0.2`, `atol = 0.004`,
   `rtol = 0` and `dt_min = 0.1`, a first step of 0.2 failed and the run
   stopped, but a step of 0.1 passes. The drivers now stop only when the
-  rejected step itself was at `dt_min`. Runs that do not reach `dt_min`
-  do not change.
+  rejected step itself was at `dt_min`. The comparison is in the dtype of
+  the step and has no margin, so a rejected step of 0.109 with
+  `dt_min = 0.1` also gets its trial at 0.1. Runs that do not reach
+  `dt_min` do not change.
 
 ## [1.3.1] - 2026-11-18
 
