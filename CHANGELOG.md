@@ -69,6 +69,10 @@ All notable changes to moljax are documented here.
   An earlier checkpoint could replace the provenance of newly added rows.
   A resume now rejects a changed commit or configuration and records the
   earlier provenance in `resumed_from`.
+- **Active-block benchmark resumes require the original script and backend.**
+  A checkpoint at the same commit could be resumed with local script edits or
+  on a different JAX backend. A resume now rejects either mismatch and reports
+  the recorded and current values.
 - **Active-block GMRES distinguishes convergence from breakdown.**
   An invariant Krylov subspace could previously report both outcomes, as on
   `diag(1, 1e-12)` with a right-hand side along the second coordinate.

@@ -25,7 +25,12 @@ REPOSITORY = Path(__file__).resolve().parents[1]
 if str(REPOSITORY) not in sys.path:
     sys.path.insert(0, str(REPOSITORY))
 
-from benchmarks.tau_blend_benchmark_support import benchmark_provenance, git_head, write_json
+from benchmarks.tau_blend_benchmark_support import (
+    benchmark_provenance,
+    git_head,
+    sha256_file,
+    write_json,
+)
 from benchmarks.tau_blend_mask_analysis import (
     blend_matrix,
     build_state,
@@ -639,6 +644,13 @@ def main() -> None:
             raise ValueError(
                 f"checkpoint repository head {recorded_head!r} differs from current {current_head!r}"
             )
+        for field, current in (
+            ("script_sha256", sha256_file(__file__)),
+            ("backend", jax.default_backend()),
+        ):
+            recorded = recorded_provenance.get(field)
+            if recorded != current:
+                raise ValueError(f"checkpoint {field} {recorded!r} differs from current {current!r}")
         recorded_configuration = previous.get("configuration")
         if recorded_configuration != configuration:
             raise ValueError(
