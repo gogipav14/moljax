@@ -467,7 +467,11 @@ def solve_poisson_neumann_cell(
     # differentiates through a 0/0 in the unselected branch (jnp.where
     # evaluates both branches, so a NaN there survives even when it is
     # multiplied by a zero cotangent), the same idiom as fft_solvers.py:338.
-    is_null = jnp.abs(laplacian_symbol) < 1e-14
+    # The null mode is the exact zero of the symbol (lambda_0 = 0 from the
+    # symbol functions). An absolute threshold such as |lambda| < 1e-14 also
+    # removes valid modes: the lowest nonzero eigenvalue is about (pi/L)^2,
+    # which is below 1e-14 for a domain length L above about 3e7.
+    is_null = laplacian_symbol == 0
     safe_symbol = jnp.where(is_null, 1.0, laplacian_symbol)
     u_hat = jnp.where(is_null, 0.0, rhs_hat / safe_symbol)
 
@@ -488,8 +492,9 @@ def solve_poisson_neumann_node(
     rhs_hat = dct_I(rhs)
 
     # See solve_poisson_neumann_cell for why the denominator is masked
-    # before dividing rather than after.
-    is_null = jnp.abs(laplacian_symbol) < 1e-14
+    # before dividing rather than after, and why only the exact zero of the
+    # symbol is the null mode.
+    is_null = laplacian_symbol == 0
     safe_symbol = jnp.where(is_null, 1.0, laplacian_symbol)
     u_hat = jnp.where(is_null, 0.0, rhs_hat / safe_symbol)
 

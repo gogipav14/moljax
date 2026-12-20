@@ -8,7 +8,7 @@ where L is a linear operator (FFT-diagonalizable) and N(u) is nonlinear.
 
 Key methods:
 - ETD1 (Exponential Euler): 1st order, simple and stable
-- ETD2 (Exponential Trapezoidal): 2nd order
+- ETD2 (Exponential Adams-Bashforth 2): 2nd order
 - ETDRK4 (Cox-Matthews): 4th order Runge-Kutta style
 
 The key advantage of ETD methods is that the linear part L is solved exactly

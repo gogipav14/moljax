@@ -48,6 +48,7 @@ from moljax.core.model import clear_compiled_drivers as clear_compiled_drivers
 from moljax.core.newton_krylov import (
     NKParams,
     NKStats,
+    _rhs_like,
     bdf2_alpha0,
     create_bdf2_residual,
     create_implicit_residual,
@@ -253,6 +254,11 @@ def _newton_start(model: MOLModel, y: StateDict, t: float, dt: float) -> StateDi
     than tighter.
     """
     y_pred = euler_step(model, y, t, dt)
+    # A float64 t can widen the predictor of a float32 state. The two
+    # branches of the lax.cond need the same dtype, so each field takes
+    # the dtype of the matching field of y. A same-dtype predictor is
+    # unchanged.
+    y_pred = _rhs_like(y_pred, y)
     return lax.cond(_predictor_is_valid(model, y_pred, y), lambda: y_pred, lambda: y)
 
 
@@ -1499,8 +1505,12 @@ def _build_adaptive_driver(model, method, max_steps, save_every, cfl_params, pid
                 # on a rejection (handle_rejected_step keeps prev_err_ratio
                 # and prevprev_err_ratio unchanged).
                 n_rejects = new_controller.consecutive_rejects
+                # Stop only when the rejected step was already at dt_min.
+                # A test on dt_reject stopped before a trial at dt_min: with
+                # dt_min = 0.1, a rejected step of 0.2 proposed 0.1 and the
+                # run stopped with DT_TOO_SMALL, but a step of 0.1 passes.
                 new_status = jnp.where(
-                    dt_reject <= pid_params.dt_min * 1.1,
+                    dt_clamped <= pid_params.dt_min * 1.1,
                     jnp.array(StatusCode.DT_TOO_SMALL, dtype=jnp.int32),
                     jnp.where(
                         n_rejects >= max_rejections_per_step,
@@ -2236,8 +2246,12 @@ def _build_adaptive_imex_driver(model, fft_cache, diffusivities, use_strang, max
                 # controller carries the consecutive_rejects counter that
                 # bounds the attempts spent on a single step.
                 n_rejects = new_controller.consecutive_rejects
+                # Stop only when the rejected step was already at dt_min.
+                # A test on dt_reject stopped before a trial at dt_min: with
+                # dt_min = 0.1, a rejected step of 0.2 proposed 0.1 and the
+                # run stopped with DT_TOO_SMALL, but a step of 0.1 passes.
                 new_status = jnp.where(
-                    dt_reject <= pid_params.dt_min * 1.1,
+                    dt_clamped <= pid_params.dt_min * 1.1,
                     jnp.array(StatusCode.DT_TOO_SMALL, dtype=jnp.int32),
                     jnp.where(
                         n_rejects >= max_rejections_per_step,

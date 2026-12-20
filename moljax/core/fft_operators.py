@@ -322,7 +322,13 @@ def exact_cfl_dt(
     lam = op.eigenvalues
 
     if method == 'explicit':
-        nonzero = jnp.abs(lam) > 1e-14
+        # The null-mode threshold is 1e-14 for a spectral radius of 1 or
+        # more, and 1e-14 * rho below that. A fixed 1e-14 removed all of
+        # the spectrum when rho < 1e-14 (for example D = 1e-16 on a unit
+        # grid) and returned inf.
+        abs_lam = jnp.abs(lam)
+        threshold = 1e-14 * jnp.minimum(1.0, jnp.max(abs_lam))
+        nonzero = abs_lam > threshold
         if not bool(jnp.any(nonzero)):
             return float('inf')
         bound = -2.0 * jnp.real(lam) / jnp.abs(lam) ** 2

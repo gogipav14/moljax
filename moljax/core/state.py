@@ -320,7 +320,8 @@ def scaled_error_norm(
     Compute scaled error norm for adaptive time stepping.
 
     Computes: sqrt(mean((error / (atol + rtol * |y|))^2))
-    over all interior points and all fields.
+    over all interior points and all fields. A point with a zero error
+    contributes zero, also where the scale is zero (atol = 0 and y = 0).
 
     Args:
         error: Error estimate state
@@ -336,7 +337,12 @@ def scaled_error_norm(
         err_int = _get_interior(err_f, grid)
         y_int = _get_interior(y_f, grid)
         scale = atol + rtol * jnp.abs(y_int)
-        return jnp.sum((err_int / scale) ** 2)
+        # A zero error has a zero ratio. With atol = 0 and y = 0 the scale is
+        # zero, and 0 / 0 gave NaN, so a step with no error was rejected as
+        # a step with non-finite values. A nonzero error over a zero scale
+        # stays inf, and the controller rejects the step.
+        ratio = jnp.where(err_int == 0, 0.0, err_int / scale)
+        return jnp.sum(ratio ** 2)
 
     total_sq = sum(field_scaled_error_sq(error[k], y[k]) for k in error.keys())
     n_dof = state_interior_size(error, grid)

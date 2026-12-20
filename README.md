@@ -174,7 +174,7 @@ uses a PI controller on the embedded error estimate (`PIDParams`):
 ```python
 from moljax.core.dt_policy import CFLParams, PIDParams
 
-cfl_params = CFLParams(safety=0.9, cfl_diffusion=0.25)   # explicit methods only
+cfl_params = CFLParams(safety=0.9)   # explicit methods only
 pid_params = PIDParams(atol=1e-6, rtol=1e-4, kI=0.7, kP=0.4, dt_max=1.0)
 result = adaptive_integrate(model, y0, 0.0, 1.0, 1e-3, method=IntegratorType.RK4,
                             cfl_params=cfl_params, pid_params=pid_params)
