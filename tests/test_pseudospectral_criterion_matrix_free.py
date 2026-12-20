@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+from pathlib import Path
+
 import jax
 
 jax.config.update("jax_enable_x64", True)
@@ -15,6 +18,7 @@ from moljax.conditioning import LinearizedOperator
 from moljax.experimental.pseudospectral_criterion_matrix_free import (
     _CachedSigmaEstimator,
     assess_targeted_pseudospectral_connectivity,
+    estimate_operator_norm,
     estimate_sigma_min_matrix_free,
     matrix_free_ritz_values,
 )
@@ -44,6 +48,7 @@ def test_matrix_free_sigma_min_matches_dense_diagonal_value() -> None:
     truth = np.linalg.svd(point * np.eye(operator.n) - dense, compute_uv=False)[-1]
     assert result.estimate == pytest.approx(truth, rel=1.0e-12, abs=1.0e-12)
     assert result.normal_residual_norm < 1.0e-12
+    assert result.operator_applications == 8 * result.arnoldi_steps + 2
 
 
 @pytest.mark.parametrize(("steps", "case"), [
@@ -103,6 +108,72 @@ def test_arnoldi_reports_every_operator_application(steps: int, case: str, monke
     assert result.adjoint_applications == counted["adjoint"]
     assert result.forward_adjoint_pairs == min(counted.values())
     assert result.propack_operator_applications == (3 if case == "propack_fallback" else 0)
+
+
+def _counted_matrix_operator(matrix):
+    calls = []
+
+    def count(_):
+        calls.append(1)
+
+    def action(value):
+        jax.debug.callback(count, value[0])
+        return matrix @ value
+
+    def adjoint(value):
+        jax.debug.callback(count, value[0])
+        return matrix.conj().T @ value
+
+    return LinearizedOperator(action, adjoint, matrix.shape[0]), calls
+
+
+@pytest.mark.parametrize(("breakdown", "steps", "expected"), [(False, 12, 48), (True, 1, 4)])
+def test_runtime_records_ritz_applications(monkeypatch, breakdown, steps, expected) -> None:
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "benchmarks"))
+    from benchmarks import pme_dst_tau_blend_pseudospectral_runtime_estimator as runtime
+
+    @dataclass
+    class PathEstimate:
+        elapsed_seconds: float = 0.0
+
+    rng = np.random.default_rng(42)
+    matrix = jnp.asarray(rng.normal(size=(14, 14)) + 1j * rng.normal(size=(14, 14)))
+    if breakdown:
+        matrix = jnp.eye(14, dtype=jnp.complex128)
+    operator, calls = _counted_matrix_operator(matrix)
+    monkeypatch.setattr(runtime, "_state", lambda *_: None)
+    monkeypatch.setattr(runtime, "_operator", lambda *_: operator)
+    monkeypatch.setattr(runtime, "materialize_dense_operator", lambda *_: None)
+    monkeypatch.setattr(runtime, "estimate_operator_norm", lambda *_, **__: (1.0, 0, 0.0))
+    monkeypatch.setattr(runtime, "_sigma_validation", lambda *_: {})
+    monkeypatch.setattr(
+        runtime, "assess_targeted_pseudospectral_connectivity", lambda *_, **__: PathEstimate()
+    )
+    record = runtime._one_record(
+        2, "tau_blend", None,
+        {
+            "eigenvalues": [[1.0, 0.0]],
+            "spectrum": {"minimum_singular_value": 1.0, "maximum_singular_value": 1.0},
+        },
+        {"iterations": [1], "all_converged": True, "median_seconds": 1.0, "iqr_seconds": 0.0},
+        None,
+        runtime.RuntimeEstimatorConfig(),
+    )["fully_matrix_free_runtime_estimate"]
+    jax.effects_barrier()
+
+    assert record["ritz_arnoldi_steps"] == steps
+    assert len(calls) == expected
+    assert record["ritz_operator_applications"] == len(calls)
+
+
+@pytest.mark.parametrize(("scale", "expected"), [(0.0, 2), (1.0, 48)])
+def test_operator_norm_reports_applications_on_each_exit(scale, expected) -> None:
+    operator, calls = _counted_matrix_operator(scale * jnp.eye(4))
+    _, reported, _ = estimate_operator_norm(operator)
+    jax.effects_barrier()
+
+    assert len(calls) == expected
+    assert reported == len(calls)
 
 
 def test_robust_refinement_is_matrix_free_and_matches_dense() -> None:
@@ -313,6 +384,7 @@ def test_norm_scale_at_dense_norm_keeps_guarded_path_value(point) -> None:
     singular_values = np.linalg.svd(point * np.eye(2) - np.diag([1.0, 0.5]), compute_uv=False)
     assert 0.0 < result.shifted_norm_lower_bound <= singular_values[0] * (1.0 + 4.0e-15)
     assert estimator.path_value(result) >= singular_values[-1]
+    assert result.operator_applications == 18
 
 
 @pytest.mark.parametrize("refine_with_propack", [False, True])

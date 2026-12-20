@@ -40,7 +40,7 @@ import numpy as np
 import scipy.sparse.linalg
 
 from moljax._precision import require_x64
-from moljax.conditioning import LinearizedOperator, adjoint_identity, arnoldi, ritz_values
+from moljax.conditioning import LinearizedOperator, adjoint_identity, ritz_values
 from moljax.conditioning.pseudospectra import _arnoldi_with_matvec_count
 
 
@@ -154,16 +154,19 @@ def estimate_operator_norm(
     vector = _deterministic_start(operator.n, seed)
     started = perf_counter()
     estimate_squared = 0.0
+    applications = 0
     for _ in range(power_steps):
         action = _normal_action(operator, 0.0j, vector)
+        applications += 2
         action = jax.block_until_ready(action)
         action_norm = float(jnp.linalg.norm(action))
         if action_norm == 0.0:
-            return 0.0, power_steps, perf_counter() - started
+            return 0.0, applications, perf_counter() - started
         vector = action / action_norm
         estimate_squared = float(jnp.real(jnp.vdot(vector, _normal_action(operator, 0.0j, vector))))
+        applications += 2
     estimate = safety_factor * sqrt(max(estimate_squared, 0.0))
-    return estimate, 4 * power_steps, perf_counter() - started
+    return estimate, applications, perf_counter() - started
 
 
 def _validate_propack_limit(
@@ -400,19 +403,31 @@ def matrix_free_ritz_values(
     arnoldi_steps: int = 12,
     seed: int = 20261026,
 ) -> tuple[np.ndarray, int, float]:
-    """Return a small forward-only Ritz spectrum for provisional runtime use."""
+    """Return a small forward-only Ritz spectrum, completed steps and elapsed time."""
+    values, steps, seconds, _ = _matrix_free_ritz_values_with_count(
+        operator, arnoldi_steps=arnoldi_steps, seed=seed,
+    )
+    return values, steps, seconds
+
+
+def _matrix_free_ritz_values_with_count(
+    operator: LinearizedOperator,
+    *,
+    arnoldi_steps: int,
+    seed: int,
+) -> tuple[np.ndarray, int, float, int]:
+    """Return the Ritz spectrum and both the step and application counts."""
     require_x64("matrix-free pseudospectral Ritz estimate")
     if not 1 <= arnoldi_steps <= operator.n:
         raise ValueError("arnoldi_steps must lie between one and the operator dimension")
     started = perf_counter()
-    coverage = arnoldi(
+    coverage, applications = _arnoldi_with_matvec_count(
         operator.matvec,
         _deterministic_start(operator.n, seed),
         arnoldi_steps,
     )
-    hessenberg = coverage.hessenberg
-    values = np.asarray(ritz_values(hessenberg), dtype=np.complex128)
-    return values, int(hessenberg.shape[1]), perf_counter() - started
+    values = np.asarray(ritz_values(coverage.hessenberg), dtype=np.complex128)
+    return values, coverage.k_achieved, perf_counter() - started, applications
 
 
 def _farthest_point_anchors(points: np.ndarray, count: int) -> tuple[np.ndarray, np.ndarray]:

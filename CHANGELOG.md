@@ -69,6 +69,8 @@ All notable changes to moljax are documented here.
   Its count omitted the separate real and imaginary actions and the batched
   factorization residual check. It now counts both, including each vector in
   the batch and the applications used in a PROPACK attempt before fallback.
+  The runtime Ritz prepass and the norm scale's zero-action exit also report
+  their application counts.
 - **The active-block benchmark validates resumed checkpoints.**
   An earlier checkpoint could replace the provenance of newly added rows.
   A resume now rejects a changed commit or configuration and records the
