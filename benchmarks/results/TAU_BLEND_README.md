@@ -518,6 +518,13 @@ Source: `pme_dst_tau_blend_pseudospectral_runtime_estimator.json`, `/provenance`
 `/records/*/actual_gmres`, `/records/*/cost`, and the same-host
 `/records/*/laptop_gmres` when present [II.5].
 
+Operator counts: the runtime archive's Arnoldi operator counts were under-reported. The
+corrected counts are in
+`pme_dst_tau_blend_pseudospectral_runtime_estimator_count_erratum.json` (path totals
+higher by 240 to 11,280 applications; the Ritz prepass, 48 applications instead of 12).
+The timings and the ratios above are unchanged, because they measured the work that was
+done.
+
 On the active-block study, the estimated cost of the next grid exceeded the 4-hour
 per-case cap once (`N = 1024, m = 2`, repository blend), which is reported as an
 abstention.

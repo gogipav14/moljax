@@ -71,6 +71,7 @@ All notable changes to moljax are documented here.
   the batch and the applications used in a PROPACK attempt before fallback.
   The runtime Ritz prepass and the norm scale's zero-action exit also report
   their application counts.
+  See `pme_dst_tau_blend_pseudospectral_runtime_estimator_count_erratum.json` for the archived totals.
 - **The active-block benchmark validates resumed checkpoints.**
   An earlier checkpoint could replace the provenance of newly added rows.
   A resume now rejects a changed commit or configuration and records the

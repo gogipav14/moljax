@@ -1,0 +1,217 @@
+{
+  "archive": {
+    "path": "benchmarks/results/pme_dst_tau_blend_pseudospectral_runtime_estimator.json",
+    "sha256": "66a8f390adb42bae68314eb424ffbbcb151bf77a585339293fec0c2bd11d32e6"
+  },
+  "archive_measurements": "The pinned archive retains its verdicts, path bounds, sigma_min evaluation counts, timings and cost ratios. The origin PROPACK counts come from the pinned audit. The replay verifies the verdicts, path bounds, evaluation counts and PROPACK products without replacing the archived timings or ratios.",
+  "counting_convention": "Calls to the supplied LinearizedOperator per vector, counting each member of a batched call.",
+  "derivation": {
+    "completed_arnoldi_steps": "(archived applications - audited origin PROPACK applications - adjoint check applications) / 2 - (sigma_min evaluations - 1). The archived Arnoldi accounting charged k + 1 pairs per evaluation, with one PROPACK origin evaluation per path.",
+    "forward_adjoint_pairs": "archived pairs + 3 * completed Arnoldi steps",
+    "operator_applications": "archived applications + 6 * completed Arnoldi steps",
+    "ritz_operator_applications": "4 * completed Ritz steps"
+  },
+  "origin_audit": {
+    "path": "benchmarks/results/tau_blend_origin_budget_audit.json",
+    "sha256": "7dc1e804feddc64f0f51a326f8637f067d5f6a34faa251418c9ae7473c360d49",
+    "source": "/measured_default/candidate/rows"
+  },
+  "purpose": "Correct the operator counts in the runtime archive while preserving the original measurements.",
+  "records": [
+    {
+      "m": 2,
+      "method": "tau_blend",
+      "paths": {
+        "exact_spectrum_sparse_paths": {
+          "adjoint_check_applications": 2,
+          "archived": {
+            "forward_adjoint_pairs": 720,
+            "operator_applications": 1442
+          },
+          "completed_arnoldi_steps": 200,
+          "corrected": {
+            "forward_adjoint_pairs": 1320,
+            "operator_applications": 2642
+          },
+          "origin_propack_operator_applications": 1030,
+          "sigma_min_evaluations": 6
+        },
+        "fully_matrix_free_runtime_estimate": {
+          "adjoint_check_applications": 0,
+          "archived": {
+            "forward_adjoint_pairs": 1006,
+            "operator_applications": 2014
+          },
+          "completed_arnoldi_steps": 480,
+          "corrected": {
+            "forward_adjoint_pairs": 2446,
+            "operator_applications": 4894
+          },
+          "origin_propack_operator_applications": 1030,
+          "sigma_min_evaluations": 13
+        }
+      },
+      "record_index": 0,
+      "ritz_prepass": {
+        "archived_ritz_operator_applications": 12,
+        "corrected_ritz_operator_applications": 48,
+        "ritz_arnoldi_steps": 12
+      }
+    },
+    {
+      "m": 4,
+      "method": "tau_blend",
+      "paths": {
+        "exact_spectrum_sparse_paths": {
+          "adjoint_check_applications": 2,
+          "archived": {
+            "forward_adjoint_pairs": 2446,
+            "operator_applications": 5065
+          },
+          "completed_arnoldi_steps": 1880,
+          "corrected": {
+            "forward_adjoint_pairs": 8086,
+            "operator_applications": 16345
+          },
+          "origin_propack_operator_applications": 1209,
+          "sigma_min_evaluations": 48
+        },
+        "fully_matrix_free_runtime_estimate": {
+          "adjoint_check_applications": 0,
+          "archived": {
+            "forward_adjoint_pairs": 2441,
+            "operator_applications": 5069
+          },
+          "completed_arnoldi_steps": 1880,
+          "corrected": {
+            "forward_adjoint_pairs": 8081,
+            "operator_applications": 16349
+          },
+          "origin_propack_operator_applications": 1215,
+          "sigma_min_evaluations": 48
+        }
+      },
+      "record_index": 1,
+      "ritz_prepass": {
+        "archived_ritz_operator_applications": 12,
+        "corrected_ritz_operator_applications": 48,
+        "ritz_arnoldi_steps": 12
+      }
+    },
+    {
+      "m": 8,
+      "method": "tau_blend",
+      "paths": {
+        "exact_spectrum_sparse_paths": {
+          "adjoint_check_applications": 2,
+          "archived": {
+            "forward_adjoint_pairs": 2442,
+            "operator_applications": 5073
+          },
+          "completed_arnoldi_steps": 1880,
+          "corrected": {
+            "forward_adjoint_pairs": 8082,
+            "operator_applications": 16353
+          },
+          "origin_propack_operator_applications": 1217,
+          "sigma_min_evaluations": 48
+        },
+        "fully_matrix_free_runtime_estimate": {
+          "adjoint_check_applications": 0,
+          "archived": {
+            "forward_adjoint_pairs": 2441,
+            "operator_applications": 5071
+          },
+          "completed_arnoldi_steps": 1880,
+          "corrected": {
+            "forward_adjoint_pairs": 8081,
+            "operator_applications": 16351
+          },
+          "origin_propack_operator_applications": 1217,
+          "sigma_min_evaluations": 48
+        }
+      },
+      "record_index": 2,
+      "ritz_prepass": {
+        "archived_ritz_operator_applications": 12,
+        "corrected_ritz_operator_applications": 48,
+        "ritz_arnoldi_steps": 12
+      }
+    },
+    {
+      "m": 8,
+      "method": "frozen_mean",
+      "paths": {
+        "exact_spectrum_sparse_paths": {
+          "adjoint_check_applications": 2,
+          "archived": {
+            "forward_adjoint_pairs": 556,
+            "operator_applications": 1114
+          },
+          "completed_arnoldi_steps": 40,
+          "corrected": {
+            "forward_adjoint_pairs": 676,
+            "operator_applications": 1354
+          },
+          "origin_propack_operator_applications": 1030,
+          "sigma_min_evaluations": 2
+        },
+        "fully_matrix_free_runtime_estimate": {
+          "adjoint_check_applications": 0,
+          "archived": {
+            "forward_adjoint_pairs": 1006,
+            "operator_applications": 2014
+          },
+          "completed_arnoldi_steps": 480,
+          "corrected": {
+            "forward_adjoint_pairs": 2446,
+            "operator_applications": 4894
+          },
+          "origin_propack_operator_applications": 1030,
+          "sigma_min_evaluations": 13
+        }
+      },
+      "record_index": 3,
+      "ritz_prepass": {
+        "archived_ritz_operator_applications": 12,
+        "corrected_ritz_operator_applications": 48,
+        "ritz_arnoldi_steps": 12
+      }
+    }
+  ],
+  "replay": {
+    "all_counts_agree": true,
+    "archive_fields_agree": [
+      "certified",
+      "verdict",
+      "eps_connect_path_upper",
+      "sampled_path_maximum",
+      "lipschitz_path_upper",
+      "spectrum_coverage_upper",
+      "sigma_min_evaluations"
+    ],
+    "archive_sha256_verified_after_replay": true,
+    "audited_origin_propack_counts_agree": true,
+    "backend": "cpu",
+    "git_commit": "142dbd58ffc93f4dfcb7402ce0d8ffefce70ed75",
+    "host": "laptop CPU (AMD Ryzen 7 5800H)",
+    "jax": "0.11.2",
+    "jaxlib": "0.11.2",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1"
+  },
+  "reproduction_guide_m4_exact": {
+    "archived_convention": {
+      "archive_environment_total": 5065,
+      "newer_environment_total": 5069,
+      "path_applications": 3854
+    },
+    "corrected_convention": {
+      "archive_environment_total": 16345,
+      "newer_environment_total": 16349,
+      "path_applications": 15134
+    },
+    "newer_environment_propack_products": 1213
+  },
+  "schema": "tau_blend_runtime_count_erratum_v1"
+}
