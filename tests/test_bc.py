@@ -264,5 +264,51 @@ class TestBCGradient:
         assert jnp.allclose(f_out[0], f_out[1])
 
 
+class TestBC2DValueShape:
+    """A 2D boundary value of an unsupported shape raises a ValueError.
+
+    A 2D value or flux must be a scalar or a dict of edges. An array of a
+    different shape became zero boundary data with no message: the value
+    ones_like(X) on an interior of 1 gave a Dirichlet ghost value of -1,
+    not 1. Such an array now raises a ValueError.
+    """
+
+    def _grid_and_ones(self):
+        grid = Grid2D.uniform(4, 4, 0.0, 1.0, 0.0, 1.0, n_ghost=1)
+        X, _ = grid.meshgrid(include_ghost=True)
+        return grid, {'u': jnp.ones_like(X)}
+
+    def test_dirichlet_array_value_raises(self):
+        grid, state = self._grid_and_ones()
+        bc = {'u': FieldBCSpec.dirichlet(lambda X, Y, t, p: jnp.ones_like(X))}
+        with pytest.raises(ValueError, match="2D Dirichlet value"):
+            apply_bc(state, grid, bc)
+
+    def test_neumann_array_flux_raises(self):
+        grid, state = self._grid_and_ones()
+        bc = {'u': FieldBCSpec.neumann(lambda X, Y, t, p: jnp.zeros_like(X))}
+        with pytest.raises(ValueError, match="2D Neumann flux"):
+            apply_bc(state, grid, bc)
+
+    @pytest.mark.parametrize("value", [
+        1.0,
+        {'left': 1.0, 'right': 1.0, 'bottom': 1.0, 'top': 1.0},
+    ])
+    def test_dirichlet_scalar_and_dict_still_work(self, value):
+        grid, state = self._grid_and_ones()
+        bc = {'u': FieldBCSpec.dirichlet(lambda X, Y, t, p: value)}
+        out = apply_bc(state, grid, bc)['u']
+        assert jnp.allclose(out, 1.0)
+
+    def test_1d_edge_array_still_works(self):
+        """In 1D an array of shape (2,) gives the left and right values."""
+        grid = Grid1D.uniform(4, 0.0, 1.0, n_ghost=1)
+        state = {'u': jnp.ones(grid.nx_total)}
+        bc = {'u': FieldBCSpec.dirichlet(lambda x, t, p: jnp.array([1.0, 3.0]))}
+        out = apply_bc(state, grid, bc)['u']
+        assert float(out[0]) == pytest.approx(1.0)
+        assert float(out[-1]) == pytest.approx(5.0)
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

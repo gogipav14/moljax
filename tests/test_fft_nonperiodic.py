@@ -245,6 +245,32 @@ class TestPoissonSolver:
         assert check_compatibility_neumann(rhs_good, centering="cell")
         np.testing.assert_allclose(np.asarray(rhs_good), np.zeros(N), atol=1.0e-12)
 
+    @pytest.mark.parametrize("centering", ["node", "cell"])
+    def test_large_domain_keeps_small_nonzero_modes(self, centering):
+        """Only the zero eigenvalue is the null mode, for each grid spacing.
+
+        The symbol scales as 1/dx**2, so the solution of the same right side
+        scales as dx**2. The solvers masked each mode with |lambda| < 1e-14.
+        With N = 16 and dx = 2.5e6 (a domain length of about 4e7), the
+        lowest nonzero eigenvalues are below 1e-14, and the old solvers
+        dropped them.
+        """
+        N = 16
+        rng = np.random.default_rng(1)
+        rhs = project_to_compatible(jnp.asarray(rng.standard_normal(N)), centering=centering)
+        if centering == "node":
+            symbol, solve = laplacian_symbol_neumann_node, solve_poisson_neumann_node
+        else:
+            symbol, solve = laplacian_symbol_neumann_cell, solve_poisson_neumann_cell
+        dx = 2.5e6
+        lam = symbol(N, dx)
+        assert float(jnp.min(jnp.abs(lam[1:]))) < 1.0e-14
+        u_unit = solve(rhs, symbol(N, 1.0))
+        u_large = solve(rhs, lam)
+        np.testing.assert_allclose(
+            np.asarray(u_large), dx**2 * np.asarray(u_unit), rtol=1.0e-9, atol=1.0e-9 * dx**2
+        )
+
 
 class TestHelmholtzSolver:
     """Test Helmholtz equation solvers."""

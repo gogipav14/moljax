@@ -48,6 +48,7 @@ from moljax.core.model import clear_compiled_drivers as clear_compiled_drivers
 from moljax.core.newton_krylov import (
     NKParams,
     NKStats,
+    _rhs_like,
     bdf2_alpha0,
     create_bdf2_residual,
     create_implicit_residual,
@@ -253,6 +254,11 @@ def _newton_start(model: MOLModel, y: StateDict, t: float, dt: float) -> StateDi
     than tighter.
     """
     y_pred = euler_step(model, y, t, dt)
+    # A float64 t can widen the predictor of a float32 state. The two
+    # branches of the lax.cond need the same dtype, so each field takes
+    # the dtype of the matching field of y. A same-dtype predictor is
+    # unchanged.
+    y_pred = _rhs_like(y_pred, y)
     return lax.cond(_predictor_is_valid(model, y_pred, y), lambda: y_pred, lambda: y)
 
 
@@ -458,7 +464,7 @@ def _imex_split_is_valid(model: MOLModel, diffusivities: dict[str, float]) -> No
     than silently producing a wrong step.
     """
     for name, D in diffusivities.items():
-        if D <= 1e-14:
+        if D <= 0:
             continue
         if name not in model.bc_spec:
             raise ValueError(
@@ -1054,6 +1060,21 @@ def _validate_time_resolution(t0: float, t_end: float, dt: float, caller: str) -
         )
 
 
+def _check_dt0(dt0: float, caller: str) -> None:
+    """
+    Reject a first step of an adaptive driver that is not positive and finite.
+
+    A negative dt0 ran the clock backward and the run reported SUCCESS.
+    Skipped when dt0 is a tracer, as in _validate_time_resolution.
+    """
+    try:
+        ok = bool(jnp.isfinite(dt0) & (jnp.asarray(dt0) > 0))
+    except (jax.errors.ConcretizationTypeError, TypeError):
+        return
+    if not ok:
+        raise ValueError(f"{caller}: dt0 must be positive and finite, got dt0={dt0}")
+
+
 # The IntegratorType values that adaptive_integrate and integrate_fixed_dt
 # can step. The IMEX values have their own drivers (adaptive_integrate_imex
 # and integrate_imex_fixed_dt), because they need an FFT cache and the
@@ -1244,6 +1265,9 @@ def _build_adaptive_driver(model, method, max_steps, save_every, cfl_params, pid
             lambda: jnp.minimum(dt0, dt_cfl),
             lambda: jnp.array(dt0, dtype=dtype)
         )
+        # The controller keeps each later step in [dt_min, dt_max]; the
+        # first step obeys the same limits.
+        dt_init = jnp.clip(dt_init, pid_params.dt_min, pid_params.dt_max).astype(dtype)
 
         # Allocate output buffers. +1 for the initial state at t0, +1 more for
         # a forced save of the final accepted state when it does not land on a
@@ -1481,8 +1505,14 @@ def _build_adaptive_driver(model, method, max_steps, save_every, cfl_params, pid
                 # on a rejection (handle_rejected_step keeps prev_err_ratio
                 # and prevprev_err_ratio unchanged).
                 n_rejects = new_controller.consecutive_rejects
+                # Stop only when the rejected step was already at dt_min.
+                # A test on dt_reject stopped before a trial at dt_min: with
+                # dt_min = 0.1, a rejected step of 0.2 proposed 0.1 and the
+                # run stopped with DT_TOO_SMALL, but a step of 0.1 passes.
+                # The comparison has no margin and uses the step dtype, so
+                # a rejected step of 0.109 also gets its trial at 0.1.
                 new_status = jnp.where(
-                    dt_reject <= pid_params.dt_min * 1.1,
+                    dt_clamped <= jnp.asarray(pid_params.dt_min).astype(dt_clamped.dtype),
                     jnp.array(StatusCode.DT_TOO_SMALL, dtype=jnp.int32),
                     jnp.where(
                         n_rejects >= max_rejections_per_step,
@@ -1600,7 +1630,8 @@ def adaptive_integrate(
         y0: Initial state (with ghost cells)
         t0: Initial time
         t_end: Final time
-        dt0: Initial time step
+        dt0: Initial time step. It must be positive and finite. The driver
+            clips the first step to [pid_params.dt_min, pid_params.dt_max].
         method: IntegratorType enum value: EULER, SSPRK3, RK4, BE, CN or
             BDF2. Other values raise ValueError (use adaptive_integrate_imex
             for the IMEX methods).
@@ -1640,6 +1671,7 @@ def adaptive_integrate(
         nk_params = NKParams()
 
     _check_mol_method(method, "adaptive_integrate")
+    _check_dt0(dt0, "adaptive_integrate")
     _validate_time_resolution(t0, t_end, dt0, "adaptive_integrate")
 
     driver = _adaptive_driver(model, y0, method, max_steps, save_every, cfl_params,
@@ -2079,6 +2111,8 @@ def _build_adaptive_imex_driver(model, fft_cache, diffusivities, use_strang, max
         # model's dtype so the loop carry keeps one dtype
         dt_cfl = imex_cfl_dt(model.grid, model.params, cfl_params, dtype=dtype)
         dt_init = jnp.minimum(jnp.array(dt0, dtype=dtype), dt_cfl)
+        # The first step obeys the controller limits, as each later step does.
+        dt_init = jnp.clip(dt_init, pid_params.dt_min, pid_params.dt_max).astype(dtype)
 
         # Allocate output buffers. +1 for the initial state at t0, +1 more for
         # a forced save of the final accepted state when it does not land on a
@@ -2214,8 +2248,14 @@ def _build_adaptive_imex_driver(model, fft_cache, diffusivities, use_strang, max
                 # controller carries the consecutive_rejects counter that
                 # bounds the attempts spent on a single step.
                 n_rejects = new_controller.consecutive_rejects
+                # Stop only when the rejected step was already at dt_min.
+                # A test on dt_reject stopped before a trial at dt_min: with
+                # dt_min = 0.1, a rejected step of 0.2 proposed 0.1 and the
+                # run stopped with DT_TOO_SMALL, but a step of 0.1 passes.
+                # The comparison has no margin and uses the step dtype, so
+                # a rejected step of 0.109 also gets its trial at 0.1.
                 new_status = jnp.where(
-                    dt_reject <= pid_params.dt_min * 1.1,
+                    dt_clamped <= jnp.asarray(pid_params.dt_min).astype(dt_clamped.dtype),
                     jnp.array(StatusCode.DT_TOO_SMALL, dtype=jnp.int32),
                     jnp.where(
                         n_rejects >= max_rejections_per_step,
@@ -2328,7 +2368,8 @@ def adaptive_integrate_imex(
         y0: Initial state (with ghost cells)
         t0: Initial time
         t_end: Final time
-        dt0: Initial time step
+        dt0: Initial time step. It must be positive and finite. The driver
+            clips the first step to [pid_params.dt_min, pid_params.dt_max].
         fft_cache: Precomputed FFT cache for diffusion solve
         diffusivities: Dict mapping field name to diffusion coefficient
         use_strang: Use Strang splitting (True) or IMEX Euler (False)
@@ -2353,6 +2394,7 @@ def adaptive_integrate_imex(
     if pid_params is None:
         pid_params = PIDParams()
 
+    _check_dt0(dt0, "adaptive_integrate_imex")
     _validate_time_resolution(t0, t_end, dt0, "adaptive_integrate_imex")
 
     driver = _adaptive_imex_driver(model, y0, fft_cache, diffusivities, use_strang,

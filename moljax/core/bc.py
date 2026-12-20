@@ -40,14 +40,16 @@ class FieldBCSpec:
         kind: BCType enum value (PERIODIC, DIRICHLET, or NEUMANN)
         value: Optional callable (x, t, params) -> boundary value for Dirichlet
                If None, uses 0.0 for Dirichlet
-        flux: Optional callable (x, t, params) -> normal flux for Neumann
+        flux: Optional callable (x, t, params) -> du/dx in the +x direction
+              (du/dy in the +y direction) for Neumann
               If None, uses zero gradient (homogeneous Neumann)
 
     For 1D:
         - value/flux return scalars or arrays of shape (2,) for [left, right]
     For 2D:
         - value/flux return dict with keys 'left', 'right', 'bottom', 'top'
-          or a single scalar applied to all boundaries
+          or a single scalar applied to all boundaries; an array of a
+          different shape raises a ValueError
     """
     kind: BCType
     value: Callable | None = None
@@ -74,7 +76,8 @@ class FieldBCSpec:
         Create Neumann BC spec.
 
         Args:
-            flux: Callable (x, t, params) -> normal derivative, or None for zero
+            flux: Callable (x, t, params) -> du/dx in the +x direction
+                (du/dy in the +y direction), or None for zero
         """
         return cls(kind=BCType.NEUMANN, flux=flux)
 
@@ -341,8 +344,10 @@ def _apply_bc_field_2d(
             elif jnp.ndim(val) == 0:
                 bc_values = {'left': val, 'right': val, 'bottom': val, 'top': val}
             else:
-                # Assume it's a constant
-                bc_values = {'left': 0.0, 'right': 0.0, 'bottom': 0.0, 'top': 0.0}
+                raise ValueError(
+                    "A 2D Dirichlet value must be a scalar or a dict with the keys "
+                    f"'left', 'right', 'bottom', 'top'; got an array of shape {jnp.shape(val)}."
+                )
         else:
             bc_values = {'left': 0.0, 'right': 0.0, 'bottom': 0.0, 'top': 0.0}
         return _apply_bc_2d_dirichlet(field, grid, bc_values)
@@ -356,7 +361,10 @@ def _apply_bc_field_2d(
             elif jnp.ndim(flux) == 0:
                 flux_values = {'left': flux, 'right': flux, 'bottom': flux, 'top': flux}
             else:
-                flux_values = {'left': 0.0, 'right': 0.0, 'bottom': 0.0, 'top': 0.0}
+                raise ValueError(
+                    "A 2D Neumann flux must be a scalar or a dict with the keys "
+                    f"'left', 'right', 'bottom', 'top'; got an array of shape {jnp.shape(flux)}."
+                )
         else:
             flux_values = {'left': 0.0, 'right': 0.0, 'bottom': 0.0, 'top': 0.0}
         return _apply_bc_2d_neumann(field, grid, flux_values)

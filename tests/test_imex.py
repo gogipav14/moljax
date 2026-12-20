@@ -368,7 +368,13 @@ class TestIMEXAdaptive:
         grid = Grid2D.uniform(16, 16, 0, 2.5, 0, 2.5, n_ghost=1)
         model, fft_cache, diffusivities = create_gray_scott_periodic_fft(grid)
 
-        state = model.create_initial_state(fill_values={'u': 1.0, 'v': 0.0})
+        # A state with u = 1 and v = 0 is a fixed point of the Gray-Scott
+        # reaction, so an identity driver would pass. Start from a state
+        # that moves.
+        state = model.create_initial_state(init_fns={
+            'u': lambda X, Y: 1.0 - 0.3 * jnp.sin(2 * jnp.pi * X / 2.5) * jnp.cos(2 * jnp.pi * Y / 2.5),
+            'v': lambda X, Y: 0.25 * jnp.cos(2 * jnp.pi * X / 2.5) ** 2,
+        })
 
         dt = 0.05
         n_steps = 10
@@ -390,6 +396,9 @@ class TestIMEXAdaptive:
         # Should match
         assert jnp.allclose(y_fixed['u'], y_manual['u'], atol=1e-10)
         assert jnp.allclose(y_fixed['v'], y_manual['v'], atol=1e-10)
+        # The state must have changed, or the comparison proves nothing.
+        assert float(jnp.max(jnp.abs(y_fixed['u'] - state['u']))) > 1e-3
+        assert float(jnp.max(jnp.abs(y_fixed['v'] - state['v']))) > 1e-3
 
 
 class TestIMEXSolutionBounds:
@@ -838,3 +847,37 @@ class TestIMEXSplitValidation:
         state = model.create_initial_state(fill_values={'u': 1.0, 'v': 0.0})
         with pytest.raises(ValueError, match="which the model does not have"):
             imex_euler_step(model, state, 0.0, 0.01, fft_cache, {'w': 0.16})
+
+
+class TestIMEXSmallDiffusivity:
+    """A small diffusivity on a fine grid is not dropped from the IMEX step.
+
+    The FFT solves skipped a field when D <= 1e-14, an absolute test that
+    ignores the grid spacing. With Du = Dv = 1e-14 and dx = dy = 1e-7,
+    D/dx^2 is 1, but an IMEX Euler step of dt = 1 on the mode
+    u = (-1)^i gave 1.0 and not 1/(1 + 4) = 0.2. IMEX Strang gave 1.0 and
+    not exp(-4) = 0.0183156. Only D = 0 skips the solve now.
+    """
+
+    def _alternating_mode_step(self, dx, D, stepper):
+        grid = Grid2D.uniform(4, 4, 0.0, 4 * dx, 0.0, 4 * dx)
+        model, fft_cache, diffusivities = create_gray_scott_periodic_fft(
+            grid, Du=D, Dv=D, F=0.0, k=0.0)
+        ng = grid.n_ghost
+        u_interior = jnp.tile(jnp.array([1.0, -1.0, 1.0, -1.0]), (4, 1))
+        y = {'u': jnp.pad(u_interior, ng), 'v': jnp.zeros((4 + 2 * ng, 4 + 2 * ng))}
+        y = model.apply_bcs(y, 0.0)
+        y_new = stepper(model, y, 0.0, 1.0, fft_cache, diffusivities)
+        return float(extract_interior(y_new['u'], grid)[0, 0])
+
+    @pytest.mark.parametrize("stepper, expected", [
+        (imex_euler_step, 0.2),
+        (imex_strang_step, float(np.exp(-4.0))),
+    ])
+    def test_small_diffusivity_on_a_fine_grid(self, stepper, expected):
+        value = self._alternating_mode_step(1e-7, 1e-14, stepper)
+        assert value == pytest.approx(expected, rel=1e-6)
+
+    @pytest.mark.parametrize("stepper", [imex_euler_step, imex_strang_step])
+    def test_zero_diffusivity_still_skips(self, stepper):
+        assert self._alternating_mode_step(1.0, 0.0, stepper) == 1.0

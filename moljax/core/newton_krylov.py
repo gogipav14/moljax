@@ -3,7 +3,7 @@ Newton-Krylov solver for implicit time stepping in MOL-JAX.
 
 This module provides a JIT-compatible Newton-Krylov solver using:
 - JVP-based matrix-free Jacobian-vector products
-- GMRES or BiCGSTAB for inner linear solves
+- GMRES for inner linear solves
 - Damping/backtracking line search for robustness
 - lax.while_loop for Newton iterations (JIT-friendly)
 
@@ -63,6 +63,13 @@ class NKParams(NamedTuple):
     max_krylov_iters so a budget smaller than the default restart size
     still limits the subspace built in a single cycle instead of being
     silently widened back out to 20.
+
+    restart also sets the cost of each iteration: _gmres_cycle works on
+    its complete allocated basis of restart_used + 1 vectors in every
+    iteration, also when the solve stops early. A smaller restart is not
+    always cheaper overall, because a restarted cycle can stagnate when
+    the field of values of the preconditioned operator encloses the origin
+    (see create_schnakenberg_periodic_fft).
 
     max_backtrack = 0 means "no line search": the damped step
     x + damping * dx is applied unconditionally every Newton iteration,
@@ -163,9 +170,11 @@ def _jvp_matvec(
 def _gmres_cycle(matvec, r0, x0, m: int, tol_abs):
     """One GMRES cycle of at most m iterations that stops at the tolerance.
 
-    Arnoldi with modified Gram-Schmidt, one reorthogonalization pass and
-    Givens rotations, so the residual norm is known after each iteration and
-    the loop stops when it is at most tol_abs. r0 is the residual b -
+    Arnoldi with classical Gram-Schmidt and one reorthogonalization pass
+    (CGS2), and Givens rotations, so the residual norm is known after each
+    iteration and the loop stops when it is at most tol_abs. Each pass
+    computes all projection coefficients from the same vector in one matrix
+    product and subtracts them in another. r0 is the residual b -
     matvec(x0) of the start vector. The caller computes it, so the cycle
     does not use an operator product for it. Returns (x, iterations).
     r0 and x0 are flat vectors. They can be real or complex.
@@ -232,9 +241,18 @@ def _gmres_cycle(matvec, r0, x0, m: int, tol_abs):
         cond, body, (V0, H0, Q0, g0, jnp.array(0, dtype=jnp.int32)))
 
     # Solve the k-by-k triangular system; the unused part is the identity.
+    # A breakdown (h_next = 0) on an inconsistent singular system can give a
+    # zero diagonal entry, and the back substitution then divided by zero
+    # (A = diag(1, 0), b = (0, 1) gave NaN). The loop stops at the
+    # breakdown, so only the last used diagonal entry can be zero. Its
+    # coefficient is set to zero, and the cycle solves the nonsingular
+    # leading block.
     used = jnp.arange(m) < k
     R = jnp.where(used[:, None] & used[None, :], H[:m, :], jnp.eye(m, dtype=dtype))
-    y = jax.scipy.linalg.solve_triangular(R, jnp.where(used, g[:m], 0.0), lower=False)
+    zero_pivot = jnp.diagonal(R) == 0
+    R = jnp.where(jnp.diag(zero_pivot), jnp.eye(m, dtype=dtype), R)
+    rhs_y = jnp.where(used & ~zero_pivot, g[:m], 0.0)
+    y = jax.scipy.linalg.solve_triangular(R, rhs_y, lower=False)
     return x0 + y @ V[:m], k
 
 
@@ -637,6 +655,23 @@ def newton_krylov_solve(
     return NKResult(solution=solution, stats=stats)
 
 
+def _rhs_like(F: StateDict, y: StateDict) -> StateDict:
+    """Cast the right-hand side to the dtype of each field of the state.
+
+    A float64 time can widen the right-hand side of a float32 state. The
+    Newton residual and its Jacobian-vector product need the dtype of the
+    state. A right-hand side of the same dtype is unchanged. A complex
+    right-hand side of a real state is not cast, because the cast removes
+    the imaginary part with no error message.
+    """
+    return {
+        name: field
+        if jnp.iscomplexobj(field) and not jnp.iscomplexobj(y[name])
+        else field.astype(y[name].dtype)
+        for name, field in F.items()
+    }
+
+
 def create_implicit_residual(
     model: "MOLModel",
     y_old: StateDict,
@@ -664,14 +699,14 @@ def create_implicit_residual(
 
     if method == "be":
         def residual(y_new: StateDict) -> StateDict:
-            F_new = model.rhs(y_new, t_new)
+            F_new = _rhs_like(model.rhs(y_new, t_new), y_new)
             # R = y_new - y_old - dt * F(y_new)
             return tree_sub(tree_sub(y_new, y_old), tree_scale(F_new, dt))
     elif method == "cn":
-        F_old = model.rhs(y_old, t_old)
+        F_old = _rhs_like(model.rhs(y_old, t_old), y_old)
 
         def residual(y_new: StateDict) -> StateDict:
-            F_new = model.rhs(y_new, t_new)
+            F_new = _rhs_like(model.rhs(y_new, t_new), y_new)
             # R = y_new - y_old - dt/2 * (F_old + F_new)
             F_avg = tree_add(F_old, F_new)
             return tree_sub(tree_sub(y_new, y_old), tree_scale(F_avg, 0.5 * dt))
@@ -739,7 +774,7 @@ def create_bdf2_residual(
     beta = dt
 
     def residual(y_new: StateDict) -> StateDict:
-        F_new = model.rhs(y_new, t_new)
+        F_new = _rhs_like(model.rhs(y_new, t_new), y_new)
         # R = alpha0 * y_new + alpha1 * y_n + alpha2 * y_nm1 - beta * F(y_new)
         result = tree_scale(y_new, alpha0)
         result = tree_add(result, tree_scale(y_n, alpha1))

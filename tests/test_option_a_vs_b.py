@@ -315,6 +315,11 @@ class TestSummaryReport:
             print(f"  Option A:   RMS={optA_rms:.4f}  Max={optA_max:.4e}  eps_sym={optA_eps:.2e}  (Δ RMS: {(optA_rms/val_rms - 1)*100:+.1f}%)")
             print(f"  Option B:   RMS={optB_rms:.4f}  Max={optB_max:.4e}  eps_sym={optB_eps:.2e}  (Δ RMS: {(optB_rms/val_rms - 1)*100:+.1f}%)")
 
+            # The summary claims that Option A and Option B keep the accuracy
+            # of the validated version. Allow 5 percent of the RMS error.
+            assert optA_rms <= 1.05 * val_rms, f"{name}: Option A RMS ratio {optA_rms/val_rms:.3f}"
+            assert optB_rms <= 1.05 * val_rms, f"{name}: Option B RMS ratio {optB_rms/val_rms:.3f}"
+
         print("\n" + "=" * 80)
         print("SUMMARY:")
         print("  - Validated (one-sided): eps_sym ≈ 1.0, known-good accuracy")

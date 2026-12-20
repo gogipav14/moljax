@@ -452,7 +452,8 @@ def richardson_iteration_varcoeff_1d(
         residual_history[-1] is exactly the returned solution's residual
         (the previous implementation reported the PREVIOUS iterate's
         residual at index -1, one step stale). converged is True if
-        residual_history[-1] <= rtol * the initial guess's residual norm.
+        residual_history[-1] is finite and <= rtol * the initial guess's
+        residual norm.
     """
     def residual(u_interior):
         # Pad for FD stencil, periodic wrap to match the FFT preconditioner
@@ -478,7 +479,8 @@ def richardson_iteration_varcoeff_1d(
 
     (u_final, final_res), residuals = lax.scan(iteration_step, (u0, res0), None, length=n_iters)
 
-    converged = final_res <= rtol * jnp.maximum(res0, 1e-30)
+    # An infinite residual is not a converged result: inf <= inf is True.
+    converged = jnp.isfinite(final_res) & (final_res <= rtol * jnp.maximum(res0, 1e-30))
 
     return u_final, residuals, converged
 
@@ -527,7 +529,8 @@ def richardson_iteration_varcoeff_2d(
 
     (u_final, final_res), residuals = lax.scan(iteration_step, (u0, res0), None, length=n_iters)
 
-    converged = final_res <= rtol * jnp.maximum(res0, 1e-30)
+    # An infinite residual is not a converged result: inf <= inf is True.
+    converged = jnp.isfinite(final_res) & (final_res <= rtol * jnp.maximum(res0, 1e-30))
 
     return u_final, residuals, converged
 

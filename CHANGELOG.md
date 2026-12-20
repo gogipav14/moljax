@@ -33,7 +33,6 @@ All notable changes to moljax are documented here.
 - **CSV exports and effective BLAS limits for the τ-blend study.**
   The exporter writes each generated README table and an index. Benchmark
   provenance records the effective BLAS thread limits when available.
-
 ### Changed
 
 - **The experimental PME inexact Newton driver reports solve failures.**
@@ -42,24 +41,6 @@ All notable changes to moljax are documented here.
 - **τ-blend active-block diagnostics validate their inputs.**
   Invalid matrix, mask and bound parameters are rejected or cause the
   bound to abstain.
-- **`numerical_range` compiles its support computation once per call.**
-  Each angle and restart of a call compiled its own
-  `jit(_lobpcg_standard_callable)`, so a repeated call with eight angles
-  and three restarts compiled 24 executables. A call now builds one jitted
-  kernel that takes the angle, the restart and the operator key as
-  arguments, and the same repeated call compiles one. The kernel is not
-  kept between calls: a kernel cached across calls keeps the arrays of the
-  operator it was traced with, so an operator whose matrix is replaced
-  would get the supports of the old matrix. On an 8 x 8 Grcar matrix the
-  supports and the enclosing disk agree with the earlier results to
-  rounding (at most 3.4e-16 relative). The boundary points move only along
-  their supporting lines, by up to 1.4e-8; against a dense eigensolver
-  their error along these lines is at most 1.7e-8 before and 3.4e-9 now,
-  so both are at the accuracy of the LOBPCG eigenvectors.
-  `tests/test_field_of_values.py` checks the compilations per call, a
-  changed operator against a fresh object and the dense numerical radius,
-  and two operators used in turn.
-
 ### Fixed
 
 - **The experimental dense pseudospectral contour bound accounts for its
@@ -71,15 +52,6 @@ All notable changes to moljax are documented here.
   when a nonzero product, quotient or power falls below the normal-range guard.
   The origin derivative bound also encloses gradual underflow, and the
   contour bound requires a finite positive scale.
-- **`phi2` and `phi3` stay correct for a stiff mode in single precision.**
-  Above the series threshold the two functions divided by `z*z` and
-  `z**3`. In float32 these powers overflow above `|z| = 1.8e19` and
-  `|z| = 7e12`: `phi3` returned 0 at `z = -1e13` (the value is 5e-14) and
-  NaN at `z = -1e20`, and `phi2` returned 0 at `z = -1e20`. ETD2 and ETDRK4
-  use these functions. The two functions now use the recurrence
-  `phi_{n+1}(z) = (phi_n(z) - 1/n!) / z`, with one division by `z` for each
-  level. The rounding error is the same where the old form was finite, and
-  the float64 results change only at the level of rounding.
 - **PROPACK validates product budgets independently of its subspace limit.**
   Non-integer budgets and booleans are rejected. A small positive budget
   no longer shrinks the solver's subspace limit. The limit must be an
@@ -102,6 +74,141 @@ All notable changes to moljax are documented here.
   `diag(1, 1e-12)` with a right-hand side along the second coordinate.
   The measured residual under the selected stop rule now decides between
   convergence and breakdown.
+
+## [1.3.2] - 2026-12-19
+
+### Changed
+
+- **`numerical_range` compiles its support computation once per call.**
+  Each angle and restart of a call compiled its own
+  `jit(_lobpcg_standard_callable)`, so a repeated call with eight angles
+  and three restarts compiled 24 executables. A call now builds one jitted
+  kernel that takes the angle, the restart and the operator key as
+  arguments, and the same repeated call compiles one. The kernel is not
+  kept between calls: a kernel cached across calls keeps the arrays of the
+  operator it was traced with, so an operator whose matrix is replaced
+  would get the supports of the old matrix. On an 8 x 8 Grcar matrix the
+  supports and the enclosing disk agree with the earlier results to
+  rounding (at most 3.4e-16 relative). The boundary points move only along
+  their supporting lines, by up to 1.4e-8; against a dense eigensolver
+  their error along these lines is at most 1.7e-8 before and 3.4e-9 now,
+  so both are at the accuracy of the LOBPCG eigenvectors.
+  `tests/test_field_of_values.py` checks the compilations per call, a
+  changed operator against a fresh object and the dense numerical radius,
+  and two operators used in turn.
+
+### Fixed
+
+- **Documentation corrections.** The Neumann `flux` is `du/dx` in the +x
+  direction (`du/dy` in the +y direction), not the normal derivative. The
+  README example no longer sets `cfl_diffusion`, which the explicit CFL
+  step does not use. The eight-method entry says six of the eight exponents
+  change. The ETD2 module text names exponential Adams-Bashforth 2. The
+  Newton-Krylov module text names GMRES, the only inner solver in use.
+- **A float64 time no longer breaks a float32 model with a source term.**
+  With x64 on, a right-hand side such as `t * jnp.ones_like(u)` gave a
+  float64 result for a float32 state. The Newton start of the implicit
+  steps raised `TypeError: cond branches must have equal output types`,
+  and the Newton residual raised a `TypeError` in the Jacobian-vector
+  product. `adaptive_integrate` (RK4 and the implicit methods, which share
+  one traced body) and `integrate_fixed_dt` were affected. The predictor
+  and the right-hand side in the residuals now take the dtype of the
+  state. A model with one dtype everywhere gives the same results as
+  before. `tests/test_integrators.py` covers `adaptive_integrate` and
+  `integrate_fixed_dt`. A float32 model with an implicit method needs a
+  Newton tolerance above float32 resolution, for example
+  `NKParams(newton_tol=1e-6)`. With the default of 1e-8, the test model
+  `u' = t` does not reach `t_end`: BE and CN stop at the step limit and
+  BDF2 stops with `DT_TOO_SMALL`.
+
+- **`phi2` and `phi3` stay correct for a stiff mode in single precision.**
+  Above the series threshold the two functions divided by `z*z` and
+  `z**3`. In float32 these powers overflow above `|z| = 1.8e19` and
+  `|z| = 7e12`: `phi3` returned 0 at `z = -1e13` (the value is 5e-14) and
+  NaN at `z = -1e20`, and `phi2` returned 0 at `z = -1e20`. ETD2 and ETDRK4
+  use these functions. The two functions now use the recurrence
+  `phi_{n+1}(z) = (phi_n(z) - 1/n!) / z`, with one division by `z` for each
+  level. The rounding error is the same where the old form was finite, and
+  the float64 results change only at the level of rounding.
+- **A NumPy parameter that changes in place does not give the old compiled
+  result.** The driver cache keyed a NumPy array by its id, shape and
+  dtype. A write in place keeps the id, so `u' = source` with `source`
+  changed from 1 to 2 gave 1.0 after one Euler step of `dt = 1`, not 2.0.
+  `static_cache_key` now keys a NumPy array by its shape, its dtype and a
+  hash of its bytes. A JAX array is immutable and keeps its id key.
+- **A 2D boundary value of an unsupported shape raises a `ValueError`.**
+  A 2D Dirichlet value or Neumann flux must be a scalar or a dict of
+  edges. An array of a different shape became zero boundary data with no
+  message: the value `ones_like(X)` on an interior of 1 gave a ghost value
+  of -1, not 1. Such an array now raises a `ValueError`.
+- **The IMEX FFT solves skip diffusion only for `D = 0`.** The solves
+  skipped a field when `D <= 1e-14`, an absolute test that ignores the grid
+  spacing. With `Du = 1e-14` and `dx = dy = 1e-7` (`D/dx^2 = 1`), one IMEX
+  Euler step of `dt = 1` gave 1.0, not 0.2, and IMEX Strang gave 1.0, not
+  0.0183156. The four FFT solves and the IMEX split validation now test
+  `D > 0`. A negative `D` still skips, as before. A NaN `D` also skips,
+  as before, because the test `D > 0` is false for it; the solves do not
+  examine `D` for a NaN.
+- **The first adaptive step obeys `dt_min` and `dt_max`, and `dt0` must be
+  positive.** `adaptive_integrate` and `adaptive_integrate_imex` took the
+  first step from `dt0` and the CFL limit only. With `u' = 1`,
+  `dt0 = 0.5` and `PIDParams(dt_max=0.1)`, the first step was 0.5. A
+  `dt0` of -0.1 ran the clock backward and the run reported `SUCCESS`. The
+  two drivers now clip the first step to `[dt_min, dt_max]`, and a `dt0`
+  that is not positive and finite raises a `ValueError`. The `ValueError`
+  occurs only for a concrete `dt0`. When `dt0` is a traced value inside
+  `jax.jit`, the drivers do not examine it, as before.
+- **The Richardson solvers do not report convergence for an infinite
+  residual.** `richardson_iteration_varcoeff_1d` and
+  `richardson_iteration_varcoeff_2d` set `converged` from
+  `final_res <= rtol * max(res0, 1e-30)`. When the residual norm
+  overflowed, this test was `inf <= inf` and gave `True`. In float32 the
+  1D solver with a right side of 1e22 returned the residual history
+  `[inf]` and `converged=True`. The two solvers now also require a finite
+  residual. A finite result does not change.
+- **The Neumann Poisson solvers keep the small nonzero modes of a large
+  domain.** `solve_poisson_neumann_cell` and `solve_poisson_neumann_node`
+  removed each mode with `|lambda| < 1e-14` as a null mode. The lowest
+  nonzero eigenvalue is about `(pi/L)^2`, so a domain length `L` above
+  about 3e7 lost its lowest modes. With `N = 2` cells and `dx = 2e7`, the
+  solve of `[1, -1]` gave `[0, 0]`, not `[-2e14, 2e14]`. The solvers now
+  remove only the modes where the symbol is exactly zero. The symbol
+  functions give exactly zero for the constant mode, so the results on
+  other grids do not change.
+- **`exact_cfl_dt` gives a finite limit for a spectrum below 1e-14.** The
+  function removed each eigenvalue with `|lambda| <= 1e-14` as a null
+  mode. When the spectral radius was below 1e-14, it removed all of the
+  spectrum and returned `inf`: `D = 1e-16` on a grid with `dx = 1` gave
+  `inf`, not 4.5e15. The threshold is now `1e-14 * min(1, rho)`, with
+  `rho` the spectral radius. For `rho >= 1` the threshold and the results
+  do not change. The limit applies to a spectrum whose squared magnitudes
+  the dtype can hold: in float32, `D = 1e-21` still gives `inf`, because
+  the squares underflow to zero.
+- **A pure relative tolerance accepts a zero field.** With `atol = 0` and
+  a field that is zero, the error scale `atol + rtol*|y|` is zero, and
+  `scaled_error_norm` divided 0 by 0. The NaN error ratio rejected each
+  step: `u' = -u` from `u = 0` with `PIDParams(atol=0, rtol=0.01)` stopped
+  with `NON_FINITE_VALUES` and no accepted step. A zero error now has a
+  zero ratio. A nonzero error over a zero scale stays `inf`, and the
+  controller rejects the step. Other results do not change.
+- **GMRES gives a finite iterate after a breakdown on an inconsistent
+  singular system.** For `A = diag(1, 0)` and `b = (0, 1)`, `A b = 0`, so
+  the Krylov space stops after one vector and the triangular factor of
+  the cycle has a zero diagonal entry. The back substitution divided by
+  zero, and `_gmres_solve` returned `[nan, nan]`. The cycle now sets the
+  coefficient of a zero diagonal entry to zero and solves the nonsingular
+  leading block, so the solve returns `x0`. Newton already rejected the
+  NaN step in its line search. Other results do not change.
+- **The adaptive drivers try a step at `dt_min` before they stop.** After
+  a rejection, `adaptive_integrate` and `adaptive_integrate_imex` stopped
+  with `DT_TOO_SMALL` when the next proposal was at `dt_min`, before a
+  trial of that step. With `u' = u`, `t_end = 0.2`, `atol = 0.004`,
+  `rtol = 0` and `dt_min = 0.1`, a first step of 0.2 failed and the run
+  stopped, but a step of 0.1 passes. The drivers now stop only when the
+  rejected step itself was at `dt_min`. The comparison is in the dtype of
+  the step and has no margin, so a rejected step of 0.109 with
+  `dt_min = 0.1` also gets its trial at 0.1. Runs that do not reach
+  `dt_min` do not change.
 
 ## [1.3.1] - 2026-11-18
 
@@ -179,7 +286,8 @@ All notable changes to moljax are documented here.
 ### Changed
 
 - **The step sequence of every adaptive run changes**, because the
-  controller exponent changes for all eight methods. Results agree with the
+  controller exponent changes for six of the eight methods (CN and BDF2
+  keep the value 2). Results agree with the
   earlier ones within the tolerance of the controller, not bit for bit.
   The `order` argument of `pid_controller_dt`, `handle_rejected_step`,
   `propose_dt` and `propose_dt_imex` now means the power of h of the local
