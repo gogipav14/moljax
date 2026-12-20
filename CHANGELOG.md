@@ -4,6 +4,8 @@ All notable changes to moljax are documented here.
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-19
+
 ### Changed
 
 - **`numerical_range` compiles its support computation once per call.**
