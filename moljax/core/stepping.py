@@ -1065,7 +1065,8 @@ def _check_dt0(dt0: float, caller: str) -> None:
     Reject a first step of an adaptive driver that is not positive and finite.
 
     A negative dt0 ran the clock backward and the run reported SUCCESS.
-    Skipped when dt0 is a tracer, as in _validate_time_resolution.
+    Skipped when dt0 is a tracer, as in _validate_time_resolution. The
+    compiled drivers then stop through _dt0_start_status.
     """
     try:
         ok = bool(jnp.isfinite(dt0) & (jnp.asarray(dt0) > 0))
@@ -1073,6 +1074,25 @@ def _check_dt0(dt0: float, caller: str) -> None:
         return
     if not ok:
         raise ValueError(f"{caller}: dt0 must be positive and finite, got dt0={dt0}")
+
+
+def _dt0_start_status(dt0) -> jnp.ndarray:
+    """
+    Start status of an adaptive driver for its first step dt0.
+
+    _check_dt0 cannot examine a dt0 that is a tracer, so a caller inside
+    jax.jit got a run with a dt0 that is not positive and finite: the
+    limits of the first step made a valid step from it and the run
+    reported SUCCESS. The compiled driver now starts with a failure
+    status for such a dt0 and takes no step: NON_FINITE_VALUES for a NaN
+    or an infinite dt0, DT_TOO_SMALL for a dt0 that is zero or negative.
+    """
+    dt0 = jnp.asarray(dt0)
+    return jnp.where(
+        jnp.isfinite(dt0),
+        jnp.where(dt0 > 0, StatusCode.RUNNING, StatusCode.DT_TOO_SMALL),
+        StatusCode.NON_FINITE_VALUES,
+    ).astype(jnp.int32)
 
 
 # The IntegratorType values that adaptive_integrate and integrate_fixed_dt
@@ -1262,7 +1282,9 @@ def _build_adaptive_driver(model, method, max_steps, save_every, cfl_params, pid
         dt_cfl = heisenberg_cfl_dt(model.grid, model.params, cfl_params, dtype=dtype)
         dt_init = lax.cond(
             is_explicit,
-            lambda: jnp.minimum(dt0, dt_cfl),
+            # A strongly typed float64 dt0 with a float32 model gave a
+            # float64 minimum here, and the two branches did not agree.
+            lambda: jnp.minimum(dt0, dt_cfl).astype(dtype),
             lambda: jnp.array(dt0, dtype=dtype)
         )
         # The controller keeps each later step in [dt_min, dt_max]; the
@@ -1294,7 +1316,7 @@ def _build_adaptive_driver(model, method, max_steps, save_every, cfl_params, pid
             write_idx=jnp.array(1, dtype=jnp.int32),
             n_accepted=jnp.array(0, dtype=jnp.int32),
             n_rejected=jnp.array(0, dtype=jnp.int32),
-            status=jnp.array(StatusCode.RUNNING, dtype=jnp.int32)
+            status=_dt0_start_status(dt0)
         )
 
         def cond_fn(state: AdaptiveState) -> jnp.ndarray:
@@ -1865,6 +1887,11 @@ def _build_fixed_driver(model, method, dt, n_steps, save_every, preconditioner, 
         time_dtype = _time_dtype()
         t0_time = jnp.array(t0, dtype=time_dtype)
         dt_time = jnp.array(dt, dtype=time_dtype)
+        # A Python float stays weakly typed, as before. A strongly typed
+        # step (np.float64, a subclass of float, with a float32 model)
+        # takes the model dtype:
+        # as float64 it gave the Newton residual a float64 tangent.
+        dt_step = dt if type(dt) in (int, float) else jnp.asarray(dt).astype(model.dtype)
         # The totals of a long run can exceed the int32 range, so they use
         # int64 when x64 is on.
         count_dtype = jnp.int64 if jax.config.jax_enable_x64 else jnp.int32
@@ -1873,7 +1900,7 @@ def _build_fixed_driver(model, method, dt, n_steps, save_every, preconditioner, 
             """Single fixed step, a no-op once an earlier step has failed."""
 
             def explicit():
-                y_new = step_explicit(model, carry.y, carry.t, dt, method)
+                y_new = step_explicit(model, carry.y, carry.t, dt_step, method)
                 return _to_state_dtype(y_new, model.dtype), _converged_stats(model.dtype)
 
             def implicit():
@@ -1881,18 +1908,18 @@ def _build_fixed_driver(model, method, dt, n_steps, save_every, preconditioner, 
                 is_cn = method == 4
 
                 def do_be():
-                    return be_step(model, carry.y, carry.t, dt, preconditioner, nk_params)
+                    return be_step(model, carry.y, carry.t, dt_step, preconditioner, nk_params)
 
                 def do_cn():
-                    return cn_step(model, carry.y, carry.t, dt, preconditioner, nk_params)
+                    return cn_step(model, carry.y, carry.t, dt_step, preconditioner, nk_params)
 
                 def do_bdf2():
                     # BDF2 with BE startup for first step
                     use_be = carry.step < 1
                     return lax.cond(
                         use_be,
-                        lambda: be_step(model, carry.y, carry.t, dt, preconditioner, nk_params),
-                        lambda: bdf2_step(model, carry.y, carry.y_prev, carry.t, dt, carry.dt_prev, preconditioner, nk_params)
+                        lambda: be_step(model, carry.y, carry.t, dt_step, preconditioner, nk_params),
+                        lambda: bdf2_step(model, carry.y, carry.y_prev, carry.t, dt_step, carry.dt_prev, preconditioner, nk_params)
                     )
 
                 y_new, stats = lax.cond(
@@ -2139,7 +2166,7 @@ def _build_adaptive_imex_driver(model, fft_cache, diffusivities, use_strang, max
             write_idx=jnp.array(1, dtype=jnp.int32),
             n_accepted=jnp.array(0, dtype=jnp.int32),
             n_rejected=jnp.array(0, dtype=jnp.int32),
-            status=jnp.array(StatusCode.RUNNING, dtype=jnp.int32)
+            status=_dt0_start_status(dt0)
         )
 
         def cond_fn(state: AdaptiveState) -> jnp.ndarray:

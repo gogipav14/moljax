@@ -1684,6 +1684,40 @@ class TestFirstAdaptiveStep:
             self._run(dt0, PIDParams(), method)
 
 
+class TestTracedFirstStep:
+    """A dt0 that is not positive and finite stops a run inside jax.jit.
+
+    The eager check of dt0 cannot examine a tracer. Inside jax.jit, a dt0
+    of -0.01, 0 or inf gave SUCCESS, because the limits of the first step
+    made a valid step from it. The compiled drivers now start with a
+    failure status and take no step.
+    """
+
+    def _jitted(self, method):
+        from moljax.core.fft_solvers import create_fft_cache
+        model, y0 = TestFirstAdaptiveStep()._model()
+        if method == "imex":
+            cache = create_fft_cache(model.grid)
+            return jax.jit(lambda dt0: adaptive_integrate_imex(
+                model, y0, 0.0, 0.1, dt0, cache, {'u': 0.0}))
+        return jax.jit(lambda dt0: adaptive_integrate(model, y0, 0.0, 0.1, dt0, method=method))
+
+    @pytest.mark.parametrize("method", [IntegratorType.EULER, "imex"])
+    def test_traced_dt0(self, method):
+        run = self._jitted(method)
+        good = run(0.01)
+        assert int(good.status) == StatusCode.SUCCESS
+        assert float(good.t_final) == pytest.approx(0.1)
+        for dt0, status in [(-0.01, StatusCode.DT_TOO_SMALL), (0.0, StatusCode.DT_TOO_SMALL),
+                            (float("inf"), StatusCode.NON_FINITE_VALUES),
+                            (float("nan"), StatusCode.NON_FINITE_VALUES)]:
+            result = run(dt0)
+            assert int(result.status) == status
+            assert int(result.n_accepted) == 0
+            assert float(result.t_final) == 0.0
+            assert float(result.y_final['u'][1]) == 0.0
+
+
 def clock_source_model(dtype=jnp.float32):
     """u' = t from u(0) = 0, written as t * ones_like(u).
 
@@ -1736,6 +1770,30 @@ class TestFloat64TimeInFloat32Model:
         assert float(result.t_final) == pytest.approx(1.0, abs=1e-6)
         assert result.y_final['u'].dtype == jnp.float32
         assert float(result.y_final['u'][1]) == pytest.approx(0.5, abs=tol)
+
+    # A strongly typed float64 step. np.float64 is a subclass of float, so
+    # it reached the step arithmetic as float64: the adaptive driver raised
+    # a TypeError in its lax.cond, and the fixed driver in the Newton JVP.
+    @pytest.mark.parametrize("step", [np.float64(0.1), jnp.asarray(0.1, dtype=jnp.float64)])
+    @pytest.mark.parametrize("method,adaptive,fixed", [
+        (IntegratorType.RK4, 0.5, 0.5), (IntegratorType.BE, 0.5, 0.55)
+    ])
+    def test_float64_step_keeps_float32(self, step, method, adaptive, fixed):
+        model, y0 = clock_source_model()
+        result = adaptive_integrate(
+            model, y0, 0.0, 1.0, step, method=method,
+            cfl_params=CFLParams(dt_max=1e9), nk_params=self.NK_FLOAT32
+        )
+        assert int(result.status) == StatusCode.SUCCESS
+        assert result.y_final['u'].dtype == jnp.float32
+        assert float(result.y_final['u'][1]) == pytest.approx(adaptive, abs=5e-3)
+        _, _, y_final, status = integrate_fixed_dt(
+            model, y0, 0.0, 1.0, step, method=method, return_status=True,
+            nk_params=self.NK_FLOAT32
+        )
+        assert int(status) == StatusCode.SUCCESS
+        assert y_final['u'].dtype == jnp.float32
+        assert float(y_final['u'][1]) == pytest.approx(fixed, abs=1e-5)
 
     # Backward Euler with dt = 0.1 gives the sum of t_(n+1) * dt = 0.55.
     @pytest.mark.parametrize("method,value", [

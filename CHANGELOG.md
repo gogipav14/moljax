@@ -4,6 +4,22 @@ All notable changes to moljax are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A float64 step no longer breaks a float32 model.** With x64 on, a
+  strongly typed float64 step such as `np.float64(0.1)` with a float32
+  state raised a `TypeError`: `adaptive_integrate` in its `lax.cond`, and
+  `integrate_fixed_dt` in the Jacobian-vector product of the Newton
+  residual. The step arithmetic now uses the dtype of the model. The clock
+  keeps its own dtype. A Python float step gives the same results as
+  before.
+- **An invalid `dt0` inside `jax.jit` stops the adaptive drivers.** The
+  `ValueError` for a `dt0` that is not positive and finite needs a concrete
+  value. With a traced `dt0`, a value of -0.01, 0 or `inf` gave `SUCCESS`.
+  `adaptive_integrate` and `adaptive_integrate_imex` now take no step for
+  such a `dt0`: the status is `DT_TOO_SMALL` for a `dt0` that is zero or
+  negative, and `NON_FINITE_VALUES` for a NaN or an infinite `dt0`.
+
 ## [1.3.2] - 2026-12-19
 
 ### Changed
