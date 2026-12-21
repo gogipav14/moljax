@@ -65,10 +65,21 @@ All notable changes to moljax are documented here.
   squared estimate.** Two Arnoldi steps on `diag(1e-5, 3e-5, 1)` returned
   about `2.34e-5` and marked it converged under the scale-relative test.
   The residual must now be at most the tolerance times the squared estimate.
+- **The matrix-free Arnoldi estimator reports all operator applications.**
+  Its count omitted the separate real and imaginary actions and the batched
+  factorization residual check. It now counts both, including each vector in
+  the batch and the applications used in a PROPACK attempt before fallback.
+  The runtime Ritz prepass and the norm scale's zero-action exit also report
+  their application counts.
+  See `pme_dst_tau_blend_pseudospectral_runtime_estimator_count_erratum.json` for the archived totals.
 - **The active-block benchmark validates resumed checkpoints.**
   An earlier checkpoint could replace the provenance of newly added rows.
   A resume now rejects a changed commit or configuration and records the
   earlier provenance in `resumed_from`.
+- **Active-block benchmark resumes require the original script and backend.**
+  A checkpoint at the same commit could be resumed with local script edits or
+  on a different JAX backend. A resume now rejects either mismatch and reports
+  the recorded and current values.
 - **Active-block GMRES distinguishes convergence from breakdown.**
   An invariant Krylov subspace could previously report both outcomes, as on
   `diag(1, 1e-12)` with a right-hand side along the second coordinate.

@@ -30,6 +30,7 @@ from tau_blend_reproducibility import provenance_revisions
 
 from benchmarks.tau_blend_benchmark_support import package_versions
 from moljax._precision import require_x64
+from moljax.conditioning import LinearizedOperator
 from moljax.experimental.node_centered import NodeCenteredDirichletGrid
 from moljax.experimental.pme_conditioning import build_pme_linearization
 from moljax.experimental.pme_dst_tau_blend import build_pme_tau_blend_linearization
@@ -38,10 +39,10 @@ from moljax.experimental.pseudospectral_criterion import (
     materialize_dense_operator,
 )
 from moljax.experimental.pseudospectral_criterion_matrix_free import (
+    _matrix_free_ritz_values_with_count,
     assess_targeted_pseudospectral_connectivity,
     estimate_operator_norm,
     estimate_sigma_min_matrix_free,
-    matrix_free_ritz_values,
 )
 
 
@@ -189,6 +190,55 @@ def _sigma_validation(
     }
 
 
+def _connectivity_estimates(
+    operator: LinearizedOperator,
+    eigenvalues: np.ndarray,
+    origin_lower_bound: float,
+    norm_scale: float,
+    m: int,
+    config: RuntimeEstimatorConfig,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Run the two path estimators and the provisional Ritz prepass."""
+    exact_paths = assess_targeted_pseudospectral_connectivity(
+        operator,
+        eigenvalues,
+        spectrum_source="stored exact dense eigendecomposition",
+        spectrum_complete=True,
+        exact_spectrum_points=True,
+        epsilon_zero_lower_bound=origin_lower_bound,
+        arnoldi_steps=config.sigma_arnoldi_steps,
+        operator_norm_scale=norm_scale,
+        anchor_count=eigenvalues.size,
+        maximum_sigma_min_evaluations=config.maximum_sigma_min_evaluations,
+        bisection_iterations=config.bisection_iterations,
+        seed=20261050 + m,
+    )
+    ritz, ritz_steps, ritz_seconds, ritz_applications = _matrix_free_ritz_values_with_count(
+        operator,
+        arnoldi_steps=config.spectrum_arnoldi_steps,
+        seed=20261060 + m,
+    )
+    runtime_paths = assess_targeted_pseudospectral_connectivity(
+        operator,
+        ritz,
+        spectrum_source=f"{ritz_steps}-step matrix-free Arnoldi Ritz values",
+        spectrum_complete=False,
+        exact_spectrum_points=False,
+        arnoldi_steps=config.sigma_arnoldi_steps,
+        operator_norm_scale=norm_scale,
+        anchor_count=ritz.size,
+        maximum_sigma_min_evaluations=config.maximum_sigma_min_evaluations,
+        bisection_iterations=config.bisection_iterations,
+        seed=20261070 + m,
+    )
+    return asdict(exact_paths), {
+        **asdict(runtime_paths),
+        "ritz_arnoldi_steps": ritz_steps,
+        "ritz_operator_applications": ritz_applications,
+        "ritz_seconds": ritz_seconds,
+    }
+
+
 def _one_record(
     m: int,
     method: str,
@@ -213,41 +263,13 @@ def _one_record(
         norm_scale,
         config,
     )
-    exact_paths = assess_targeted_pseudospectral_connectivity(
-        operator,
-        eigenvalues,
-        spectrum_source="stored exact dense eigendecomposition",
-        spectrum_complete=True,
-        exact_spectrum_points=True,
-        epsilon_zero_lower_bound=float(spectral["spectrum"]["minimum_singular_value"]),
-        arnoldi_steps=config.sigma_arnoldi_steps,
-        operator_norm_scale=norm_scale,
-        anchor_count=eigenvalues.size,
-        maximum_sigma_min_evaluations=config.maximum_sigma_min_evaluations,
-        bisection_iterations=config.bisection_iterations,
-        seed=20261050 + m,
-    )
-    ritz, ritz_steps, ritz_seconds = matrix_free_ritz_values(
-        operator,
-        arnoldi_steps=config.spectrum_arnoldi_steps,
-        seed=20261060 + m,
-    )
-    runtime_paths = assess_targeted_pseudospectral_connectivity(
-        operator,
-        ritz,
-        spectrum_source=f"{ritz_steps}-step matrix-free Arnoldi Ritz values",
-        spectrum_complete=False,
-        exact_spectrum_points=False,
-        arnoldi_steps=config.sigma_arnoldi_steps,
-        operator_norm_scale=norm_scale,
-        anchor_count=ritz.size,
-        maximum_sigma_min_evaluations=config.maximum_sigma_min_evaluations,
-        bisection_iterations=config.bisection_iterations,
-        seed=20261070 + m,
+    exact_paths, runtime_estimate = _connectivity_estimates(
+        operator, eigenvalues, float(spectral["spectrum"]["minimum_singular_value"]),
+        norm_scale, m, config,
     )
     solve_seconds = float(work["median_seconds"])
-    exact_total = norm_scale_seconds + exact_paths.elapsed_seconds
-    runtime_total = norm_scale_seconds + ritz_seconds + runtime_paths.elapsed_seconds
+    exact_total = norm_scale_seconds + exact_paths["elapsed_seconds"]
+    runtime_total = norm_scale_seconds + runtime_estimate["ritz_seconds"] + runtime_estimate["elapsed_seconds"]
     result: dict[str, Any] = {
         "m": m,
         "method": method,
@@ -259,13 +281,8 @@ def _one_record(
             "seconds": norm_scale_seconds,
         },
         "sigma_min_validation": sigma_validation,
-        "exact_spectrum_sparse_paths": asdict(exact_paths),
-        "fully_matrix_free_runtime_estimate": {
-            **asdict(runtime_paths),
-            "ritz_arnoldi_steps": ritz_steps,
-            "ritz_operator_applications": ritz_steps,
-            "ritz_seconds": ritz_seconds,
-        },
+        "exact_spectrum_sparse_paths": exact_paths,
+        "fully_matrix_free_runtime_estimate": runtime_estimate,
         "actual_gmres": {
             "iterations": sorted(set(int(value) for value in work["iterations"])),
             "all_converged": bool(work["all_converged"]),

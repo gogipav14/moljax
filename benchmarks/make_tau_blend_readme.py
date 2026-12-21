@@ -32,6 +32,7 @@ FILES = {
     "reference": "tau_blend_reference_count.json",
     "repro": "tau_blend_reproducibility.json",
     "runtime": "pme_dst_tau_blend_pseudospectral_runtime_estimator.json",
+    "runtime_count_erratum": "pme_dst_tau_blend_pseudospectral_runtime_estimator_count_erratum.json",
     "baseline": "pme_dst_tau_blend_single_reference_baselines.json",
     "batch_cpu": "pme_dst_tau_blend_batching_audit_cpu.json",
     "batch_gpu": "pme_dst_tau_blend_batching_audit_gpu.json",
@@ -1338,6 +1339,19 @@ def render(results_dir: Path = RESULTS_DIR) -> str:
     reference = data["reference"]
     repro = data["repro"]
     runtime = data["runtime"]
+    count_erratum = data["runtime_count_erratum"]
+    application_deltas = [
+        path["corrected"]["operator_applications"] - path["archived"]["operator_applications"]
+        for row in count_erratum["records"]
+        for path in row["paths"].values()
+    ]
+    ritz_counts = {
+        (row["ritz_prepass"]["corrected_ritz_operator_applications"],
+         row["ritz_prepass"]["archived_ritz_operator_applications"])
+        for row in count_erratum["records"]
+    }
+    _require(len(ritz_counts) == 1, "expected a common Ritz prepass correction")
+    ritz_applications, ritz_steps = next(iter(ritz_counts))
 
     delivery_config = mask["provenance"]["config"]
     dt = delivery_config["dt"]
@@ -2167,6 +2181,12 @@ complexity bound.
 Source: `pme_dst_tau_blend_pseudospectral_runtime_estimator.json`, `/provenance`,
 `/records/*/actual_gmres`, `/records/*/cost`, and the same-host `/records/*/laptop_gmres`
 when present [II.5].
+
+Operator counts: the runtime archive's Arnoldi operator counts were under-reported.
+The corrected counts are in `{FILES['runtime_count_erratum']}` (path totals higher by
+{min(application_deltas):,} to {max(application_deltas):,} applications; the Ritz prepass,
+{ritz_applications} applications instead of {ritz_steps}). The timings and the ratios above
+are unchanged, because they measured the work that was done.
 
 On the active-block study, the estimated cost of the next grid exceeded the
 {_fmt(four_hour_cap)}-hour per-case cap once (`N = 1024, m = 2`, repository

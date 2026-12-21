@@ -40,7 +40,8 @@ import numpy as np
 import scipy.sparse.linalg
 
 from moljax._precision import require_x64
-from moljax.conditioning import LinearizedOperator, adjoint_identity, arnoldi, ritz_values
+from moljax.conditioning import LinearizedOperator, adjoint_identity, ritz_values
+from moljax.conditioning.pseudospectra import _arnoldi_with_matvec_count
 
 
 @dataclass(frozen=True)
@@ -153,16 +154,19 @@ def estimate_operator_norm(
     vector = _deterministic_start(operator.n, seed)
     started = perf_counter()
     estimate_squared = 0.0
+    applications = 0
     for _ in range(power_steps):
         action = _normal_action(operator, 0.0j, vector)
+        applications += 2
         action = jax.block_until_ready(action)
         action_norm = float(jnp.linalg.norm(action))
         if action_norm == 0.0:
-            return 0.0, power_steps, perf_counter() - started
+            return 0.0, applications, perf_counter() - started
         vector = action / action_norm
         estimate_squared = float(jnp.real(jnp.vdot(vector, _normal_action(operator, 0.0j, vector))))
+        applications += 2
     estimate = safety_factor * sqrt(max(estimate_squared, 0.0))
-    return estimate, 4 * power_steps, perf_counter() - started
+    return estimate, applications, perf_counter() - started
 
 
 def _validate_propack_limit(
@@ -208,7 +212,10 @@ def estimate_sigma_min_matrix_free(
     forward and adjoint actions together, including the final residual check.
     It is independent of
     ``propack_max_iterations``, the PROPACK subspace limit (an integer of at
-    least 3).
+    least 3). The Arnoldi count includes each real and imaginary normal
+    action, each column of the factorization residual check, and the final
+    forward and adjoint actions. It counts calls to the supplied
+    ``LinearizedOperator`` per vector, including vectors evaluated in batches.
     """
     require_x64("matrix-free pseudospectral sigma-min estimate")
     if not 1 <= arnoldi_steps <= operator.n:
@@ -346,7 +353,7 @@ def estimate_sigma_min_matrix_free(
         return vector - normal / shifted_scale
 
     started = perf_counter()
-    coverage = arnoldi(
+    coverage, normal_applications = _arnoldi_with_matvec_count(
         transformed_action,
         _deterministic_start(operator.n, seed),
         arnoldi_steps,
@@ -367,7 +374,11 @@ def estimate_sigma_min_matrix_free(
     rayleigh = estimate * estimate
     residual = float(jnp.linalg.norm(normal_vector - rayleigh * vector))
     elapsed = perf_counter() - started
-    pairs = int(hessenberg.shape[1]) + 1
+    # Each normal action uses one forward and one adjoint application.
+    # The final estimate and normal residual add one more of each.
+    propack_applications = forward_applications + adjoint_applications
+    forward_applications += normal_applications + 1
+    adjoint_applications += normal_applications + 1
     return MatrixFreeSigmaMinResult(
         point=complex(point),
         estimate=estimate,
@@ -376,12 +387,12 @@ def estimate_sigma_min_matrix_free(
         solver="normal_arnoldi",
         converged=bool(residual <= 1.0e-8 * rayleigh),
         arnoldi_steps=int(hessenberg.shape[1]),
-        forward_applications=pairs + forward_applications,
-        adjoint_applications=pairs + adjoint_applications,
-        forward_adjoint_pairs=pairs + min(forward_applications, adjoint_applications),
-        operator_applications=2 * pairs + forward_applications + adjoint_applications,
+        forward_applications=forward_applications,
+        adjoint_applications=adjoint_applications,
+        forward_adjoint_pairs=min(forward_applications, adjoint_applications),
+        operator_applications=forward_applications + adjoint_applications,
         elapsed_seconds=elapsed,
-        propack_operator_applications=forward_applications + adjoint_applications,
+        propack_operator_applications=propack_applications,
         shifted_norm_lower_bound=max(shifted_norm_lower_bound, arnoldi_lower_bound),
     )
 
@@ -392,19 +403,31 @@ def matrix_free_ritz_values(
     arnoldi_steps: int = 12,
     seed: int = 20261026,
 ) -> tuple[np.ndarray, int, float]:
-    """Return a small forward-only Ritz spectrum for provisional runtime use."""
+    """Return a small forward-only Ritz spectrum, completed steps and elapsed time."""
+    values, steps, seconds, _ = _matrix_free_ritz_values_with_count(
+        operator, arnoldi_steps=arnoldi_steps, seed=seed,
+    )
+    return values, steps, seconds
+
+
+def _matrix_free_ritz_values_with_count(
+    operator: LinearizedOperator,
+    *,
+    arnoldi_steps: int,
+    seed: int,
+) -> tuple[np.ndarray, int, float, int]:
+    """Return the Ritz spectrum and both the step and application counts."""
     require_x64("matrix-free pseudospectral Ritz estimate")
     if not 1 <= arnoldi_steps <= operator.n:
         raise ValueError("arnoldi_steps must lie between one and the operator dimension")
     started = perf_counter()
-    coverage = arnoldi(
+    coverage, applications = _arnoldi_with_matvec_count(
         operator.matvec,
         _deterministic_start(operator.n, seed),
         arnoldi_steps,
     )
-    hessenberg = coverage.hessenberg
-    values = np.asarray(ritz_values(hessenberg), dtype=np.complex128)
-    return values, int(hessenberg.shape[1]), perf_counter() - started
+    values = np.asarray(ritz_values(coverage.hessenberg), dtype=np.complex128)
+    return values, coverage.k_achieved, perf_counter() - started, applications
 
 
 def _farthest_point_anchors(points: np.ndarray, count: int) -> tuple[np.ndarray, np.ndarray]:
