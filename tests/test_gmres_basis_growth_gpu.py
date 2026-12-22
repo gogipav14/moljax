@@ -3,6 +3,8 @@
 from collections import Counter
 from types import SimpleNamespace
 
+import json
+
 import jax
 import pytest
 
@@ -338,14 +340,16 @@ def test_copy_results_never_overwrites(tmp_path):
     assert record.read_text() == '{"different": true}\n'
 
 
-def compare_synthetic_pairs(index, arm, reference, pairs):
+def compare_synthetic_pairs(index, arm, reference, pairs, statuses=None):
     config = gpu.CONFIGS[index]
     seeds = list(range(42, 42 + len(pairs)))
     rows = []
+    statuses = statuses or {}
     for seed, (trial, baseline) in zip(seeds, pairs, strict=True):
         for name, (seconds, iterations) in ((arm, trial), (reference, baseline)):
+            status = statuses.get((seed, name), "SUCCESS")
             rows.append(gpu.unit(config, seed, name, 0) | {
-                "status": "SUCCESS", "t_final": 1.0, "t_end": 1.0,
+                "status": status, "t_final": 1.0 if status == "SUCCESS" else 0.1, "t_end": 1.0,
                 "accepted": 1, "rejected": 0, "seconds": seconds,
                 "counts": dict.fromkeys(gpu.WORK, 0) | {"lin_iters": iterations},
             })
@@ -355,6 +359,28 @@ def compare_synthetic_pairs(index, arm, reference, pairs):
     return [row for row in ratios if row["ratio"] == label], next(
         row for row in hypotheses if row["ratio"] == label
     )
+
+
+@pytest.mark.parametrize("index, reference", [(0, "D1"), (4, "D0")])
+def test_incomplete_e_counts_against_complete_reference(index, reference):
+    ratios, hypothesis = compare_synthetic_pairs(
+        index, "E", reference, [((1.0, 100), (1.0, 100))] * 3,
+        {(42, "E"): "DT_TOO_SMALL", (43, "E"): "DT_TOO_SMALL", (44, reference): "DT_TOO_SMALL"},
+    )
+    assert [row["deciding_value"] for row in ratios] == ["Infinity", "Infinity", None]
+    assert ratios[2]["exclusion_reason"] == "Reference incomplete"
+    assert hypothesis["median"] == "Infinity"
+    assert hypothesis["status"] == "fail"
+    assert hypothesis["over_seeds"]["bootstrap_95"] == ["Infinity", "Infinity"]
+    json.dumps([ratios, hypothesis], allow_nan=False)
+
+
+def test_too_few_assessed_seeds_is_not_assessable():
+    _, hypothesis = compare_synthetic_pairs(
+        0, "E", "D1", [((1.0, 100), (1.0, 100))] * 3,
+        {(42, "D1"): "DT_TOO_SMALL", (43, "D1"): "DT_TOO_SMALL"},
+    )
+    assert hypothesis["status"] == "not assessable"
 
 
 def test_hg2_identical_counts_use_wall_time():

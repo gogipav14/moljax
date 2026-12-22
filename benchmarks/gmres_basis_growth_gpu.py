@@ -899,12 +899,33 @@ def trajectories_child(args):
     return 0
 
 
+def report_ratio(value):
+    """Keep the extended-real failure value portable in JSON and CSV."""
+    return "Infinity" if value == math.inf else value
+
+
 def bootstrap(ratios):
     if not ratios:
         return None
     rng = np.random.default_rng(20261116)
     logs = np.log(ratios)
     means = np.mean(rng.choice(logs, size=(2000, len(logs))), axis=1)
+    if np.isposinf(means).any():
+        # Linear percentiles on the extended reals. Crossing into the
+        # infinite tail has an infinite percentile, including at a tie.
+        ordered = np.sort(means)
+        limits = []
+        for percentile in (0.025, 0.975):
+            position = percentile * (len(ordered) - 1)
+            lo, hi = math.floor(position), math.ceil(position)
+            limits.append(
+                math.inf if np.isposinf(ordered[hi]) else
+                float(ordered[lo] + (position - lo) * (ordered[hi] - ordered[lo]))
+            )
+        return {
+            "geometric_mean": "Infinity",
+            "bootstrap_95": [report_ratio(math.exp(value)) for value in limits],
+        }
     return {
         "geometric_mean": float(np.exp(logs.mean())),
         "bootstrap_95": np.exp(np.quantile(means, [0.025, 0.975])).tolist(),
@@ -929,7 +950,29 @@ def comparisons(plan, trajectory):
             identical_pairs = 0
             for seed in ref_seeds:
                 a, b = by_key.get((idx, seed, arm)), by_key.get((idx, seed, ref))
+                row = {"index": idx, "configuration": config.id, "seed": seed, "ratio": f"{arm}/{ref}"}
                 if not a or not b or not complete(a) or not complete(b):
+                    trial_failed = a is not None and b is not None and complete(b) and name in ("HG1", "HG2")
+                    if trial_failed:
+                        deciding_values.append(math.inf)
+                        explanation = a.get("incomplete_reason", a["status"])
+                    elif b is None:
+                        explanation = "Reference not run"
+                    elif not complete(b):
+                        explanation = "Reference incomplete"
+                    elif a is None:
+                        explanation = "Trial not run"
+                    else:
+                        explanation = "Trial incomplete"
+                    ratios.append(row | {
+                        "value": None, "time_per_krylov_iteration_ratio": None,
+                        "counts_identical": None, "count_difference_signs": None,
+                        "deciding_value": report_ratio(math.inf) if trial_failed else None,
+                        "decided_by": "incomplete trial" if trial_failed else None,
+                        "trial_status": a["status"] if a else None,
+                        "reference_status": b["status"] if b else None,
+                        "incomplete_reason" if trial_failed else "exclusion_reason": explanation,
+                    })
                     continue
                 ratio = a["seconds"] / b["seconds"]
                 counts_a, counts_b = a["counts"], b["counts"]
@@ -943,12 +986,11 @@ def comparisons(plan, trajectory):
                 deciding_value, decided_by = ratio, "wall time"
                 if name == "HG2" and not counts_identical:
                     deciding_value, decided_by = per_iteration, "time per Krylov iteration"
-                row = {
-                    "index": idx, "configuration": config.id, "seed": seed, "ratio": f"{arm}/{ref}",
+                row.update({
                     "value": ratio, "time_per_krylov_iteration_ratio": per_iteration,
                     "counts_identical": counts_identical, "count_difference_signs": deltas,
                     "deciding_value": deciding_value, "decided_by": decided_by,
-                }
+                })
                 if deciding_value is None:
                     row["exclusion_reason"] = "Zero Krylov iterations in at least one arm"
                 else:
@@ -969,7 +1011,7 @@ def comparisons(plan, trajectory):
             hypothesis = {
                 "index": idx, "configuration": config.id, "hypothesis": name,
                 "ratio": f"{arm}/{ref}", "complete": len(deciding_values), "planned": planned_count,
-                "median": med, "passing_pairs": passing if name in ("HG1", "HG2") else None,
+                "median": report_ratio(med), "passing_pairs": passing if name in ("HG1", "HG2") else None,
                 "identical_count_pairs": identical_pairs,
                 "status": status if name else "descriptive", "over_seeds": bootstrap(deciding_values),
             }
