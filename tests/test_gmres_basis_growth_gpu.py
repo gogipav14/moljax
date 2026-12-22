@@ -10,36 +10,17 @@ import jax
 import pytest
 
 from benchmarks import gmres_basis_growth_gpu as gpu
-from moljax.core.grid import Grid2D
-from moljax.experimental.brusselator_conditioning import (
-    REGIMES,
-    _initial_state,
-    build_brusselator_system,
-)
 
 NUMPY_INITIAL_DIGESTS = {
     ("schnakenberg", 64): "ead14c85baef8bc998ca07407033a1e3c7583a33d97b46efb2c8f045ed6f145d",
     ("schnakenberg", 128): "f6c7165c62102be8521d134758ec1bc3d1b2cf24b3bf615576157e2f5636f742",
     ("gray_scott", 64): "78f8344e386137d05c4aa6a26c439ff8bed50aed6a64860ce86b6f2a991661f2",
     ("gray_scott", 128): "5b4b447c88ad5a2f5c01f6d53e2661ce06710adedca21ccc772517908efffcd8",
+    ("hopf", 64): "b9ab2d7494309b70baea4af682cf3588338f2b0ae4a6e22d70a60db5e2ef2660",
+    ("hopf", 128): "cc4d6f1fc99714714d10e39089a3998c1378ebc788b84abf4fd12213c304d448",
+    ("turing", 64): "42c764c65c3b6260ee4988be4a27f78eb7dd8966047d59b64058f36c1a608f21",
+    ("turing", 128): "f029406b0c97466fb685bc5795b71d307c355c710acfd7fa4a98063ecfa6a517",
 }
-BRUSSELATOR_INITIAL_DIGESTS = {
-    "0.11.2": {
-        ("hopf", 64): "7b0dc959f6b0759f91b71ed5ed247a9374df4495695b564c017901356865aea6",
-        ("hopf", 128): "7eeb91671616e1df3c818672d81e51e4e51e02f70ea4ae21a3f9df44c29c62c0",
-        ("turing", 64): "31727d3af22687d7636a8e8a54d9e364ec0bfeb4b991031c78218d0a6eed8a77",
-        ("turing", 128): "b39ca46381275383ae2b867f9c9d30f0e5103e2aa95092105c52a109ce1804c5",
-    },
-    "0.12.1": {
-        ("hopf", 64): "746ff46c26fe25ad4722e41f36613a3ed6256564f2bdc6aaca6ff89d9a5ae8ef",
-        ("hopf", 128): "cdf4498fb84cfb23649533e57c9689ff70dcede5a22d55812f3fb2426e95f318",
-        ("turing", 64): "65713ce59d791e928a624579c90ff92cd1d6064e1e3c0431989cb12a93a5883c",
-        ("turing", 128): "3a551c8386a42918cd3a9e81c61d805e83ac0b5ccad8068f5efc95d995aa0916",
-    },
-}
-STATE_CASES = tuple(NUMPY_INITIAL_DIGESTS) + tuple(
-    (system, n) for system in ("hopf", "turing") for n in (64, 128)
-)
 
 @pytest.fixture(autouse=True)
 def x64():
@@ -91,24 +72,11 @@ def test_counted_endpoint_and_observer(arm, index):
     assert counts["jvps"] > 0
 
 
-@pytest.mark.parametrize("system,n", STATE_CASES)
+@pytest.mark.parametrize("system,n", list(NUMPY_INITIAL_DIGESTS))
 def test_seed42_initial_state(system, n):
     config = next(c for c in gpu.CONFIGS if (c.system, c.n) == (system, n))
     digest = gpu.state_digest(gpu.Problem(config).initial_state(42))
-    if system in REGIMES:
-        # Stage E's periodic Problem passes these arguments to the shared
-        # model and initial-state builders. Evaluate the reference on the
-        # same backend and JAX release because jax.random.normal is versioned.
-        regime = REGIMES[system]
-        length = regime.domain_length
-        grid = Grid2D.uniform(n, n, 0.0, length, 0.0, length)
-        model, _, _ = build_brusselator_system(regime, grid)
-        reference = gpu.state_digest(_initial_state(model, regime, 0.01, 42))
-        if jax.__version__ in BRUSSELATOR_INITIAL_DIGESTS:
-            assert digest == BRUSSELATOR_INITIAL_DIGESTS[jax.__version__][system, n]
-    else:
-        reference = NUMPY_INITIAL_DIGESTS[system, n]
-    assert digest == reference
+    assert digest == NUMPY_INITIAL_DIGESTS[system, n]
 
 
 def test_missing_or_duplicate_source_anchor_raises():

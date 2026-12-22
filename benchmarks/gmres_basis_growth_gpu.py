@@ -40,7 +40,6 @@ from moljax.core.model import create_gray_scott_periodic_fft, create_schnakenber
 from moljax.core.preconditioners import create_fft_preconditioner
 from moljax.experimental.brusselator_conditioning import (
     REGIMES,
-    _initial_state,
     build_brusselator_system,
 )
 
@@ -377,9 +376,15 @@ class Problem:
 
     def initial_state(self, seed):
         system = self.config.system
-        if system in REGIMES:
-            return _initial_state(self.model, REGIMES[system], 0.01, seed)
         rng = np.random.RandomState(seed)
+        if system in REGIMES:
+            regime = REGIMES[system]
+            shape = self.grid.ny_total, self.grid.nx_total
+            state = {
+                name: jnp.full(shape, steady, dtype=jnp.float64) + 0.01 * jnp.asarray(rng.randn(*shape))
+                for name, steady in (("u", regime.a), ("v", regime.b / regime.a))
+            }
+            return self.model.apply_bcs(state, 0.0)
         if system == "schnakenberg":
             fields = [s + 0.01 * rng.randn(self.n, self.n) for s in (1.0, 0.9)]
         else:
