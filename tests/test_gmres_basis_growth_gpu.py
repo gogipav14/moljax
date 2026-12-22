@@ -44,6 +44,26 @@ def test_agreement(kind):
         assert 20 < result["iterations"]["E"] == result["iterations"]["D1"] <= 50
 
 
+def test_e_breakdown_inherits_release_zero_pivot_guard():
+    diagonal = gpu.jnp.array([1.0, 0.0])
+    residual = gpu.jnp.array([0.0, 1.0])
+    x0 = gpu.jnp.array([0.125, 0.0])
+
+    def run(r, x):
+        def action(v):
+            return diagonal * v
+
+        trial, iterations, grown, _, _ = gpu.grow_cycle(action, r, x, 1, 2, 0.0, 2)
+        reference, reference_iterations = gpu.nk._gmres_cycle(action, r, x, 2, 0.0)
+        return trial, iterations, grown, reference, reference_iterations
+
+    trial, iterations, grown, reference, reference_iterations = gpu.blocked(jax.jit(run)(residual, x0))
+    assert iterations == reference_iterations == 1
+    assert grown == 0
+    assert gpu.bitwise(trial, reference)
+    assert gpu.bitwise(trial, x0)
+
+
 @pytest.mark.parametrize("arm", gpu.ARMS)
 @pytest.mark.parametrize("index", [0, 1], ids=["cn", "bdf2"])
 def test_counted_endpoint_and_observer(arm, index):
