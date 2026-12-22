@@ -1384,7 +1384,7 @@ def parser():
     cli.add_argument("--allow-cpu", action="store_true")
     cli.add_argument("--seeds", nargs="+", type=int, default=list(SEEDS))
     cli.add_argument("--work-dir", type=Path)
-    cli.add_argument("--cpu-counts", type=Path, default=OUTPUT / "cpu_seed42_counts_same_runner.json")
+    cli.add_argument("--cpu-counts", type=Path, default=OUTPUT / "cpu_seed42_counts_same_runner_v1_3_2.json")
     cli.add_argument("--size-override", type=int)
     cli.add_argument("--t-end-override", type=float)
     cli.add_argument("--config", type=int, nargs="+", choices=range(10), default=list(range(10)))

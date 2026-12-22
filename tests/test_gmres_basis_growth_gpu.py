@@ -289,6 +289,10 @@ def test_invocation_budget_defaults_to_total():
     assert gpu.invocation_hours(parser.parse_args(["--budget-hours", "7"])) == 7.0
 
 
+def test_default_counts_path_targets_release_recount():
+    assert gpu.parser().parse_args([]).cpu_counts.name == "cpu_seed42_counts_same_runner_v1_3_2.json"
+
+
 def test_short_invocation_warns_before_the_device_gate(tmp_path, monkeypatch, capsys):
     args = gpu.parser().parse_args(["--work-dir", str(tmp_path), "--max-hours", "3"])
     monkeypatch.setattr(gpu, "provenance", lambda path: {"backend": "cpu"})
