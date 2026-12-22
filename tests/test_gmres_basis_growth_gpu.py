@@ -2,7 +2,6 @@
 
 import json
 from collections import Counter
-from contextlib import contextmanager
 from itertools import groupby
 from types import SimpleNamespace
 
@@ -185,9 +184,8 @@ def test_cpu_pipeline_seals_resumes_and_summarises(tmp_path, monkeypatch):
     with (tmp_path / "trajectories.jsonl").open("a") as out:
         out.write('{"interrupted":')
     # In-process child on the CPU for a short test, with the same worker entry.
-    @contextmanager
-    def worker(work, index, deadline):
-        yield gpu.trajectory_worker(SimpleNamespace(work_dir=work, index=index, deadline=deadline))
+    def worker(work, index, deadline, ids):
+        gpu.trajectory_worker(SimpleNamespace(work_dir=work, index=index, deadline=deadline))(ids)
 
     monkeypatch.setattr(gpu, "launch_child", worker)
     assert gpu.run_study(args) == 0
@@ -208,35 +206,47 @@ def test_cpu_pipeline_seals_resumes_and_summarises(tmp_path, monkeypatch):
         gpu.checked_seal(tmp_path, sealed["identity"])
 
 
-def test_seed_blocks_run_controls_first_and_keep_arm_order():
-    rows = gpu.units(gpu.CONFIGS, [42, 43], 0)
-    timed = [row for row in rows if not row["repeat"]]
-    assert rows[:len(timed)] == timed
-    order = [config.index for config in gpu.CONFIGS if config.control] + [
-        config.index for config in gpu.CONFIGS if not config.control
+def test_trajectory_order_is_control_major_then_schnakenberg_seed_major():
+    seeds = [42, 43]
+    rows = gpu.units(gpu.CONFIGS, seeds, 0)
+    controls = [c.index for c in gpu.CONFIGS if c.control]
+    schnakenberg = [c.index for c in gpu.CONFIGS if not c.control]
+    expected = [(i, s, 0) for i in controls for s in seeds]
+    expected += [(i, s, 0) for s in seeds for i in schnakenberg]
+    expected += [
+        (i, 42, rep) for i in sorted(controls + [0, 1])
+        for rep in range(1, 5 if i in controls else 3)
     ]
-    for seed, block in groupby(timed, key=lambda row: row["seed"]):
-        groups = list((index, list(group)) for index, group in groupby(block, key=lambda row: row["index"]))
-        assert [index for index, _ in groups] == order
-        for index, group in groups:
-            config = gpu.CONFIGS[index]
-            arms = gpu.ARMS if config.control or seed == 42 else gpu.ARMS[1:]
-            assert [row["arm"] for row in group] == gpu.shuffled(arms, config, seed)
+    groups = [(key, list(group)) for key, group in groupby(
+        rows, key=lambda row: (row["index"], row["seed"], row["repeat"]),
+    )]
+    assert [key for key, _ in groups] == expected
+    for (index, seed, repeat), group in groups:
+        config = gpu.CONFIGS[index]
+        arms = gpu.ARMS if config.control or (seed == 42 and not repeat) else gpu.ARMS[1:]
+        assert [row["arm"] for row in group] == gpu.shuffled(arms, config, seed)
 
 
-def test_trajectory_batches_keep_one_worker_per_configuration(tmp_path, monkeypatch):
-    rows = [gpu.unit(gpu.CONFIGS[i], seed, "E", 0) for seed in (42, 43) for i in (4, 0)]
-    launched, attempted = [], []
+def test_trajectory_batches_wait_for_each_child_and_keep_noise_separate(tmp_path, monkeypatch):
+    rows = gpu.units([gpu.CONFIGS[i] for i in (0, 1, 4)], [42, 43], 0)
+    gpu.append(tmp_path, "trajectories", rows[0])
+    launched = []
 
-    @contextmanager
-    def worker(work, index, deadline):
-        launched.append(index)
-        yield attempted.extend
+    def child(command, *, cwd, text, input, check):
+        assert cwd == gpu.ROOT and text and check
+        i = int(command[command.index("--index") + 1])
+        launched.append((i, json.loads(input)))
 
-    monkeypatch.setattr(gpu, "launch_child", worker)
+    monkeypatch.setattr(gpu.subprocess, "run", child)
     gpu.run_trajectory_batches(tmp_path, {"units": rows}, float("inf"))
-    assert launched == [4, 0]
-    assert attempted == [row["id"] for row in rows]
+    expected = [(4, None, False), (0, 42, False), (1, 42, False),
+                (0, 43, False), (1, 43, False), (0, None, True),
+                (1, None, True), (4, None, True)]
+    assert launched == [
+        (i, [row["id"] for row in rows[1:] if row["index"] == i and bool(row["repeat"]) == noise
+             and (seed is None or row["seed"] == seed)])
+        for i, seed, noise in expected
+    ]
 
 
 def test_same_runner_aggregation(tmp_path):

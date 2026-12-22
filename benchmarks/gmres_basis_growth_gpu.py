@@ -16,7 +16,6 @@ import shutil
 import signal
 import subprocess
 import sys
-from contextlib import ExitStack, contextmanager
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from functools import lru_cache
@@ -754,10 +753,23 @@ def units(configs, seeds, fallback):
             arms = ARMS if config.control else ARMS[1:]
             for repeat in range(1, repeats + 1):
                 records.extend(unit(config, 42, arm, repeat) for arm in shuffled(arms, config, 42))
-    controls = {config.index for config in configs if config.control}
-    return sorted(records, key=lambda row: (
-        row["repeat"] != 0, row["seed"], row["index"] not in controls, row["index"], row["repeat"],
-    ))
+    return sorted(records, key=trajectory_order)
+
+
+def trajectory_order(row):
+    index = row["index"]
+    if row["repeat"]:
+        return (2, index, row["repeat"])
+    if CONFIGS[index].control:
+        return (0, index, row["seed"])
+    return (1, row["seed"], index)
+
+
+def child_group(row):
+    phase, first, second = trajectory_order(row)
+    if phase == 1:
+        return (phase, first, second)
+    return (phase, first)
 
 
 def unit(config, seed, arm, repeat):
@@ -917,10 +929,7 @@ def trajectory_worker(args):
 
 
 def trajectories_child(args):
-    run_batch = trajectory_worker(args)
-    for line in sys.stdin:
-        run_batch(json.loads(line))
-        print("completed", flush=True)
+    trajectory_worker(args)(json.load(sys.stdin))
     return 0
 
 
@@ -1172,41 +1181,21 @@ def summary(work, sealed, input_doc, elapsed):
     return results, files
 
 
-@contextmanager
-def launch_child(work, index, deadline):
-    with subprocess.Popen([
+def launch_child(work, index, deadline, ids):
+    subprocess.run([
         sys.executable, "-m", "benchmarks.gmres_basis_growth_gpu", "child",
         "--work-dir", str(work), "--index", str(index), "--deadline", str(deadline),
-    ], cwd=ROOT, text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as child:
-        def run_batch(ids):
-            child.stdin.write(json.dumps(ids) + "\n")
-            child.stdin.flush()
-            if child.stdout.readline() != "completed\n":
-                raise RuntimeError(f"Trajectory worker {index} stopped before finishing its batch")
-
-        try:
-            yield run_batch
-        except BaseException:
-            if child.poll() is None:
-                child.terminate()
-            raise
-        finally:
-            child.stdin.close()
-        if child.wait():
-            raise subprocess.CalledProcessError(child.returncode, child.args)
+    ], cwd=ROOT, text=True, input=json.dumps(ids), check=True)
 
 
 def run_trajectory_batches(work, plan, deadline):
     done = set(journal(work, "trajectories")) | set(journal(work, "noise"))
-    pending = (r for r in plan["units"] if r["id"] not in done)
-    with ExitStack() as stack:
-        workers = {}
-        for index, batch in groupby(pending, key=lambda row: row["index"]):
-            if perf_counter() >= deadline:
-                break
-            if index not in workers:
-                workers[index] = stack.enter_context(launch_child(work, index, deadline))
-            workers[index]([row["id"] for row in batch])
+    pending = sorted((r for r in plan["units"] if r["id"] not in done), key=trajectory_order)
+    for _, batch in groupby(pending, key=child_group):
+        if perf_counter() >= deadline:
+            break
+        rows = list(batch)
+        launch_child(work, rows[0]["index"], deadline, [row["id"] for row in rows])
 
 
 def copy_results(files, destination):
