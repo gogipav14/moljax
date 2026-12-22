@@ -1,0 +1,1887 @@
+{
+  "environments": {
+    "0:D0": {
+      "allocator_settings": {
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "backend": "cpu",
+      "base": "fcdc38c",
+      "commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+      "core_sha256": {
+        "moljax.core.newton_krylov": "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+        "moljax.core.stepping": "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d"
+      },
+      "cpu_counts_sha256": null,
+      "device": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+      "device_bytes_limit": null,
+      "protocol_sha256": "7414b8d4e8f2089733825e3a3d47f3cea82345ae23bcd281e6295cd44c28e81a",
+      "script_sha256": "a2862dc56e5556bc77da94bce3d20d348b34390cd5ca5a80d9b6b6b8a60e7f26",
+      "versions": {
+        "jax": "0.11.2",
+        "jaxlib": "0.11.2",
+        "numpy": "2.5.3",
+        "python": "3.12.3",
+        "scipy": "1.18.1"
+      },
+      "x64": true
+    },
+    "0:D1": {
+      "allocator_settings": {
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "backend": "cpu",
+      "base": "fcdc38c",
+      "commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+      "core_sha256": {
+        "moljax.core.newton_krylov": "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+        "moljax.core.stepping": "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d"
+      },
+      "cpu_counts_sha256": null,
+      "device": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+      "device_bytes_limit": null,
+      "protocol_sha256": "7414b8d4e8f2089733825e3a3d47f3cea82345ae23bcd281e6295cd44c28e81a",
+      "script_sha256": "a2862dc56e5556bc77da94bce3d20d348b34390cd5ca5a80d9b6b6b8a60e7f26",
+      "versions": {
+        "jax": "0.11.2",
+        "jaxlib": "0.11.2",
+        "numpy": "2.5.3",
+        "python": "3.12.3",
+        "scipy": "1.18.1"
+      },
+      "x64": true
+    },
+    "0:E": {
+      "allocator_settings": {
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "backend": "cpu",
+      "base": "fcdc38c",
+      "commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+      "core_sha256": {
+        "moljax.core.newton_krylov": "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+        "moljax.core.stepping": "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d"
+      },
+      "cpu_counts_sha256": null,
+      "device": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+      "device_bytes_limit": null,
+      "protocol_sha256": "7414b8d4e8f2089733825e3a3d47f3cea82345ae23bcd281e6295cd44c28e81a",
+      "script_sha256": "a2862dc56e5556bc77da94bce3d20d348b34390cd5ca5a80d9b6b6b8a60e7f26",
+      "versions": {
+        "jax": "0.11.2",
+        "jaxlib": "0.11.2",
+        "numpy": "2.5.3",
+        "python": "3.12.3",
+        "scipy": "1.18.1"
+      },
+      "x64": true
+    },
+    "1:D0": {
+      "allocator_settings": {
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "backend": "cpu",
+      "base": "fcdc38c",
+      "commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+      "core_sha256": {
+        "moljax.core.newton_krylov": "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+        "moljax.core.stepping": "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d"
+      },
+      "cpu_counts_sha256": null,
+      "device": "Intel(R) Xeon(R) 6975P-C",
+      "device_bytes_limit": null,
+      "protocol_sha256": "7414b8d4e8f2089733825e3a3d47f3cea82345ae23bcd281e6295cd44c28e81a",
+      "script_sha256": "a2862dc56e5556bc77da94bce3d20d348b34390cd5ca5a80d9b6b6b8a60e7f26",
+      "versions": {
+        "jax": "0.11.2",
+        "jaxlib": "0.11.2",
+        "numpy": "2.5.3",
+        "python": "3.12.3",
+        "scipy": "1.18.1"
+      },
+      "x64": true
+    },
+    "1:D1": {
+      "allocator_settings": {
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "backend": "cpu",
+      "base": "fcdc38c",
+      "commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+      "core_sha256": {
+        "moljax.core.newton_krylov": "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+        "moljax.core.stepping": "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d"
+      },
+      "cpu_counts_sha256": null,
+      "device": "Intel(R) Xeon(R) 6975P-C",
+      "device_bytes_limit": null,
+      "protocol_sha256": "7414b8d4e8f2089733825e3a3d47f3cea82345ae23bcd281e6295cd44c28e81a",
+      "script_sha256": "a2862dc56e5556bc77da94bce3d20d348b34390cd5ca5a80d9b6b6b8a60e7f26",
+      "versions": {
+        "jax": "0.11.2",
+        "jaxlib": "0.11.2",
+        "numpy": "2.5.3",
+        "python": "3.12.3",
+        "scipy": "1.18.1"
+      },
+      "x64": true
+    },
+    "1:E": {
+      "allocator_settings": {
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "backend": "cpu",
+      "base": "fcdc38c",
+      "commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+      "core_sha256": {
+        "moljax.core.newton_krylov": "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+        "moljax.core.stepping": "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d"
+      },
+      "cpu_counts_sha256": null,
+      "device": "Intel(R) Xeon(R) 6975P-C",
+      "device_bytes_limit": null,
+      "protocol_sha256": "7414b8d4e8f2089733825e3a3d47f3cea82345ae23bcd281e6295cd44c28e81a",
+      "script_sha256": "a2862dc56e5556bc77da94bce3d20d348b34390cd5ca5a80d9b6b6b8a60e7f26",
+      "versions": {
+        "jax": "0.11.2",
+        "jaxlib": "0.11.2",
+        "numpy": "2.5.3",
+        "python": "3.12.3",
+        "scipy": "1.18.1"
+      },
+      "x64": true
+    },
+    "2:D0": {
+      "allocator_settings": {
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "backend": "cpu",
+      "base": "fcdc38c",
+      "commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+      "core_sha256": {
+        "moljax.core.newton_krylov": "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+        "moljax.core.stepping": "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d"
+      },
+      "cpu_counts_sha256": null,
+      "device": "AMD EPYC 9V74 80-Core Processor",
+      "device_bytes_limit": null,
+      "protocol_sha256": "7414b8d4e8f2089733825e3a3d47f3cea82345ae23bcd281e6295cd44c28e81a",
+      "script_sha256": "a2862dc56e5556bc77da94bce3d20d348b34390cd5ca5a80d9b6b6b8a60e7f26",
+      "versions": {
+        "jax": "0.11.2",
+        "jaxlib": "0.11.2",
+        "numpy": "2.5.3",
+        "python": "3.12.3",
+        "scipy": "1.18.1"
+      },
+      "x64": true
+    },
+    "2:D1": {
+      "allocator_settings": {
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "backend": "cpu",
+      "base": "fcdc38c",
+      "commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+      "core_sha256": {
+        "moljax.core.newton_krylov": "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+        "moljax.core.stepping": "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d"
+      },
+      "cpu_counts_sha256": null,
+      "device": "AMD EPYC 9V74 80-Core Processor",
+      "device_bytes_limit": null,
+      "protocol_sha256": "7414b8d4e8f2089733825e3a3d47f3cea82345ae23bcd281e6295cd44c28e81a",
+      "script_sha256": "a2862dc56e5556bc77da94bce3d20d348b34390cd5ca5a80d9b6b6b8a60e7f26",
+      "versions": {
+        "jax": "0.11.2",
+        "jaxlib": "0.11.2",
+        "numpy": "2.5.3",
+        "python": "3.12.3",
+        "scipy": "1.18.1"
+      },
+      "x64": true
+    },
+    "2:E": {
+      "allocator_settings": {
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "backend": "cpu",
+      "base": "fcdc38c",
+      "commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+      "core_sha256": {
+        "moljax.core.newton_krylov": "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+        "moljax.core.stepping": "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d"
+      },
+      "cpu_counts_sha256": null,
+      "device": "AMD EPYC 9V74 80-Core Processor",
+      "device_bytes_limit": null,
+      "protocol_sha256": "7414b8d4e8f2089733825e3a3d47f3cea82345ae23bcd281e6295cd44c28e81a",
+      "script_sha256": "a2862dc56e5556bc77da94bce3d20d348b34390cd5ca5a80d9b6b6b8a60e7f26",
+      "versions": {
+        "jax": "0.11.2",
+        "jaxlib": "0.11.2",
+        "numpy": "2.5.3",
+        "python": "3.12.3",
+        "scipy": "1.18.1"
+      },
+      "x64": true
+    },
+    "3:D0": {
+      "allocator_settings": {
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "backend": "cpu",
+      "base": "fcdc38c",
+      "commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+      "core_sha256": {
+        "moljax.core.newton_krylov": "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+        "moljax.core.stepping": "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d"
+      },
+      "cpu_counts_sha256": null,
+      "device": "AMD EPYC 9V45 96-Core Processor",
+      "device_bytes_limit": null,
+      "protocol_sha256": "7414b8d4e8f2089733825e3a3d47f3cea82345ae23bcd281e6295cd44c28e81a",
+      "script_sha256": "a2862dc56e5556bc77da94bce3d20d348b34390cd5ca5a80d9b6b6b8a60e7f26",
+      "versions": {
+        "jax": "0.11.2",
+        "jaxlib": "0.11.2",
+        "numpy": "2.5.3",
+        "python": "3.12.3",
+        "scipy": "1.18.1"
+      },
+      "x64": true
+    },
+    "3:D1": {
+      "allocator_settings": {
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "backend": "cpu",
+      "base": "fcdc38c",
+      "commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+      "core_sha256": {
+        "moljax.core.newton_krylov": "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+        "moljax.core.stepping": "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d"
+      },
+      "cpu_counts_sha256": null,
+      "device": "AMD EPYC 9V45 96-Core Processor",
+      "device_bytes_limit": null,
+      "protocol_sha256": "7414b8d4e8f2089733825e3a3d47f3cea82345ae23bcd281e6295cd44c28e81a",
+      "script_sha256": "a2862dc56e5556bc77da94bce3d20d348b34390cd5ca5a80d9b6b6b8a60e7f26",
+      "versions": {
+        "jax": "0.11.2",
+        "jaxlib": "0.11.2",
+        "numpy": "2.5.3",
+        "python": "3.12.3",
+        "scipy": "1.18.1"
+      },
+      "x64": true
+    },
+    "3:E": {
+      "allocator_settings": {
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "backend": "cpu",
+      "base": "fcdc38c",
+      "commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+      "core_sha256": {
+        "moljax.core.newton_krylov": "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+        "moljax.core.stepping": "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d"
+      },
+      "cpu_counts_sha256": null,
+      "device": "AMD EPYC 9V45 96-Core Processor",
+      "device_bytes_limit": null,
+      "protocol_sha256": "7414b8d4e8f2089733825e3a3d47f3cea82345ae23bcd281e6295cd44c28e81a",
+      "script_sha256": "a2862dc56e5556bc77da94bce3d20d348b34390cd5ca5a80d9b6b6b8a60e7f26",
+      "versions": {
+        "jax": "0.11.2",
+        "jaxlib": "0.11.2",
+        "numpy": "2.5.3",
+        "python": "3.12.3",
+        "scipy": "1.18.1"
+      },
+      "x64": true
+    },
+    "4:D0": {
+      "allocator_settings": {
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "backend": "cpu",
+      "base": "fcdc38c",
+      "commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+      "core_sha256": {
+        "moljax.core.newton_krylov": "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+        "moljax.core.stepping": "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d"
+      },
+      "cpu_counts_sha256": null,
+      "device": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "device_bytes_limit": null,
+      "protocol_sha256": "7414b8d4e8f2089733825e3a3d47f3cea82345ae23bcd281e6295cd44c28e81a",
+      "script_sha256": "a2862dc56e5556bc77da94bce3d20d348b34390cd5ca5a80d9b6b6b8a60e7f26",
+      "versions": {
+        "jax": "0.11.2",
+        "jaxlib": "0.11.2",
+        "numpy": "2.5.3",
+        "python": "3.12.3",
+        "scipy": "1.18.1"
+      },
+      "x64": true
+    },
+    "4:D1": {
+      "allocator_settings": {
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "backend": "cpu",
+      "base": "fcdc38c",
+      "commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+      "core_sha256": {
+        "moljax.core.newton_krylov": "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+        "moljax.core.stepping": "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d"
+      },
+      "cpu_counts_sha256": null,
+      "device": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "device_bytes_limit": null,
+      "protocol_sha256": "7414b8d4e8f2089733825e3a3d47f3cea82345ae23bcd281e6295cd44c28e81a",
+      "script_sha256": "a2862dc56e5556bc77da94bce3d20d348b34390cd5ca5a80d9b6b6b8a60e7f26",
+      "versions": {
+        "jax": "0.11.2",
+        "jaxlib": "0.11.2",
+        "numpy": "2.5.3",
+        "python": "3.12.3",
+        "scipy": "1.18.1"
+      },
+      "x64": true
+    },
+    "4:E": {
+      "allocator_settings": {
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "backend": "cpu",
+      "base": "fcdc38c",
+      "commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+      "core_sha256": {
+        "moljax.core.newton_krylov": "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+        "moljax.core.stepping": "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d"
+      },
+      "cpu_counts_sha256": null,
+      "device": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "device_bytes_limit": null,
+      "protocol_sha256": "7414b8d4e8f2089733825e3a3d47f3cea82345ae23bcd281e6295cd44c28e81a",
+      "script_sha256": "a2862dc56e5556bc77da94bce3d20d348b34390cd5ca5a80d9b6b6b8a60e7f26",
+      "versions": {
+        "jax": "0.11.2",
+        "jaxlib": "0.11.2",
+        "numpy": "2.5.3",
+        "python": "3.12.3",
+        "scipy": "1.18.1"
+      },
+      "x64": true
+    },
+    "5:D0": {
+      "allocator_settings": {
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "backend": "cpu",
+      "base": "fcdc38c",
+      "commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+      "core_sha256": {
+        "moljax.core.newton_krylov": "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+        "moljax.core.stepping": "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d"
+      },
+      "cpu_counts_sha256": null,
+      "device": "AMD EPYC 9V45 96-Core Processor",
+      "device_bytes_limit": null,
+      "protocol_sha256": "7414b8d4e8f2089733825e3a3d47f3cea82345ae23bcd281e6295cd44c28e81a",
+      "script_sha256": "a2862dc56e5556bc77da94bce3d20d348b34390cd5ca5a80d9b6b6b8a60e7f26",
+      "versions": {
+        "jax": "0.11.2",
+        "jaxlib": "0.11.2",
+        "numpy": "2.5.3",
+        "python": "3.12.3",
+        "scipy": "1.18.1"
+      },
+      "x64": true
+    },
+    "5:D1": {
+      "allocator_settings": {
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "backend": "cpu",
+      "base": "fcdc38c",
+      "commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+      "core_sha256": {
+        "moljax.core.newton_krylov": "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+        "moljax.core.stepping": "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d"
+      },
+      "cpu_counts_sha256": null,
+      "device": "AMD EPYC 9V45 96-Core Processor",
+      "device_bytes_limit": null,
+      "protocol_sha256": "7414b8d4e8f2089733825e3a3d47f3cea82345ae23bcd281e6295cd44c28e81a",
+      "script_sha256": "a2862dc56e5556bc77da94bce3d20d348b34390cd5ca5a80d9b6b6b8a60e7f26",
+      "versions": {
+        "jax": "0.11.2",
+        "jaxlib": "0.11.2",
+        "numpy": "2.5.3",
+        "python": "3.12.3",
+        "scipy": "1.18.1"
+      },
+      "x64": true
+    },
+    "5:E": {
+      "allocator_settings": {
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "backend": "cpu",
+      "base": "fcdc38c",
+      "commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+      "core_sha256": {
+        "moljax.core.newton_krylov": "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+        "moljax.core.stepping": "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d"
+      },
+      "cpu_counts_sha256": null,
+      "device": "AMD EPYC 9V45 96-Core Processor",
+      "device_bytes_limit": null,
+      "protocol_sha256": "7414b8d4e8f2089733825e3a3d47f3cea82345ae23bcd281e6295cd44c28e81a",
+      "script_sha256": "a2862dc56e5556bc77da94bce3d20d348b34390cd5ca5a80d9b6b6b8a60e7f26",
+      "versions": {
+        "jax": "0.11.2",
+        "jaxlib": "0.11.2",
+        "numpy": "2.5.3",
+        "python": "3.12.3",
+        "scipy": "1.18.1"
+      },
+      "x64": true
+    },
+    "6:D0": {
+      "allocator_settings": {
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "backend": "cpu",
+      "base": "fcdc38c",
+      "commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+      "core_sha256": {
+        "moljax.core.newton_krylov": "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+        "moljax.core.stepping": "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d"
+      },
+      "cpu_counts_sha256": null,
+      "device": "AMD EPYC 9V45 96-Core Processor",
+      "device_bytes_limit": null,
+      "protocol_sha256": "7414b8d4e8f2089733825e3a3d47f3cea82345ae23bcd281e6295cd44c28e81a",
+      "script_sha256": "a2862dc56e5556bc77da94bce3d20d348b34390cd5ca5a80d9b6b6b8a60e7f26",
+      "versions": {
+        "jax": "0.11.2",
+        "jaxlib": "0.11.2",
+        "numpy": "2.5.3",
+        "python": "3.12.3",
+        "scipy": "1.18.1"
+      },
+      "x64": true
+    },
+    "6:D1": {
+      "allocator_settings": {
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "backend": "cpu",
+      "base": "fcdc38c",
+      "commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+      "core_sha256": {
+        "moljax.core.newton_krylov": "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+        "moljax.core.stepping": "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d"
+      },
+      "cpu_counts_sha256": null,
+      "device": "AMD EPYC 9V45 96-Core Processor",
+      "device_bytes_limit": null,
+      "protocol_sha256": "7414b8d4e8f2089733825e3a3d47f3cea82345ae23bcd281e6295cd44c28e81a",
+      "script_sha256": "a2862dc56e5556bc77da94bce3d20d348b34390cd5ca5a80d9b6b6b8a60e7f26",
+      "versions": {
+        "jax": "0.11.2",
+        "jaxlib": "0.11.2",
+        "numpy": "2.5.3",
+        "python": "3.12.3",
+        "scipy": "1.18.1"
+      },
+      "x64": true
+    },
+    "6:E": {
+      "allocator_settings": {
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "backend": "cpu",
+      "base": "fcdc38c",
+      "commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+      "core_sha256": {
+        "moljax.core.newton_krylov": "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+        "moljax.core.stepping": "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d"
+      },
+      "cpu_counts_sha256": null,
+      "device": "AMD EPYC 9V45 96-Core Processor",
+      "device_bytes_limit": null,
+      "protocol_sha256": "7414b8d4e8f2089733825e3a3d47f3cea82345ae23bcd281e6295cd44c28e81a",
+      "script_sha256": "a2862dc56e5556bc77da94bce3d20d348b34390cd5ca5a80d9b6b6b8a60e7f26",
+      "versions": {
+        "jax": "0.11.2",
+        "jaxlib": "0.11.2",
+        "numpy": "2.5.3",
+        "python": "3.12.3",
+        "scipy": "1.18.1"
+      },
+      "x64": true
+    },
+    "7:D0": {
+      "allocator_settings": {
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "backend": "cpu",
+      "base": "fcdc38c",
+      "commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+      "core_sha256": {
+        "moljax.core.newton_krylov": "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+        "moljax.core.stepping": "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d"
+      },
+      "cpu_counts_sha256": null,
+      "device": "AMD EPYC 9V74 80-Core Processor",
+      "device_bytes_limit": null,
+      "protocol_sha256": "7414b8d4e8f2089733825e3a3d47f3cea82345ae23bcd281e6295cd44c28e81a",
+      "script_sha256": "a2862dc56e5556bc77da94bce3d20d348b34390cd5ca5a80d9b6b6b8a60e7f26",
+      "versions": {
+        "jax": "0.11.2",
+        "jaxlib": "0.11.2",
+        "numpy": "2.5.3",
+        "python": "3.12.3",
+        "scipy": "1.18.1"
+      },
+      "x64": true
+    },
+    "7:D1": {
+      "allocator_settings": {
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "backend": "cpu",
+      "base": "fcdc38c",
+      "commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+      "core_sha256": {
+        "moljax.core.newton_krylov": "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+        "moljax.core.stepping": "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d"
+      },
+      "cpu_counts_sha256": null,
+      "device": "AMD EPYC 9V74 80-Core Processor",
+      "device_bytes_limit": null,
+      "protocol_sha256": "7414b8d4e8f2089733825e3a3d47f3cea82345ae23bcd281e6295cd44c28e81a",
+      "script_sha256": "a2862dc56e5556bc77da94bce3d20d348b34390cd5ca5a80d9b6b6b8a60e7f26",
+      "versions": {
+        "jax": "0.11.2",
+        "jaxlib": "0.11.2",
+        "numpy": "2.5.3",
+        "python": "3.12.3",
+        "scipy": "1.18.1"
+      },
+      "x64": true
+    },
+    "7:E": {
+      "allocator_settings": {
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "backend": "cpu",
+      "base": "fcdc38c",
+      "commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+      "core_sha256": {
+        "moljax.core.newton_krylov": "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+        "moljax.core.stepping": "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d"
+      },
+      "cpu_counts_sha256": null,
+      "device": "AMD EPYC 9V74 80-Core Processor",
+      "device_bytes_limit": null,
+      "protocol_sha256": "7414b8d4e8f2089733825e3a3d47f3cea82345ae23bcd281e6295cd44c28e81a",
+      "script_sha256": "a2862dc56e5556bc77da94bce3d20d348b34390cd5ca5a80d9b6b6b8a60e7f26",
+      "versions": {
+        "jax": "0.11.2",
+        "jaxlib": "0.11.2",
+        "numpy": "2.5.3",
+        "python": "3.12.3",
+        "scipy": "1.18.1"
+      },
+      "x64": true
+    },
+    "8:D0": {
+      "allocator_settings": {
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "backend": "cpu",
+      "base": "fcdc38c",
+      "commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+      "core_sha256": {
+        "moljax.core.newton_krylov": "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+        "moljax.core.stepping": "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d"
+      },
+      "cpu_counts_sha256": null,
+      "device": "AMD EPYC 9V74 80-Core Processor",
+      "device_bytes_limit": null,
+      "protocol_sha256": "7414b8d4e8f2089733825e3a3d47f3cea82345ae23bcd281e6295cd44c28e81a",
+      "script_sha256": "a2862dc56e5556bc77da94bce3d20d348b34390cd5ca5a80d9b6b6b8a60e7f26",
+      "versions": {
+        "jax": "0.11.2",
+        "jaxlib": "0.11.2",
+        "numpy": "2.5.3",
+        "python": "3.12.3",
+        "scipy": "1.18.1"
+      },
+      "x64": true
+    },
+    "8:D1": {
+      "allocator_settings": {
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "backend": "cpu",
+      "base": "fcdc38c",
+      "commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+      "core_sha256": {
+        "moljax.core.newton_krylov": "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+        "moljax.core.stepping": "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d"
+      },
+      "cpu_counts_sha256": null,
+      "device": "AMD EPYC 9V74 80-Core Processor",
+      "device_bytes_limit": null,
+      "protocol_sha256": "7414b8d4e8f2089733825e3a3d47f3cea82345ae23bcd281e6295cd44c28e81a",
+      "script_sha256": "a2862dc56e5556bc77da94bce3d20d348b34390cd5ca5a80d9b6b6b8a60e7f26",
+      "versions": {
+        "jax": "0.11.2",
+        "jaxlib": "0.11.2",
+        "numpy": "2.5.3",
+        "python": "3.12.3",
+        "scipy": "1.18.1"
+      },
+      "x64": true
+    },
+    "8:E": {
+      "allocator_settings": {
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "backend": "cpu",
+      "base": "fcdc38c",
+      "commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+      "core_sha256": {
+        "moljax.core.newton_krylov": "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+        "moljax.core.stepping": "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d"
+      },
+      "cpu_counts_sha256": null,
+      "device": "AMD EPYC 9V74 80-Core Processor",
+      "device_bytes_limit": null,
+      "protocol_sha256": "7414b8d4e8f2089733825e3a3d47f3cea82345ae23bcd281e6295cd44c28e81a",
+      "script_sha256": "a2862dc56e5556bc77da94bce3d20d348b34390cd5ca5a80d9b6b6b8a60e7f26",
+      "versions": {
+        "jax": "0.11.2",
+        "jaxlib": "0.11.2",
+        "numpy": "2.5.3",
+        "python": "3.12.3",
+        "scipy": "1.18.1"
+      },
+      "x64": true
+    },
+    "9:D0": {
+      "allocator_settings": {
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "backend": "cpu",
+      "base": "fcdc38c",
+      "commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+      "core_sha256": {
+        "moljax.core.newton_krylov": "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+        "moljax.core.stepping": "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d"
+      },
+      "cpu_counts_sha256": null,
+      "device": "Intel(R) Xeon(R) 6973P-C",
+      "device_bytes_limit": null,
+      "protocol_sha256": "7414b8d4e8f2089733825e3a3d47f3cea82345ae23bcd281e6295cd44c28e81a",
+      "script_sha256": "a2862dc56e5556bc77da94bce3d20d348b34390cd5ca5a80d9b6b6b8a60e7f26",
+      "versions": {
+        "jax": "0.11.2",
+        "jaxlib": "0.11.2",
+        "numpy": "2.5.3",
+        "python": "3.12.3",
+        "scipy": "1.18.1"
+      },
+      "x64": true
+    },
+    "9:D1": {
+      "allocator_settings": {
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "backend": "cpu",
+      "base": "fcdc38c",
+      "commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+      "core_sha256": {
+        "moljax.core.newton_krylov": "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+        "moljax.core.stepping": "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d"
+      },
+      "cpu_counts_sha256": null,
+      "device": "Intel(R) Xeon(R) 6973P-C",
+      "device_bytes_limit": null,
+      "protocol_sha256": "7414b8d4e8f2089733825e3a3d47f3cea82345ae23bcd281e6295cd44c28e81a",
+      "script_sha256": "a2862dc56e5556bc77da94bce3d20d348b34390cd5ca5a80d9b6b6b8a60e7f26",
+      "versions": {
+        "jax": "0.11.2",
+        "jaxlib": "0.11.2",
+        "numpy": "2.5.3",
+        "python": "3.12.3",
+        "scipy": "1.18.1"
+      },
+      "x64": true
+    },
+    "9:E": {
+      "allocator_settings": {
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "backend": "cpu",
+      "base": "fcdc38c",
+      "commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+      "core_sha256": {
+        "moljax.core.newton_krylov": "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+        "moljax.core.stepping": "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d"
+      },
+      "cpu_counts_sha256": null,
+      "device": "Intel(R) Xeon(R) 6973P-C",
+      "device_bytes_limit": null,
+      "protocol_sha256": "7414b8d4e8f2089733825e3a3d47f3cea82345ae23bcd281e6295cd44c28e81a",
+      "script_sha256": "a2862dc56e5556bc77da94bce3d20d348b34390cd5ca5a80d9b6b6b8a60e7f26",
+      "versions": {
+        "jax": "0.11.2",
+        "jaxlib": "0.11.2",
+        "numpy": "2.5.3",
+        "python": "3.12.3",
+        "scipy": "1.18.1"
+      },
+      "x64": true
+    }
+  },
+  "failures": [],
+  "layout": "same-runner",
+  "records": [
+    {
+      "accepted": 5536,
+      "arm": "D0",
+      "configuration": "schnakenberg_64_periodic_cn_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 60551,
+        "gmres_cycles": 193442,
+        "grown_cycles": 0,
+        "grown_iterations": 0,
+        "jvps": 4088178,
+        "lin_iters": 3828535,
+        "newton_iters": 66201,
+        "preconditioner_applies": 4154379,
+        "residual_evaluations": 215089
+      },
+      "endpoint_sha256": "fe648a9e8bb0b238bf347498e03f57dc7a2f1ec21c86e3cb8adf125ba8053c9a",
+      "index": 0,
+      "initial_sha256": "ead14c85baef8bc998ca07407033a1e3c7583a33d97b46efb2c8f045ed6f145d",
+      "rejected": 5354,
+      "runner_cpu_model": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+      "runner_isa": [
+        "avx2",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512dq",
+        "avx512f",
+        "avx512vl",
+        "fma"
+      ],
+      "runner_seconds": 1478,
+      "seed": 42,
+      "size": 64,
+      "status": "SUCCESS",
+      "t_end": 100.0,
+      "t_final": 100.0
+    },
+    {
+      "accepted": 1525,
+      "arm": "D1",
+      "configuration": "schnakenberg_64_periodic_cn_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 22270,
+        "gmres_cycles": 24485,
+        "grown_cycles": 0,
+        "grown_iterations": 0,
+        "jvps": 1192445,
+        "lin_iters": 1143475,
+        "newton_iters": 24485,
+        "preconditioner_applies": 1216930,
+        "residual_evaluations": 62080
+      },
+      "endpoint_sha256": "a5524cd5065ab90b8b03a48d33dd5f6e61f235c094ef53b2a38c3496f13fc10f",
+      "index": 0,
+      "initial_sha256": "ead14c85baef8bc998ca07407033a1e3c7583a33d97b46efb2c8f045ed6f145d",
+      "rejected": 1019,
+      "runner_cpu_model": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+      "runner_isa": [
+        "avx2",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512dq",
+        "avx512f",
+        "avx512vl",
+        "fma"
+      ],
+      "runner_seconds": 829,
+      "seed": 42,
+      "size": 64,
+      "status": "SUCCESS",
+      "t_end": 100.0,
+      "t_final": 100.0
+    },
+    {
+      "accepted": 1525,
+      "arm": "E",
+      "configuration": "schnakenberg_64_periodic_cn_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 22270,
+        "gmres_cycles": 24485,
+        "grown_cycles": 22733,
+        "grown_iterations": 674853,
+        "jvps": 1192445,
+        "lin_iters": 1143475,
+        "newton_iters": 24485,
+        "preconditioner_applies": 1216930,
+        "residual_evaluations": 62080
+      },
+      "endpoint_sha256": "a5524cd5065ab90b8b03a48d33dd5f6e61f235c094ef53b2a38c3496f13fc10f",
+      "index": 0,
+      "initial_sha256": "ead14c85baef8bc998ca07407033a1e3c7583a33d97b46efb2c8f045ed6f145d",
+      "rejected": 1019,
+      "runner_cpu_model": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+      "runner_isa": [
+        "avx2",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512dq",
+        "avx512f",
+        "avx512vl",
+        "fma"
+      ],
+      "runner_seconds": 678,
+      "seed": 42,
+      "size": 64,
+      "status": "SUCCESS",
+      "t_end": 100.0,
+      "t_final": 100.0
+    },
+    {
+      "accepted": 8126,
+      "arm": "D0",
+      "configuration": "schnakenberg_64_periodic_bdf2_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 63914,
+        "gmres_cycles": 197634,
+        "grown_cycles": 0,
+        "grown_iterations": 0,
+        "jvps": 4189387,
+        "lin_iters": 3924581,
+        "newton_iters": 67172,
+        "preconditioner_applies": 4256559,
+        "residual_evaluations": 226319
+      },
+      "endpoint_sha256": "a4c7b77b3cc2f1d38588484d5311b8a2d8afa56f5e6feb226c2cdb784d889ca3",
+      "index": 1,
+      "initial_sha256": "ead14c85baef8bc998ca07407033a1e3c7583a33d97b46efb2c8f045ed6f145d",
+      "rejected": 8143,
+      "runner_cpu_model": "Intel(R) Xeon(R) 6975P-C",
+      "runner_isa": [
+        "amx_tile",
+        "avx2",
+        "avx512_bf16",
+        "avx512_fp16",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512dq",
+        "avx512f",
+        "avx512vl",
+        "fma"
+      ],
+      "runner_seconds": 794,
+      "seed": 42,
+      "size": 64,
+      "status": "SUCCESS",
+      "t_end": 100.0,
+      "t_final": 100.0
+    },
+    {
+      "accepted": 1508,
+      "arm": "D1",
+      "configuration": "schnakenberg_64_periodic_bdf2_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 11488,
+        "gmres_cycles": 13754,
+        "grown_cycles": 0,
+        "grown_iterations": 0,
+        "jvps": 634536,
+        "lin_iters": 607028,
+        "newton_iters": 13754,
+        "preconditioner_applies": 648290,
+        "residual_evaluations": 37759
+      },
+      "endpoint_sha256": "dd68ad7681d73cb07c940755a035ebb16f1db3efb42a314747dafd8aaa201886",
+      "index": 1,
+      "initial_sha256": "ead14c85baef8bc998ca07407033a1e3c7583a33d97b46efb2c8f045ed6f145d",
+      "rejected": 975,
+      "runner_cpu_model": "Intel(R) Xeon(R) 6975P-C",
+      "runner_isa": [
+        "amx_tile",
+        "avx2",
+        "avx512_bf16",
+        "avx512_fp16",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512dq",
+        "avx512f",
+        "avx512vl",
+        "fma"
+      ],
+      "runner_seconds": 386,
+      "seed": 42,
+      "size": 64,
+      "status": "SUCCESS",
+      "t_end": 100.0,
+      "t_final": 100.0
+    },
+    {
+      "accepted": 1508,
+      "arm": "E",
+      "configuration": "schnakenberg_64_periodic_bdf2_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 11488,
+        "gmres_cycles": 13754,
+        "grown_cycles": 12005,
+        "grown_iterations": 352513,
+        "jvps": 634536,
+        "lin_iters": 607028,
+        "newton_iters": 13754,
+        "preconditioner_applies": 648290,
+        "residual_evaluations": 37759
+      },
+      "endpoint_sha256": "dd68ad7681d73cb07c940755a035ebb16f1db3efb42a314747dafd8aaa201886",
+      "index": 1,
+      "initial_sha256": "ead14c85baef8bc998ca07407033a1e3c7583a33d97b46efb2c8f045ed6f145d",
+      "rejected": 975,
+      "runner_cpu_model": "Intel(R) Xeon(R) 6975P-C",
+      "runner_isa": [
+        "amx_tile",
+        "avx2",
+        "avx512_bf16",
+        "avx512_fp16",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512dq",
+        "avx512f",
+        "avx512vl",
+        "fma"
+      ],
+      "runner_seconds": 279,
+      "seed": 42,
+      "size": 64,
+      "status": "SUCCESS",
+      "t_end": 100.0,
+      "t_final": 100.0
+    },
+    {
+      "accepted": 5580,
+      "arm": "D0",
+      "configuration": "schnakenberg_128_periodic_cn_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 60232,
+        "gmres_cycles": 193983,
+        "grown_cycles": 0,
+        "grown_iterations": 0,
+        "jvps": 4097834,
+        "lin_iters": 3837177,
+        "newton_iters": 66674,
+        "preconditioner_applies": 4164508,
+        "residual_evaluations": 218425
+      },
+      "endpoint_sha256": "90cbc0332bb834056bd504e47de768e4c8330dfc7a6a125f0ae7a9aff1a3aede",
+      "index": 2,
+      "initial_sha256": "f6c7165c62102be8521d134758ec1bc3d1b2cf24b3bf615576157e2f5636f742",
+      "rejected": 5434,
+      "runner_cpu_model": "AMD EPYC 9V74 80-Core Processor",
+      "runner_isa": [
+        "avx2",
+        "avx512_bf16",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512dq",
+        "avx512f",
+        "avx512vl",
+        "fma"
+      ],
+      "runner_seconds": 2924,
+      "seed": 42,
+      "size": 128,
+      "status": "SUCCESS",
+      "t_end": 100.0,
+      "t_final": 100.0
+    },
+    {
+      "accepted": 1010,
+      "arm": "D1",
+      "configuration": "schnakenberg_128_periodic_cn_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 11111,
+        "gmres_cycles": 13319,
+        "grown_cycles": 0,
+        "grown_iterations": 0,
+        "jvps": 613167,
+        "lin_iters": 586529,
+        "newton_iters": 13319,
+        "preconditioner_applies": 626486,
+        "residual_evaluations": 35199
+      },
+      "endpoint_sha256": "10b44122c865857d3c088a56c252d33f05bfdd2d6d3475600e0eb4f3faf3ef4c",
+      "index": 2,
+      "initial_sha256": "f6c7165c62102be8521d134758ec1bc3d1b2cf24b3bf615576157e2f5636f742",
+      "rejected": 467,
+      "runner_cpu_model": "AMD EPYC 9V74 80-Core Processor",
+      "runner_isa": [
+        "avx2",
+        "avx512_bf16",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512dq",
+        "avx512f",
+        "avx512vl",
+        "fma"
+      ],
+      "runner_seconds": 539,
+      "seed": 42,
+      "size": 128,
+      "status": "SUCCESS",
+      "t_end": 100.0,
+      "t_final": 100.0
+    },
+    {
+      "accepted": 1010,
+      "arm": "E",
+      "configuration": "schnakenberg_128_periodic_cn_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 11111,
+        "gmres_cycles": 13319,
+        "grown_cycles": 11597,
+        "grown_iterations": 341637,
+        "jvps": 613167,
+        "lin_iters": 586529,
+        "newton_iters": 13319,
+        "preconditioner_applies": 626486,
+        "residual_evaluations": 35199
+      },
+      "endpoint_sha256": "10b44122c865857d3c088a56c252d33f05bfdd2d6d3475600e0eb4f3faf3ef4c",
+      "index": 2,
+      "initial_sha256": "f6c7165c62102be8521d134758ec1bc3d1b2cf24b3bf615576157e2f5636f742",
+      "rejected": 467,
+      "runner_cpu_model": "AMD EPYC 9V74 80-Core Processor",
+      "runner_isa": [
+        "avx2",
+        "avx512_bf16",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512dq",
+        "avx512f",
+        "avx512vl",
+        "fma"
+      ],
+      "runner_seconds": 523,
+      "seed": 42,
+      "size": 128,
+      "status": "SUCCESS",
+      "t_end": 100.0,
+      "t_final": 100.0
+    },
+    {
+      "accepted": 5620,
+      "arm": "D0",
+      "configuration": "schnakenberg_128_periodic_bdf2_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 45038,
+        "gmres_cycles": 138144,
+        "grown_cycles": 0,
+        "grown_iterations": 0,
+        "jvps": 2924035,
+        "lin_iters": 2738583,
+        "newton_iters": 47308,
+        "preconditioner_applies": 2971343,
+        "residual_evaluations": 155589
+      },
+      "endpoint_sha256": "dfc4a4eeae459f32fe2a0ff6d60309abe257eb69205103433c83431020ea77d5",
+      "index": 3,
+      "initial_sha256": "f6c7165c62102be8521d134758ec1bc3d1b2cf24b3bf615576157e2f5636f742",
+      "rejected": 5472,
+      "runner_cpu_model": "AMD EPYC 9V45 96-Core Processor",
+      "runner_isa": [
+        "avx2",
+        "avx512_bf16",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512dq",
+        "avx512f",
+        "avx512vl",
+        "fma"
+      ],
+      "runner_seconds": 1629,
+      "seed": 42,
+      "size": 128,
+      "status": "SUCCESS",
+      "t_end": 100.0,
+      "t_final": 100.0
+    },
+    {
+      "accepted": 990,
+      "arm": "D1",
+      "configuration": "schnakenberg_128_periodic_bdf2_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 5960,
+        "gmres_cycles": 8142,
+        "grown_cycles": 0,
+        "grown_iterations": 0,
+        "jvps": 343418,
+        "lin_iters": 327134,
+        "newton_iters": 8142,
+        "preconditioner_applies": 351560,
+        "residual_evaluations": 24330
+      },
+      "endpoint_sha256": "3e5747d2d5ec696a3e14f1480b61cd1cca4b729c6e5371deafabfc8a18e450e5",
+      "index": 3,
+      "initial_sha256": "f6c7165c62102be8521d134758ec1bc3d1b2cf24b3bf615576157e2f5636f742",
+      "rejected": 441,
+      "runner_cpu_model": "AMD EPYC 9V45 96-Core Processor",
+      "runner_isa": [
+        "avx2",
+        "avx512_bf16",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512dq",
+        "avx512f",
+        "avx512vl",
+        "fma"
+      ],
+      "runner_seconds": 266,
+      "seed": 42,
+      "size": 128,
+      "status": "SUCCESS",
+      "t_end": 100.0,
+      "t_final": 100.0
+    },
+    {
+      "accepted": 990,
+      "arm": "E",
+      "configuration": "schnakenberg_128_periodic_bdf2_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 5960,
+        "gmres_cycles": 8142,
+        "grown_cycles": 6404,
+        "grown_iterations": 185626,
+        "jvps": 343418,
+        "lin_iters": 327134,
+        "newton_iters": 8142,
+        "preconditioner_applies": 351560,
+        "residual_evaluations": 24330
+      },
+      "endpoint_sha256": "3e5747d2d5ec696a3e14f1480b61cd1cca4b729c6e5371deafabfc8a18e450e5",
+      "index": 3,
+      "initial_sha256": "f6c7165c62102be8521d134758ec1bc3d1b2cf24b3bf615576157e2f5636f742",
+      "rejected": 441,
+      "runner_cpu_model": "AMD EPYC 9V45 96-Core Processor",
+      "runner_isa": [
+        "avx2",
+        "avx512_bf16",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512dq",
+        "avx512f",
+        "avx512vl",
+        "fma"
+      ],
+      "runner_seconds": 260,
+      "seed": 42,
+      "size": 128,
+      "status": "SUCCESS",
+      "t_end": 100.0,
+      "t_final": 100.0
+    },
+    {
+      "accepted": 2504,
+      "arm": "D0",
+      "configuration": "gray_scott_64_periodic_cn_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 0,
+        "gmres_cycles": 1897,
+        "grown_cycles": 0,
+        "grown_iterations": 0,
+        "jvps": 12730,
+        "lin_iters": 8936,
+        "newton_iters": 1897,
+        "preconditioner_applies": 14627,
+        "residual_evaluations": 8802
+      },
+      "endpoint_sha256": "98485356f15876373f287e519c403c6b431d4f3b158c111ca3fa24f5d13dec78",
+      "index": 4,
+      "initial_sha256": "78f8344e386137d05c4aa6a26c439ff8bed50aed6a64860ce86b6f2a991661f2",
+      "rejected": 0,
+      "runner_cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "runner_isa": [
+        "amx_tile",
+        "avx2",
+        "avx512_bf16",
+        "avx512_fp16",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512dq",
+        "avx512f",
+        "avx512vl",
+        "fma"
+      ],
+      "runner_seconds": 9,
+      "seed": 42,
+      "size": 64,
+      "status": "SUCCESS",
+      "t_end": 10000.0,
+      "t_final": 10000.0
+    },
+    {
+      "accepted": 2504,
+      "arm": "D1",
+      "configuration": "gray_scott_64_periodic_cn_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 0,
+        "gmres_cycles": 1897,
+        "grown_cycles": 0,
+        "grown_iterations": 0,
+        "jvps": 12730,
+        "lin_iters": 8936,
+        "newton_iters": 1897,
+        "preconditioner_applies": 14627,
+        "residual_evaluations": 8802
+      },
+      "endpoint_sha256": "98485356f15876373f287e519c403c6b431d4f3b158c111ca3fa24f5d13dec78",
+      "index": 4,
+      "initial_sha256": "78f8344e386137d05c4aa6a26c439ff8bed50aed6a64860ce86b6f2a991661f2",
+      "rejected": 0,
+      "runner_cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "runner_isa": [
+        "amx_tile",
+        "avx2",
+        "avx512_bf16",
+        "avx512_fp16",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512dq",
+        "avx512f",
+        "avx512vl",
+        "fma"
+      ],
+      "runner_seconds": 14,
+      "seed": 42,
+      "size": 64,
+      "status": "SUCCESS",
+      "t_end": 10000.0,
+      "t_final": 10000.0
+    },
+    {
+      "accepted": 2504,
+      "arm": "E",
+      "configuration": "gray_scott_64_periodic_cn_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 0,
+        "gmres_cycles": 1897,
+        "grown_cycles": 0,
+        "grown_iterations": 0,
+        "jvps": 12730,
+        "lin_iters": 8936,
+        "newton_iters": 1897,
+        "preconditioner_applies": 14627,
+        "residual_evaluations": 8802
+      },
+      "endpoint_sha256": "98485356f15876373f287e519c403c6b431d4f3b158c111ca3fa24f5d13dec78",
+      "index": 4,
+      "initial_sha256": "78f8344e386137d05c4aa6a26c439ff8bed50aed6a64860ce86b6f2a991661f2",
+      "rejected": 0,
+      "runner_cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "runner_isa": [
+        "amx_tile",
+        "avx2",
+        "avx512_bf16",
+        "avx512_fp16",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512dq",
+        "avx512f",
+        "avx512vl",
+        "fma"
+      ],
+      "runner_seconds": 10,
+      "seed": 42,
+      "size": 64,
+      "status": "SUCCESS",
+      "t_end": 10000.0,
+      "t_final": 10000.0
+    },
+    {
+      "accepted": 6827,
+      "arm": "D0",
+      "configuration": "hopf_64_periodic_cn_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 0,
+        "gmres_cycles": 27305,
+        "grown_cycles": 0,
+        "grown_iterations": 0,
+        "jvps": 167717,
+        "lin_iters": 113107,
+        "newton_iters": 27305,
+        "preconditioner_applies": 195022,
+        "residual_evaluations": 68264
+      },
+      "endpoint_sha256": "b33420586319d3e6bb6eaec6d828fa1923ce3371f459e94cfefab15e9bdf4547",
+      "index": 5,
+      "initial_sha256": "b9ab2d7494309b70baea4af682cf3588338f2b0ae4a6e22d70a60db5e2ef2660",
+      "rejected": 0,
+      "runner_cpu_model": "AMD EPYC 9V45 96-Core Processor",
+      "runner_isa": [
+        "avx2",
+        "avx512_bf16",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512dq",
+        "avx512f",
+        "avx512vl",
+        "fma"
+      ],
+      "runner_seconds": 30,
+      "seed": 42,
+      "size": 64,
+      "status": "SUCCESS",
+      "t_end": 50.0,
+      "t_final": 50.0
+    },
+    {
+      "accepted": 6827,
+      "arm": "D1",
+      "configuration": "hopf_64_periodic_cn_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 0,
+        "gmres_cycles": 27305,
+        "grown_cycles": 0,
+        "grown_iterations": 0,
+        "jvps": 167717,
+        "lin_iters": 113107,
+        "newton_iters": 27305,
+        "preconditioner_applies": 195022,
+        "residual_evaluations": 68264
+      },
+      "endpoint_sha256": "b33420586319d3e6bb6eaec6d828fa1923ce3371f459e94cfefab15e9bdf4547",
+      "index": 5,
+      "initial_sha256": "b9ab2d7494309b70baea4af682cf3588338f2b0ae4a6e22d70a60db5e2ef2660",
+      "rejected": 0,
+      "runner_cpu_model": "AMD EPYC 9V45 96-Core Processor",
+      "runner_isa": [
+        "avx2",
+        "avx512_bf16",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512dq",
+        "avx512f",
+        "avx512vl",
+        "fma"
+      ],
+      "runner_seconds": 43,
+      "seed": 42,
+      "size": 64,
+      "status": "SUCCESS",
+      "t_end": 50.0,
+      "t_final": 50.0
+    },
+    {
+      "accepted": 6827,
+      "arm": "E",
+      "configuration": "hopf_64_periodic_cn_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 0,
+        "gmres_cycles": 27305,
+        "grown_cycles": 0,
+        "grown_iterations": 0,
+        "jvps": 167717,
+        "lin_iters": 113107,
+        "newton_iters": 27305,
+        "preconditioner_applies": 195022,
+        "residual_evaluations": 68264
+      },
+      "endpoint_sha256": "b33420586319d3e6bb6eaec6d828fa1923ce3371f459e94cfefab15e9bdf4547",
+      "index": 5,
+      "initial_sha256": "b9ab2d7494309b70baea4af682cf3588338f2b0ae4a6e22d70a60db5e2ef2660",
+      "rejected": 0,
+      "runner_cpu_model": "AMD EPYC 9V45 96-Core Processor",
+      "runner_isa": [
+        "avx2",
+        "avx512_bf16",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512dq",
+        "avx512f",
+        "avx512vl",
+        "fma"
+      ],
+      "runner_seconds": 31,
+      "seed": 42,
+      "size": 64,
+      "status": "SUCCESS",
+      "t_end": 50.0,
+      "t_final": 50.0
+    },
+    {
+      "accepted": 371,
+      "arm": "D0",
+      "configuration": "turing_64_periodic_cn_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 0,
+        "gmres_cycles": 1539,
+        "grown_cycles": 0,
+        "grown_iterations": 0,
+        "jvps": 17904,
+        "lin_iters": 14911,
+        "newton_iters": 1454,
+        "preconditioner_applies": 19358,
+        "residual_evaluations": 3652
+      },
+      "endpoint_sha256": "f97f227ada30a7880a702a040f6f34f7cf61a12575804a2e907e184ea06afa6d",
+      "index": 6,
+      "initial_sha256": "42c764c65c3b6260ee4988be4a27f78eb7dd8966047d59b64058f36c1a608f21",
+      "rejected": 1,
+      "runner_cpu_model": "AMD EPYC 9V45 96-Core Processor",
+      "runner_isa": [
+        "avx2",
+        "avx512_bf16",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512dq",
+        "avx512f",
+        "avx512vl",
+        "fma"
+      ],
+      "runner_seconds": 9,
+      "seed": 42,
+      "size": 64,
+      "status": "SUCCESS",
+      "t_end": 200.0,
+      "t_final": 200.0
+    },
+    {
+      "accepted": 371,
+      "arm": "D1",
+      "configuration": "turing_64_periodic_cn_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 0,
+        "gmres_cycles": 1454,
+        "grown_cycles": 0,
+        "grown_iterations": 0,
+        "jvps": 17763,
+        "lin_iters": 14855,
+        "newton_iters": 1454,
+        "preconditioner_applies": 19217,
+        "residual_evaluations": 3652
+      },
+      "endpoint_sha256": "f97f227ada30a7880a702a040f6f34f7cf61a12575804a2e907e184ea06afa6d",
+      "index": 6,
+      "initial_sha256": "42c764c65c3b6260ee4988be4a27f78eb7dd8966047d59b64058f36c1a608f21",
+      "rejected": 1,
+      "runner_cpu_model": "AMD EPYC 9V45 96-Core Processor",
+      "runner_isa": [
+        "avx2",
+        "avx512_bf16",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512dq",
+        "avx512f",
+        "avx512vl",
+        "fma"
+      ],
+      "runner_seconds": 12,
+      "seed": 42,
+      "size": 64,
+      "status": "SUCCESS",
+      "t_end": 200.0,
+      "t_final": 200.0
+    },
+    {
+      "accepted": 371,
+      "arm": "E",
+      "configuration": "turing_64_periodic_cn_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 0,
+        "gmres_cycles": 1454,
+        "grown_cycles": 85,
+        "grown_iterations": 124,
+        "jvps": 17763,
+        "lin_iters": 14855,
+        "newton_iters": 1454,
+        "preconditioner_applies": 19217,
+        "residual_evaluations": 3652
+      },
+      "endpoint_sha256": "f97f227ada30a7880a702a040f6f34f7cf61a12575804a2e907e184ea06afa6d",
+      "index": 6,
+      "initial_sha256": "42c764c65c3b6260ee4988be4a27f78eb7dd8966047d59b64058f36c1a608f21",
+      "rejected": 1,
+      "runner_cpu_model": "AMD EPYC 9V45 96-Core Processor",
+      "runner_isa": [
+        "avx2",
+        "avx512_bf16",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512dq",
+        "avx512f",
+        "avx512vl",
+        "fma"
+      ],
+      "runner_seconds": 10,
+      "seed": 42,
+      "size": 64,
+      "status": "SUCCESS",
+      "t_end": 200.0,
+      "t_final": 200.0
+    },
+    {
+      "accepted": 2888,
+      "arm": "D0",
+      "configuration": "gray_scott_128_periodic_cn_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 0,
+        "gmres_cycles": 10989,
+        "grown_cycles": 0,
+        "grown_iterations": 0,
+        "jvps": 104376,
+        "lin_iters": 82398,
+        "newton_iters": 10989,
+        "preconditioner_applies": 115365,
+        "residual_evaluations": 27754
+      },
+      "endpoint_sha256": "6da133bd5f24f7145924fc1d37d334c70b0b3fa07710ea85cba7eb66f4d5a40f",
+      "index": 7,
+      "initial_sha256": "5b4b447c88ad5a2f5c01f6d53e2661ce06710adedca21ccc772517908efffcd8",
+      "rejected": 0,
+      "runner_cpu_model": "AMD EPYC 9V74 80-Core Processor",
+      "runner_isa": [
+        "avx2",
+        "avx512_bf16",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512dq",
+        "avx512f",
+        "avx512vl",
+        "fma"
+      ],
+      "runner_seconds": 83,
+      "seed": 42,
+      "size": 128,
+      "status": "SUCCESS",
+      "t_end": 10000.0,
+      "t_final": 10000.0
+    },
+    {
+      "accepted": 2888,
+      "arm": "D1",
+      "configuration": "gray_scott_128_periodic_cn_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 0,
+        "gmres_cycles": 10989,
+        "grown_cycles": 0,
+        "grown_iterations": 0,
+        "jvps": 104376,
+        "lin_iters": 82398,
+        "newton_iters": 10989,
+        "preconditioner_applies": 115365,
+        "residual_evaluations": 27754
+      },
+      "endpoint_sha256": "6da133bd5f24f7145924fc1d37d334c70b0b3fa07710ea85cba7eb66f4d5a40f",
+      "index": 7,
+      "initial_sha256": "5b4b447c88ad5a2f5c01f6d53e2661ce06710adedca21ccc772517908efffcd8",
+      "rejected": 0,
+      "runner_cpu_model": "AMD EPYC 9V74 80-Core Processor",
+      "runner_isa": [
+        "avx2",
+        "avx512_bf16",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512dq",
+        "avx512f",
+        "avx512vl",
+        "fma"
+      ],
+      "runner_seconds": 101,
+      "seed": 42,
+      "size": 128,
+      "status": "SUCCESS",
+      "t_end": 10000.0,
+      "t_final": 10000.0
+    },
+    {
+      "accepted": 2888,
+      "arm": "E",
+      "configuration": "gray_scott_128_periodic_cn_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 0,
+        "gmres_cycles": 10989,
+        "grown_cycles": 0,
+        "grown_iterations": 0,
+        "jvps": 104376,
+        "lin_iters": 82398,
+        "newton_iters": 10989,
+        "preconditioner_applies": 115365,
+        "residual_evaluations": 27754
+      },
+      "endpoint_sha256": "6da133bd5f24f7145924fc1d37d334c70b0b3fa07710ea85cba7eb66f4d5a40f",
+      "index": 7,
+      "initial_sha256": "5b4b447c88ad5a2f5c01f6d53e2661ce06710adedca21ccc772517908efffcd8",
+      "rejected": 0,
+      "runner_cpu_model": "AMD EPYC 9V74 80-Core Processor",
+      "runner_isa": [
+        "avx2",
+        "avx512_bf16",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512dq",
+        "avx512f",
+        "avx512vl",
+        "fma"
+      ],
+      "runner_seconds": 85,
+      "seed": 42,
+      "size": 128,
+      "status": "SUCCESS",
+      "t_end": 10000.0,
+      "t_final": 10000.0
+    },
+    {
+      "accepted": 6571,
+      "arm": "D0",
+      "configuration": "hopf_128_periodic_cn_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 0,
+        "gmres_cycles": 26293,
+        "grown_cycles": 0,
+        "grown_iterations": 0,
+        "jvps": 159143,
+        "lin_iters": 106557,
+        "newton_iters": 26293,
+        "preconditioner_applies": 185436,
+        "residual_evaluations": 65734
+      },
+      "endpoint_sha256": "895e00180b15f0706fabd1fde65b419821cd3acc6b6449eb08d7147d444d7166",
+      "index": 8,
+      "initial_sha256": "cc4d6f1fc99714714d10e39089a3998c1378ebc788b84abf4fd12213c304d448",
+      "rejected": 3,
+      "runner_cpu_model": "AMD EPYC 9V74 80-Core Processor",
+      "runner_isa": [
+        "avx2",
+        "avx512_bf16",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512dq",
+        "avx512f",
+        "avx512vl",
+        "fma"
+      ],
+      "runner_seconds": 128,
+      "seed": 42,
+      "size": 128,
+      "status": "SUCCESS",
+      "t_end": 50.0,
+      "t_final": 50.0
+    },
+    {
+      "accepted": 6571,
+      "arm": "D1",
+      "configuration": "hopf_128_periodic_cn_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 0,
+        "gmres_cycles": 26293,
+        "grown_cycles": 0,
+        "grown_iterations": 0,
+        "jvps": 159143,
+        "lin_iters": 106557,
+        "newton_iters": 26293,
+        "preconditioner_applies": 185436,
+        "residual_evaluations": 65734
+      },
+      "endpoint_sha256": "895e00180b15f0706fabd1fde65b419821cd3acc6b6449eb08d7147d444d7166",
+      "index": 8,
+      "initial_sha256": "cc4d6f1fc99714714d10e39089a3998c1378ebc788b84abf4fd12213c304d448",
+      "rejected": 3,
+      "runner_cpu_model": "AMD EPYC 9V74 80-Core Processor",
+      "runner_isa": [
+        "avx2",
+        "avx512_bf16",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512dq",
+        "avx512f",
+        "avx512vl",
+        "fma"
+      ],
+      "runner_seconds": 163,
+      "seed": 42,
+      "size": 128,
+      "status": "SUCCESS",
+      "t_end": 50.0,
+      "t_final": 50.0
+    },
+    {
+      "accepted": 6571,
+      "arm": "E",
+      "configuration": "hopf_128_periodic_cn_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 0,
+        "gmres_cycles": 26293,
+        "grown_cycles": 0,
+        "grown_iterations": 0,
+        "jvps": 159143,
+        "lin_iters": 106557,
+        "newton_iters": 26293,
+        "preconditioner_applies": 185436,
+        "residual_evaluations": 65734
+      },
+      "endpoint_sha256": "895e00180b15f0706fabd1fde65b419821cd3acc6b6449eb08d7147d444d7166",
+      "index": 8,
+      "initial_sha256": "cc4d6f1fc99714714d10e39089a3998c1378ebc788b84abf4fd12213c304d448",
+      "rejected": 3,
+      "runner_cpu_model": "AMD EPYC 9V74 80-Core Processor",
+      "runner_isa": [
+        "avx2",
+        "avx512_bf16",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512dq",
+        "avx512f",
+        "avx512vl",
+        "fma"
+      ],
+      "runner_seconds": 128,
+      "seed": 42,
+      "size": 128,
+      "status": "SUCCESS",
+      "t_end": 50.0,
+      "t_final": 50.0
+    },
+    {
+      "accepted": 336,
+      "arm": "D0",
+      "configuration": "turing_128_periodic_cn_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 0,
+        "gmres_cycles": 1375,
+        "grown_cycles": 0,
+        "grown_iterations": 0,
+        "jvps": 16244,
+        "lin_iters": 13568,
+        "newton_iters": 1301,
+        "preconditioner_applies": 17545,
+        "residual_evaluations": 3278
+      },
+      "endpoint_sha256": "fab5e392515694b2f779a8bee4c905d64f45d7f2a8243ed535a63482be79b38c",
+      "index": 9,
+      "initial_sha256": "f029406b0c97466fb685bc5795b71d307c355c710acfd7fa4a98063ecfa6a517",
+      "rejected": 2,
+      "runner_cpu_model": "Intel(R) Xeon(R) 6973P-C",
+      "runner_isa": [
+        "amx_tile",
+        "avx2",
+        "avx512_bf16",
+        "avx512_fp16",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512dq",
+        "avx512f",
+        "avx512vl",
+        "fma"
+      ],
+      "runner_seconds": 25,
+      "seed": 42,
+      "size": 128,
+      "status": "SUCCESS",
+      "t_end": 200.0,
+      "t_final": 200.0
+    },
+    {
+      "accepted": 336,
+      "arm": "D1",
+      "configuration": "turing_128_periodic_cn_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 0,
+        "gmres_cycles": 1301,
+        "grown_cycles": 0,
+        "grown_iterations": 0,
+        "jvps": 16120,
+        "lin_iters": 13518,
+        "newton_iters": 1301,
+        "preconditioner_applies": 17421,
+        "residual_evaluations": 3278
+      },
+      "endpoint_sha256": "fab5e392515694b2f779a8bee4c905d64f45d7f2a8243ed535a63482be79b38c",
+      "index": 9,
+      "initial_sha256": "f029406b0c97466fb685bc5795b71d307c355c710acfd7fa4a98063ecfa6a517",
+      "rejected": 2,
+      "runner_cpu_model": "Intel(R) Xeon(R) 6973P-C",
+      "runner_isa": [
+        "amx_tile",
+        "avx2",
+        "avx512_bf16",
+        "avx512_fp16",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512dq",
+        "avx512f",
+        "avx512vl",
+        "fma"
+      ],
+      "runner_seconds": 33,
+      "seed": 42,
+      "size": 128,
+      "status": "SUCCESS",
+      "t_end": 200.0,
+      "t_final": 200.0
+    },
+    {
+      "accepted": 336,
+      "arm": "E",
+      "configuration": "turing_128_periodic_cn_0.0001_D1",
+      "counts": {
+        "exhausted_corrections": 0,
+        "gmres_cycles": 1301,
+        "grown_cycles": 74,
+        "grown_iterations": 74,
+        "jvps": 16120,
+        "lin_iters": 13518,
+        "newton_iters": 1301,
+        "preconditioner_applies": 17421,
+        "residual_evaluations": 3278
+      },
+      "endpoint_sha256": "fab5e392515694b2f779a8bee4c905d64f45d7f2a8243ed535a63482be79b38c",
+      "index": 9,
+      "initial_sha256": "f029406b0c97466fb685bc5795b71d307c355c710acfd7fa4a98063ecfa6a517",
+      "rejected": 2,
+      "runner_cpu_model": "Intel(R) Xeon(R) 6973P-C",
+      "runner_isa": [
+        "amx_tile",
+        "avx2",
+        "avx512_bf16",
+        "avx512_fp16",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512dq",
+        "avx512f",
+        "avx512vl",
+        "fma"
+      ],
+      "runner_seconds": 26,
+      "seed": 42,
+      "size": 128,
+      "status": "SUCCESS",
+      "t_end": 200.0,
+      "t_final": 200.0
+    }
+  ],
+  "rehearsal": false,
+  "schema": 1,
+  "source_commit": "2881cddf81e7af397d030dd947875a01a4a12a60",
+  "workflow_run": "https://github.com/GVourvachakis/moljax/actions/runs/50963390977"
+}
