@@ -500,6 +500,7 @@ class _CachedSigmaEstimator:
         self.seed = seed
         self.maximum_evaluations = maximum_evaluations
         self.cache: dict[tuple[float, float], MatrixFreeSigmaMinResult] = {}
+        self.computed_results: list[MatrixFreeSigmaMinResult] = []
 
     def path_value(self, result: MatrixFreeSigmaMinResult) -> float:
         if result.solver == "exact_eigenvalue":
@@ -545,15 +546,16 @@ class _CachedSigmaEstimator:
         key = self._key(point)
         if key in self.cache and (not refine_with_propack or self.cache[key].solver == "propack"):
             return self.cache[key]
-        evaluated = sum(result.solver != "exact_eigenvalue" for result in self.cache.values())
-        if evaluated >= self.maximum_evaluations:
+        if len(self.computed_results) >= self.maximum_evaluations:
             return None
+        # The cache, rather than the work record, determines the seeded start.
+        cached_evaluations = sum(result.solver != "exact_eigenvalue" for result in self.cache.values())
         result = estimate_sigma_min_matrix_free(
             self.operator,
             point,
             arnoldi_steps=self.arnoldi_steps,
             operator_norm_scale=self.operator_norm_scale,
-            seed=self.seed + evaluated,
+            seed=self.seed + cached_evaluations,
             refine_with_propack=refine_with_propack,
             propack_operator_budget=propack_operator_budget,
         )
@@ -564,12 +566,9 @@ class _CachedSigmaEstimator:
                 self.operator.n,
                 result.point,
             )
+        self.computed_results.append(result)
         self.cache[key] = result
         return result
-
-    @property
-    def computed_results(self) -> list[MatrixFreeSigmaMinResult]:
-        return [result for result in self.cache.values() if result.solver != "exact_eigenvalue"]
 
 
 def _path_below_level(

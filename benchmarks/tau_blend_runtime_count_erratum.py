@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Derive corrected PME runtime counts without replacing archived measurements.
 
-From the repository root, run `python -m benchmarks.tau_blend_runtime_count_erratum`.
+From the repository root, run `python -m benchmarks.tau_blend_runtime_count_erratum`
+to print JSON on standard output. Pass `--output PATH` to write a file explicitly.
 Add `--replay` to validate the counts with the current estimator and record its
 environment. The replay uses the archived norm scale and skips GMRES timing.
 """
@@ -194,7 +195,10 @@ def _replay(archive: dict[str, Any], corrections: dict[str, Any], host: str | No
             "ritz_arnoldi_steps": ritz["ritz_arnoldi_steps"],
             "ritz_operator_applications": ritz["corrected_ritz_operator_applications"],
         })
-        print(f"Record {index}, m={m}, method={method}: both paths and the Ritz prepass agree.", flush=True)
+        print(
+            f"Record {index}, m={m}, method={method}: both paths and the Ritz prepass agree.",
+            file=sys.stderr, flush=True,
+        )
 
     versions = package_versions()
     return {
@@ -211,11 +215,13 @@ def _replay(archive: dict[str, Any], corrections: dict[str, Any], host: str | No
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path, default=ARCHIVE)
-    parser.add_argument("--output", type=Path, default=OUTPUT)
+    parser.add_argument("--output", type=Path, help="Write JSON to PATH instead of standard output.")
     parser.add_argument("--replay", action="store_true", help="Verify with a count-only replay.")
     parser.add_argument("--host", help="Host label to record with the replay.")
     args = parser.parse_args()
-    if args.output.resolve() in (ARCHIVE.resolve(), ORIGIN_AUDIT.resolve(), args.archive.resolve()):
+    if args.output is not None and args.output.resolve() in (
+        ARCHIVE.resolve(), ORIGIN_AUDIT.resolve(), args.archive.resolve()
+    ):
         parser.error("--output must differ from the input archives")
 
     corrections = derive(args.archive)
@@ -224,7 +230,11 @@ def main() -> None:
         corrections["replay"] = _replay(archive, corrections, args.host)
         _verified_json(args.archive, ARCHIVE_SHA256)
         corrections["replay"]["archive_sha256_verified_after_replay"] = True
-    args.output.write_text(json.dumps(corrections, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    document = json.dumps(corrections, indent=2, sort_keys=True) + "\n"
+    if args.output is None:
+        sys.stdout.write(document)
+    else:
+        args.output.write_text(document, encoding="utf-8")
 
 
 if __name__ == "__main__":

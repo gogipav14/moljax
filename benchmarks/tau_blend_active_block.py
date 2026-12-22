@@ -27,8 +27,6 @@ if str(REPOSITORY) not in sys.path:
 
 from benchmarks.tau_blend_benchmark_support import (
     benchmark_provenance,
-    git_head,
-    sha256_file,
     write_json,
 )
 from benchmarks.tau_blend_mask_analysis import (
@@ -361,7 +359,15 @@ def refresh_case_protocol(row: dict[str, Any]) -> dict[str, Any]:
     return row
 
 
-def refresh_case_grid(row: dict[str, Any], grid: int) -> dict[str, Any]:
+def _checkpoint_provenance(wall: float, startup: dict[str, Any] | None) -> dict[str, Any]:
+    if startup is None:
+        return benchmark_provenance(__file__, wall)
+    return {**startup, "wall_seconds": wall}
+
+
+def refresh_case_grid(
+    row: dict[str, Any], grid: int, *, startup: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Re-evaluate one existing ladder grid with the study's full degree set."""
     state = _state(int(row["nx"]), int(row["m"]))
     preconditioner, mask, _ = _preconditioner(state, str(row["method"]))
@@ -388,7 +394,7 @@ def refresh_case_grid(row: dict[str, Any], grid: int) -> dict[str, Any]:
     ladder[index]["recomputation"] = {
         "status": "recomputed",
         "utc_date": datetime.now(timezone.utc).date().isoformat(),
-        **benchmark_provenance(__file__, wall),
+        **_checkpoint_provenance(wall, startup),
     }
     if ladder[index]["certified"]:
         del ladder[index + 1 :]
@@ -404,7 +410,9 @@ def refresh_case_grid(row: dict[str, Any], grid: int) -> dict[str, Any]:
     return row
 
 
-def refresh_full_grid(row: dict[str, Any]) -> dict[str, Any]:
+def refresh_full_grid(
+    row: dict[str, Any], *, startup: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Re-evaluate the selected full-operator grid with all study degrees."""
     nx = int(row["nx"])
     state = _state(nx, 2)
@@ -427,7 +435,7 @@ def refresh_full_grid(row: dict[str, Any]) -> dict[str, Any]:
     ladder[index]["recomputation"] = {
         "status": "recomputed",
         "utc_date": datetime.now(timezone.utc).date().isoformat(),
-        **benchmark_provenance(__file__, wall),
+        **_checkpoint_provenance(wall, startup),
     }
     del ladder[index + 1 :]
     return row
@@ -574,6 +582,7 @@ def main() -> None:
     )
     args = parser.parse_args()
     started = perf_counter()
+    startup = benchmark_provenance(__file__, 0.0)
     selected = [
         (nx, m, method)
         for nx in args.nx
@@ -639,15 +648,13 @@ def main() -> None:
     if resuming:
         recorded_provenance = previous.get("provenance", {})
         recorded_head = recorded_provenance.get("git_commit")
-        current_head = git_head()
+        current_head = startup["git_commit"]
         if recorded_head != current_head:
             raise ValueError(
                 f"checkpoint repository head {recorded_head!r} differs from current {current_head!r}"
             )
-        for field, current in (
-            ("script_sha256", sha256_file(__file__)),
-            ("backend", jax.default_backend()),
-        ):
+        for field in ("script_sha256", "backend"):
+            current = startup[field]
             recorded = recorded_provenance.get(field)
             if recorded != current:
                 raise ValueError(f"checkpoint {field} {recorded!r} differs from current {current!r}")
@@ -664,7 +671,7 @@ def main() -> None:
             **previous,
             "schema": "tau_blend_active_block_v1",
             "configuration": configuration,
-            "provenance": benchmark_provenance(__file__, perf_counter() - started),
+            "provenance": _checkpoint_provenance(perf_counter() - started, startup),
             **current_fields,
         }
         if resumed_from is not None:
@@ -687,7 +694,7 @@ def main() -> None:
         selected["recomputation"] = {
             "status": "recomputed",
             "utc_date": datetime.now(timezone.utc).date().isoformat(),
-            **benchmark_provenance(__file__, selected["wall_seconds"]),
+            **_checkpoint_provenance(selected["wall_seconds"], startup),
             "host": "second host",
         }
         previous["certificate_recomputation"]["recomputed_ladder_entries"] += 1
@@ -733,7 +740,7 @@ def main() -> None:
             index = next(
                 i for i, row in enumerate(rows) if (row["nx"], row["m"], row["method"]) == case
             )
-            rows[index] = refresh_case_grid(rows[index], args.refresh_grid)
+            rows[index] = refresh_case_grid(rows[index], args.refresh_grid, startup=startup)
             checkpoint()
         if (
             not args.skip_full
@@ -745,7 +752,7 @@ def main() -> None:
                     entry["certified"] and entry["grid"] == args.refresh_grid
                     for entry in row["certificate_ladder"]
                 ):
-                    full[index] = refresh_full_grid(row)
+                    full[index] = refresh_full_grid(row, startup=startup)
                     checkpoint()
         return
 

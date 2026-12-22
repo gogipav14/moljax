@@ -151,7 +151,7 @@ def _arnoldi_with_matvec_count(
 
     def counted_matvec(vector: jax.Array, batch_size: int = 1) -> jax.Array:
         nonlocal applications
-        applications += batch_size
+        applications += int(batch_size)
         return matvec(vector)
 
     if k < 1:
