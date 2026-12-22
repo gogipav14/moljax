@@ -1,9 +1,6 @@
-# GMRES basis growth on a GPU: pre-registered protocol (v1.1)
+# GMRES basis growth on a GPU: pre-registered protocol (v1.2)
 
-**Status.** Version 1.1, 19 Dec 2026. Nothing is sealed yet.
-- The script seals its predictions on the device, before the first timed trajectory.
-- Until then, every change is listed in the change log with its reason.
-- Items marked **[open]** carry a default that holds unless Pavlov chooses otherwise. The last section lists them.
+**Status.** Version 1.2, 22 Dec 2026. Nothing is sealed yet. The script seals its predictions on the device, before the first timed trajectory. Pavlov's review of v1.1 (20 Dec) and his email of 22 Dec are adopted; the change log lists each change.
 
 ## Questions
 1. **Basis cost per iteration on a GPU.**
@@ -14,8 +11,8 @@
    - the controls at the default cost; and
    - Schnakenberg at the cost of running without restart?
 
-   On one CPU host, E's trajectories are bitwise D1's (Table A). If that holds on the GPU, HG2 compares the two solvers on identical work.
-3. **Schnakenberg's restart-50 gain on a GPU.** Do fewer JVPs (0.13–0.29 of the default in Table A) still mean less wall time on a GPU?
+   On a shared CPU runner per configuration, E's endpoint hashes and shared work counters match D1's (Table A). If that holds on the GPU, HG2 compares the two solvers on identical work.
+3. **Schnakenberg's restart-50 gain on a GPU.** Do fewer JVPs (0.117–0.292 of the default in Table A) still mean less wall time on a GPU?
 4. **Descriptive.**
    - Do the GPU counts reproduce the CPU counts?
    - Are E's counts equal to D1's on the GPU, as on one CPU host?
@@ -29,47 +26,47 @@ Counts settle the CPU findings; this study does not re-test them. GPU times are 
 
 | Index | Configuration | D0 accepted / rejected | D1 accepted / rejected | E accepted / rejected | JVPs D1 / D0 | E grown cycles |
 | ---: | --- | --- | --- | --- | ---: | ---: |
-| 0 | Schnakenberg 64² CN | 6,117 / 5,981 | 1,522 / 1,011 | 1,522 / 1,011 | 0.294 | 22,803 |
-| 1 | Schnakenberg 64² BDF2 | 7,814 / 7,807 | 1,454 / 918 | 1,454 / 918 | 0.148 | 11,370 |
-| 2 | Schnakenberg 128² CN | 5,851 / 5,727 | 1,183 / 667 | 1,183 / 667 | 0.168 | 15,366 |
-| 3 | Schnakenberg 128² BDF2 | 5,017 / 4,822 | 990 / 441 | 990 / 441 | 0.132 | 6,384 |
+| 0 | Schnakenberg 64² CN | 5,536 / 5,354 | 1,525 / 1,019 | 1,525 / 1,019 | 0.292 | 22,733 |
+| 1 | Schnakenberg 64² BDF2 | 8,126 / 8,143 | 1,508 / 975 | 1,508 / 975 | 0.151 | 12,005 |
+| 2 | Schnakenberg 128² CN | 5,580 / 5,434 | 1,010 / 467 | 1,010 / 467 | 0.150 | 11,597 |
+| 3 | Schnakenberg 128² BDF2 | 5,620 / 5,472 | 990 / 441 | 990 / 441 | 0.117 | 6,404 |
 | 4 | Gray–Scott 64² CN | 2,504 / 0 | 2,504 / 0 | 2,504 / 0 | 1.000 | 0 |
-| 5 | Hopf 64² CN | 7,303 / 0 | 7,303 / 0 | 7,303 / 0 | 1.000 | 0 |
-| 6 | Turing 64² CN | 360 / 1 | 360 / 1 | 360 / 1 | 0.991 | 85 |
+| 5 | Hopf 64² CN | 6,827 / 0 | 6,827 / 0 | 6,827 / 0 | 1.000 | 0 |
+| 6 | Turing 64² CN | 371 / 1 | 371 / 1 | 371 / 1 | 0.992 | 85 |
 | 7 | Gray–Scott 128² CN | 2,888 / 0 | 2,888 / 0 | 2,888 / 0 | 1.000 | 0 |
-| 8 | Hopf 128² CN | 5,771 / 1 | 5,771 / 1 | 5,771 / 1 | 1.000 | 0 |
-| 9 | Turing 128² CN | 358 / 2 | 358 / 2 | 358 / 2 | 0.994 | 69 |
+| 8 | Hopf 128² CN | 6,571 / 3 | 6,571 / 3 | 6,571 / 3 | 1.000 | 0 |
+| 9 | Turing 128² CN | 336 / 2 | 336 / 2 | 336 / 2 | 0.992 | 74 |
 
-Source: `benchmarks/results/gmres_basis_growth_gpu/cpu_seed42_counts_same_runner.json`, `/records`.
-- **Where it ran.** Hosted run 50418764674, one runner per configuration.
-- **Stack:** Python 3.12.3, JAX and jaxlib 0.12.1, NumPy 2.5.5, SciPy 1.18.1.
+Source: `benchmarks/results/gmres_basis_growth_gpu/cpu_seed42_counts_same_runner_v1_3_2.json`, `/records`.
+- **Where it ran.** Hosted run 50963390977 at moljax 1.3.2 (fcdc38c), one runner per configuration.
+- **Stack:** Python 3.12.3, JAX and jaxlib 0.11.2, NumPy 2.5.3, SciPy 1.18.1.
 - **E against D1.** At every index, E's endpoint, accepted and rejected steps and every shared work counter equal D1's. E differs only in its growth counters.
 - **E against D0.** Where E grew no cycle (indices 4, 5, 7 and 8), E equals D0 in every counter and the endpoint, and so does D1.
 - **So on one CPU host,** the arms differ only where the algorithm differs, at a restart.
-- **Exhausted corrections.** Under D1, the share of Newton corrections that end at the 50-iteration budget without meeting the GMRES tolerance is 91% (index 0), 83%, 87% and 73% (index 3).
-- **Runner seconds** are descriptive only: one run per arm, in the fixed order D1, E, D0, with compile time included. On Schnakenberg, E / D1 is 0.73–0.93 on identical work.
+- **Exhausted corrections.** Under D1, the share of Newton corrections that end at the 50-iteration budget without meeting the GMRES tolerance is 91% (index 0), 84%, 83% and 73% (index 3).
+- **Runner seconds** are descriptive only: one run per arm, in the fixed order D1, E, D0, with compile time included. On Schnakenberg, E / D1 is 0.72–0.98 on identical counted work.
 
-**Table A2. Rounding branches at seed 42.** The distinct accepted / rejected outcomes recorded so far. The CN rows draw on all the sources below; the BDF2 rows on the two hosted counts files only. The sources:
+**Table A2. Rounding branches at seed 42.** The distinct accepted / rejected outcomes recorded so far. The CN rows draw on all the sources below; the BDF2 rows on the three hosted counts files only. The sources:
 - Stage B and Stage E (`pc_m3_stage_b.json`, `pc_m3_stage_e.json` on `experiment/schnakenberg-nk`);
 - the per-arm hosted run 50343945820 (`cpu_seed42_counts.json`; JAX 0.11.2, one runner per arm);
-- Table A;
+- the v1.1 same-runner hosted run 50418764674 (`cpu_seed42_counts_same_runner.json`) and the v1.3.2 recount in Table A;
 - the laptop base check (`laptop_base_check_jax0.11.2.json`, `laptop_base_check_jax0.12.1.json`).
 
 | Configuration | Arm | Outcomes (accepted / rejected) | Attempts, max / min |
 | --- | --- | --- | ---: |
-| Schnakenberg 64² CN | D1 and E | 1,462 / 945; 1,522 / 1,011; 1,576 / 1,074; 1,715 / 1,227; 1,745 / 1,261 | 1.249 |
-| Schnakenberg 64² CN | D0 | 6,117 / 5,981; 6,293 / 6,171; 6,360 / 6,244 | 1.042 |
-| Schnakenberg 128² CN | D1 and E | 1,027 / 487; 1,028 / 488; 1,183 / 667; 1,196 / 681 | 1.240 |
-| Schnakenberg 128² CN | D0 | 5,851 / 5,727; 7,129 / 7,106 | 1.229 |
-| Schnakenberg 64² BDF2 | D1 and E | 1,454 / 918; 1,552 / 1,024 | 1.086 |
-| Schnakenberg 64² BDF2 | D0 | 7,579 / 7,554; 7,814 / 7,807 | 1.032 |
+| Schnakenberg 64² CN | D1 and E | 1,462 / 945; 1,522 / 1,011; 1,525 / 1,019; 1,576 / 1,074; 1,715 / 1,227; 1,745 / 1,261 | 1.249 |
+| Schnakenberg 64² CN | D0 | 5,536 / 5,354; 6,117 / 5,981; 6,293 / 6,171; 6,360 / 6,244 | 1.157 |
+| Schnakenberg 128² CN | D1 and E | 1,010 / 467; 1,027 / 487; 1,028 / 488; 1,183 / 667; 1,196 / 681 | 1.271 |
+| Schnakenberg 128² CN | D0 | 5,580 / 5,434; 5,851 / 5,727; 7,129 / 7,106 | 1.292 |
+| Schnakenberg 64² BDF2 | D1 and E | 1,454 / 918; 1,508 / 975; 1,552 / 1,024 | 1.086 |
+| Schnakenberg 64² BDF2 | D0 | 7,579 / 7,554; 7,814 / 7,807; 8,126 / 8,143 | 1.075 |
 | Schnakenberg 128² BDF2 | D1 and E | 986 / 436; 987 / 437; 990 / 441 | 1.006 |
-| Schnakenberg 128² BDF2 | D0 | 4,931 / 4,729; 5,017 / 4,822 | 1.019 |
+| Schnakenberg 128² BDF2 | D0 | 4,931 / 4,729; 5,017 / 4,822; 5,620 / 5,472 | 1.148 |
 
 - **The package stack moves the branch.** On the laptop CPU (AMD Ryzen 7 5800H), index 0 D1 gives 1,462 / 945 with JAX 0.11.2 and 1,745 / 1,261 with JAX 0.12.1, from the same initial state.
-- **The host moves it too.** On the same 0.12.1 stack, Table A's runner gives 1,522 / 1,011.
+- **The host moves it too.** On the same 0.12.1 stack, the v1.1 same-runner count gives 1,522 / 1,011.
 - **E's outcome of 1,715 / 1,227** came from the Stage E implementation of E, which differed from D1 at rounding level on the laptop.
-- **The controls are stable.** Their counts in Table A equal the per-arm run's, on another stack and other hosts. That includes Hopf and Turing, whose initial states differ between the two stacks.
+- **The v1.1 controls were stable.** Their counts in the v1.1 same-runner file equal the per-arm run's, on another stack and other hosts, including Hopf and Turing with different initial states. In the v1.3.2 recount, the Gray–Scott counts are unchanged and the four Brusselator configurations have different initial digests and accepted or rejected counts.
 
 **Table B. Laptop CPU wall-time ratios** (medians of 5 runs; Schnakenberg medians of 3 runs, BDF2 1 run).
 
@@ -108,23 +105,13 @@ All three arms are built through the same substitution path, so they differ only
   - Gray–Scott (Du 2e-5, Dv 1e-5, F 0.035, k 0.065, L 2.5, t_end 10000), Hopf (a 1.0, b 3.4) and Turing (a 1.0, b 1.8);
   - the Brusselator regimes come from `moljax.experimental.brusselator_conditioning`;
   - at 64² and 128².
-  - **[open]** 128² for the controls is new. The default keeps it: in the Table A run, each 128² control arm took 19–102 runner seconds.
+  - 128² for the controls is kept (Pavlov, 20 Dec): each arm takes less than two minutes.
 - **Shared settings:**
   - FFT diffusion preconditioner;
   - PIDParams with atol = rtol·0.01, and dt_max 5.0 for Gray–Scott, 1.0 otherwise;
   - dt0 = 0.01.
 
-**Realizations** **[open: proposed to Pavlov]:**
-- **Definition.** A realization is one seed of the initial perturbation, with the same seed in all three arms. Seeds 42, 43, 44, 45, 46 (K = 5).
-- **How each system draws its perturbation:**
-  - Schnakenberg: steady state + 0.01·randn from `np.random.RandomState(seed)`;
-  - Gray–Scott: its random initial fields from the same generator;
-  - Hopf and Turing: `_initial_state(model, regime, 0.01, seed)`, which draws with `jax.random`.
-- **The Brusselator draw depends on the package stack.** At seed 42, all four Hopf and Turing initial digests differ between the JAX 0.11.2 stack (NumPy 2.5.4) and the JAX 0.12.1 stack (NumPy 2.5.5). Within one stack they are identical on every CPU model recorded. The NumPy draws match on both stacks.
-- **So, for Hopf and Turing,** a realization is (seed, package stack). All arms of one run share it. The run records every initial digest.
-- **The alternative,** a NumPy-drawn Brusselator perturbation that does not depend on the stack, is Pavlov's choice. It would replace this paragraph and the Table A counts for those four configurations.
-- **Seed 42** gives the initial states of Table A.
-- **GPU reruns** of one seed are expected to be bitwise identical, so they measure timing noise only, never realization spread.
+**Realizations.** A realization is one seed of the initial perturbation, with the same seed in all three arms: seeds 42, 43, 44, 45 and 46 (K = 5). Every system draws its perturbation from `np.random.RandomState(seed)`: Schnakenberg (steady state + 0.01·randn), Gray–Scott (its random initial fields) and Hopf and Turing (`_initial_state`'s formula and amplitude, with the draw from NumPy instead of `jax.random`, at Pavlov's choice). NumPy keeps the `RandomState` stream fixed across versions (NEP 19), so a realization does not depend on the package stack. The run records every initial digest. Seed 42 gives the initial states of Table A. GPU reruns of one seed are expected to be bitwise identical, so they measure timing noise only, never realization spread.
 
 ## Records
 | Tier | Configurations | Arms | Seeds | Runs per seed |
@@ -136,8 +123,9 @@ All three arms are built through the same substitution path, so they differ only
 
 ## Measurements
 **Microbenchmarks.** Paper style: warm-up, `block_until_ready`, median ± IQR over 100 runs. One Newton system per problem and size is built in-process at seed 42: the first CN correction from the initial state at h = dt0.
-- **c₂₀(N), c₅₀(N):** one core cycle forced to its full length with tolerance 0 (20 and 50 iterations), divided by the iterations run.
-- **c_E,first(N), c_E,grown(N):** solver E forced through a 20-iteration first segment and then grown to 50. The copy is included in the grown price.
+- **c₂₀(N), c₅₀(N):** one core cycle forced to its full length with tolerance 0 (20 and 50 iterations).
+- **c_E,first(N), c_E,grown(N):** solver E forced through a 20-iteration first segment and then grown to 50. The copy into the larger basis is included in the grown price.
+- **The same content in every price:** the Arnoldi iterations, the triangular solve and the solution update, divided by the iterations run (Pavlov's review).
 - **c_res(N):** one Newton residual evaluation.
 - The microbenchmarks run once before the trajectories, and once after them as a drift check (descriptive).
 
@@ -155,7 +143,7 @@ The script writes `predictions.json` and records its SHA-256 and UTC time. A res
 
 **Model.** T_pred = Krylov iterations × per-iteration price + residual evaluations × c_res(N).
 - **Per-iteration price:** c₂₀ for D0, c₅₀ for D1, and c_E,first or c_E,grown for E's first-segment or grown iterations.
-- **Where the counts come from.** Table A's file, `cpu_seed42_counts_same_runner.json`, hashed in the provenance.
+- **Where the counts come from.** Table A's file, `cpu_seed42_counts_same_runner_v1_3_2.json`, hashed in the provenance.
   - The script refuses any counts file whose layout is not same-runner, outside a rehearsal.
   - E's counts equal D1's there, so the sealed E / D1 prediction is a pure price ratio.
 - **What the model omits:** controller, history and loop overheads.
@@ -173,7 +161,7 @@ The script writes `predictions.json` and records its SHA-256 and UTC time. A res
 ## Gates
 - **G-env:**
   - a GPU backend with x64 enabled;
-  - the SHA-256 of `moljax/core/newton_krylov.py` and `moljax/core/stepping.py` equal to the values pinned at the branch's base, bb07377.
+  - the SHA-256 of `moljax/core/newton_krylov.py` and `moljax/core/stepping.py` equal to the values pinned at moljax 1.3.2 (tag v1.3.2, commit fcdc38c). The branch's `moljax/` equals that tag.
 - **G-agree,** on the device, before the microbenchmarks. On in-process fixtures:
   - where core's restart-20 cycle converges within its first segment, E's result and count are bitwise equal to core's;
   - otherwise E meets the Stage D agreement rule against core's restart-50 cycle;
@@ -184,32 +172,29 @@ The script writes `predictions.json` and records its SHA-256 and UTC time. A res
   - the counted executable's endpoint is bitwise equal to the uncounted one's;
   - its counts equal those of the Stage B/E observer, for all three arms with CN and BDF2 at small N.
 - **G-mem:** peak device memory per process ≤ 4.5 GB, as in D3.
-- **G-complete:** every trajectory reaches t_end with status SUCCESS. An incomplete run is recorded with its reason and leaves its pair out of the ratios.
+- **G-complete:** every trajectory is recorded with its final status. A trajectory that does not reach t_end with status SUCCESS is incomplete: it is recorded with its reason, and the study continues. How an incomplete run enters a hypothesis is set under Hypotheses.
 
 ## Hypotheses
-**The rule.** For a seed s with both runs complete, r_s is the seed's deciding ratio of arm A to arm B. A hypothesis holds for a configuration when both of these are met:
-- the median of r_s over seeds is ≤ the threshold;
-- r_s ≤ the threshold in at least K − 1 of the K seeds.
+**The rule.** For HG1 and HG2, consider each seed s and the pair (A, B):
+- both runs complete: r_s is the wall-time ratio T_s(A) / T_s(B);
+- B complete and A incomplete: the seed counts against A, with r_s = +∞;
+- B incomplete: the pair is left out and reported.
 
-The thresholds are Stage E's.
+A hypothesis holds for a configuration when the median of r_s over the assessed seeds is ≤ the threshold, and r_s ≤ the threshold in at least K − 1 of the K seeds. The thresholds are Stage E's.
 
-**The deciding ratio.** It is the wall-time ratio T_s(A) / T_s(B), except for HG2 on a diverged seed.
-- **Diverged** means the counts or the accepted and rejected steps differ, growth counters aside.
-- **On such a seed,** HG2 is decided by the per-Krylov-iteration ratio, (T_s(E) / iterations_s(E)) / (T_s(D1) / iterations_s(D1)).
-- **What is still reported:** the wall-time ratio and the count differences.
-- **Why.** E and D1 run the same GMRES iteration in exact arithmetic. So a divergence between them is a rounding branch, which favours neither arm in expectation. The branches in Table A2 differ by up to 25% in attempts, far more than the 5% threshold.
+**Diverged** means the counts or the accepted and rejected steps differ, growth counters aside. On every seed, diverged or not, the wall-time ratio decides. Beside it, the per-Krylov-iteration ratio (T_s(E) / iterations_s(E)) / (T_s(B) / iterations_s(B)) and the count differences are reported. The per-iteration ratio divides the whole wall time by the Krylov iterations only, so it can hide the cost of E's extra attempts (Pavlov's review). The five seeds sample the rounding branches.
 
-**Not assessable:** a configuration with fewer than K − 1 complete pairs.
+**Not assessable:** a configuration with fewer than K − 1 assessed seeds.
 
 - **HG1 (controls).** E / D0 ≤ 1.05 for every control, on wall time. Where E grows, it does less work than D0, and that difference is part of what HG1 measures.
-- **HG2 (Schnakenberg).** E / D1 ≤ 1.05 for every Schnakenberg configuration, by the deciding ratio.
+- **HG2 (Schnakenberg).** E / D1 ≤ 1.05 for every Schnakenberg configuration, on wall time.
 - **HG0 (restart-50 gain, seed 42 only).** T(D1) < T(D0) for every Schnakenberg configuration that has a D0 record.
 
 **Descriptive:**
 - the D1 / D0 control ratios;
 - c₅₀ / c₂₀ per size;
 - the number of paired seeds with identical counts, and the sign of each difference. Table A leads to the expectation that E equals D1 at every seed, and equals D0 where it grows no cycle; every exception is listed;
-- the wall-time medians for HG2 beside its deciding medians;
+- the per-Krylov-iteration ratios beside the wall-time ratios, for every seed;
 - geometric-mean ratios with 95% bootstrap intervals over seeds (2,000 resamples, seed 20261116);
 - the timing-noise tier as median ± IQR (controls) and min / median / max (Schnakenberg);
 - the distinct endpoint hashes per repeated record;
@@ -231,27 +216,29 @@ The rows are checked in this order. The first that applies decides.
 A failed or not-assessable hypothesis is reported as such. No threshold changes after data are seen.
 
 ## Timing procedure
-- **Processes.** A parent process plans, checks the gates and seals the predictions. It runs one child process per configuration, through `sys.executable`.
-- **Compilation.** The child compiles each arm's executable once, by a short-horizon warm-up (t_end 0.06, as in Stages B–E), then calls that same executable for every full-horizon run. Compile time is recorded separately; no timed run compiles.
+- **Processes.** A parent process plans, checks the gates and seals the predictions. It runs one child process at a time, through `sys.executable`. The parent stays alive while the children run and may retain device memory used for the gates and microbenchmarks. G-mem checks the parent’s peak when it runs those stages, and checks each trajectory child’s peak separately.
+- **Compilation.** A child compiles each arm's executable once, by a short-horizon warm-up (t_end 0.06, as in Stages B–E), then calls that same executable for every full-horizon run in its units. Compile time is recorded separately; no timed run compiles, and the predicted total does not include it.
 - **Order.**
-  - Seed blocks run in the order 42, 43, …
+  - The six controls run first, in index order. Each control's child runs all its seeds, in the order 42, 43, … So the scheduled HG1 trajectories precede the Schnakenberg runs.
+  - The four Schnakenberg configurations then run seed-major: for each seed in the order 42, 43, …, each configuration in index order, in a child of its own. Their arms are compiled once per seed. An early stop can leave the last scheduled seed block partly run.
   - Within a (configuration, seed) unit, the arms run in an order shuffled by `random.Random(20261218 + 100 × configuration index + seed)`.
-  - The timing-noise runs follow the seed blocks.
+  - The timing-noise runs follow, one child per configuration.
+  - Only one trajectory child exists at a time, so device memory held by trajectory children cannot overlap.
 - **Timer.** `perf_counter` around the call and `block_until_ready`.
 
 ## Runtime budget and fallback
 - **CPU-equivalent workload, from Table A's runner seconds** (one runner per configuration, compile included, an estimate):
-  - D1 + E for the four Schnakenberg configurations: about 1.01 h per seed;
-  - D0 at seed 42: about 1.78 h, of which 1.31 h at 128²;
-  - the six controls, three arms: about 0.23 h per seed;
-  - the timing-noise tier: about 1.85 h.
+  - D1 + E for the four Schnakenberg configurations: about 1.04 h per seed;
+  - D0 at seed 42: about 1.90 h, of which 1.26 h at 128²;
+  - the six controls, three arms: about 0.26 h per seed;
+  - the timing-noise tier: about 2.25 h.
 
-  In all, about 9.8 h at K = 5. Source: `cpu_seed42_counts_same_runner.json`, `/records/*/runner_seconds`.
+  In all, about 10.7 h at K = 5. Source: `cpu_seed42_counts_same_runner_v1_3_2.json`, `/records/*/runner_seconds`.
+- **GPU compilation is outside the predicted total.** The order of this version compiles 84 arm executables for a full five-seed plan, against 30 in v1.1: 18 for the controls, 44 for Schnakenberg and 22 for the timing-noise runs. No GPU compile time has been measured, so the added compile time is not priced.
 - **The predicted total.** The device time is not known in advance. The sealed model predicts the total from the microbenchmarks and Table A's counts.
-- **Budget [open: Pavlov's choice].**
-  - `--budget-hours` sets the total. The default is 6 hours.
-  - `--max-hours` sets each invocation; the default is 3 hours.
-  - A run that passes its invocation cap finishes the current trajectory and stops cleanly; it resumes from the JSONL.
+- **Budget (Pavlov, 20 Dec): 20 hours, in one session.**
+  - `--budget-hours` sets the total; its default is 20.
+  - `--max-hours` sets each invocation and defaults to `--budget-hours`. For one session it must equal the budget. A run that passes its invocation cap finishes the current trajectory, stops cleanly, and resumes from the JSONL.
 - **Fallback, in this order,** while the predicted total exceeds the budget:
   1. the Schnakenberg timing-noise runs drop to the seed's own run;
   2. D0 at 128² is dropped (HG0 then covers 64² only);
@@ -265,23 +252,33 @@ A failed or not-assessable hypothesis is reported as such. No threshold changes 
 From the repository root, on the GPU machine:
 
 ```
-python -m benchmarks.gmres_basis_growth_gpu run --work-dir <a new directory> --budget-hours 6 --max-hours 3
+JAX_PLATFORMS=cuda python -m benchmarks.gmres_basis_growth_gpu run --work-dir <a new directory> --budget-hours 20 --max-hours 20
 ```
-
+- `JAX_PLATFORMS=cuda` selects the GPU where the machine has a second device.
+- Unless the environment already sets it, the script sets `XLA_PYTHON_CLIENT_PREALLOCATE=false`, which its child processes inherit. Provenance records the `XLA_PYTHON_CLIENT_*` settings. Values outside `[a-zA-Z0-9._+-]+` are recorded as `<redacted>`.
+- `--max-hours` must equal `--budget-hours` for one session. A smaller value stops the run early; it resumes with the same command.
+- Run from a checkout of this branch, whose `moljax/` equals tag v1.3.2. G-env refuses a mismatch in either pinned core file.
+- A commit to the checkout during the run breaks the resume: the resume check compares the recorded commit.
 - Running the same command again resumes from the work directory.
 - The results are copied to `benchmarks/results/gmres_basis_growth_gpu/<device-slug>/`. An existing folder with different results is never overwritten; the run stops with its results left in the work directory's `final/`.
 
 ## Interpretation rules
 - **Count differences between devices.**
   - A trajectory can diverge at rounding level, so a CPU–GPU count difference is reported, not gated.
-  - On the CPU, Schnakenberg's outcomes at seed 42 span up to 25% in attempts at CN, and up to 9% at BDF2 (64², restart 50), across hosts and stacks (Table A2). The controls did not move.
+  - On the CPU, Schnakenberg's outcomes at seed 42 span up to 30% in attempts at CN, and up to 15% at BDF2 (Table A2), across hosts, stacks and the re-pin.
   - A GPU difference is read against Table A2 and against the spread over the GPU seeds.
 - **Divergence between paired arms.**
-  - On one CPU host, E and D1 never diverged (Table A).
-  - If they diverge on the GPU, the divergence is reported, and HG2 decides that seed per Krylov iteration.
-  - For HG1, a divergence where E grew no cycle is reported the same way. The wall-time ratio still decides.
+  - On each configuration's CPU runner in Table A, E and D1 never diverged.
+  - If they diverge on the GPU, the divergence, the count differences and the per-Krylov-iteration ratio are reported. The wall-time ratio decides, for HG1 and HG2 alike.
 - **Consumer FP64 throughput.** Reduced FP64 throughput on a consumer card is part of what is measured. No result is extrapolated to data-centre GPUs.
 - **The device.** The run on Pavlov's card is the out-of-sample test of the sealed predictions.
+
+## Pre-study trial (not part of the study)
+On 20 Dec, Pavlov ran the script at 53baa7b (protocol v1.1, pins at bb07377) in a separate work directory, after a hardware change, to examine the GPU.
+- The device gate and the three agreement fixtures passed, and the projection was 5.7 hours.
+- One trajectory completed before the time limit: E on Schnakenberg 64² CN, seed 42, with 1,518 accepted and 1,011 rejected steps in 324.5 s. On the v1.1 counts (bb07377, JAX 0.12.1, hosted CPU), E had 1,522 / 1,011 there.
+
+The trial predates this study's seal and is not part of its data. The study runs in a new work directory, which seals its own predictions.
 
 ## Outputs and provenance
 - **Work directory:**
@@ -309,14 +306,13 @@ python -m benchmarks.gmres_basis_growth_gpu run --work-dir <a new directory> --b
 - Stage B's B2 arm, GMRES-DR, and low-synchronization Gram–Schmidt variants.
 - Any change to `moljax/`.
 
-## Open items before sealing
-Each has a default, which holds unless Pavlov chooses otherwise.
-1. **The realization definition.** Default: the one above, with the Brusselator realization tied to the package stack. If he prefers another, or the NumPy-drawn Brusselator perturbation, it replaces that section. With NumPy, the Table A counts for indices 5, 6, 8 and 9 are recounted.
-2. **The GPU-hour budget.** Default: 6 hours.
-3. **The controls at 128².** Default: kept.
-4. **K and the timing-noise counts.** Confirmed or reduced once the budget is known.
-
-**His package versions.** Table A was counted on JAX 0.12.1. On other versions the seed-42 Brusselator states differ, and the counts file can be regenerated on his versions by the hosted workflow before he runs.
+## Settled before sealing
+- **The realization:** the NumPy draw for every system (Pavlov, 20 Dec).
+- **The budget:** 20 hours, in one session.
+- **The controls at 128²:** kept.
+- **K and the timing-noise counts:** K = 5, with the counts above.
+- **The package stack:** Table A is counted on Pavlov's versions, JAX and jaxlib 0.11.2, NumPy 2.5.3 and SciPy 1.18.1 (Python 3.12.3 on the runners).
+- **The base:** moljax 1.3.2 (tag v1.3.2), not main. #30 changed `stepping.py` after the release (Pavlov, 22 Dec).
 
 ## Change log
 - **2026-12-18.** Draft v0.
@@ -341,3 +337,17 @@ Each has a default, which holds unless Pavlov chooses otherwise.
   - **Table A2 gains the BDF2 rows,** from the two hosted counts files.
   - **The interpretation rule** no longer says that BDF2 moved by at most one step. At 64² BDF2, restart 50 moved by 8.6% in attempts between the two hosted runs, and the default by 3.2%.
   - **The Brusselator digests** are attributed to the package stacks, not to JAX alone.
+- **2026-12-22.** Version 1.2, before any GPU unit. Pavlov's review of v1.1 (20 Dec) and his email of 22 Dec:
+  - **The base and the pins:** moljax 1.3.2 (fcdc38c), merged into the branch. The pins were bb07377's. #25 and #26 changed both pinned files. #28 changed `stepping.py`. #30 is not included.
+  - **Incomplete runs** are recorded, and the study continues, as G-complete always said. `--allow-incomplete` is removed.
+  - **A failure of E alone,** with its reference complete, counts against E in HG1 and HG2. v1.1 left the pair out.
+  - **HG2 decides on wall time on every seed.** The per-Krylov-iteration ratio is reported beside it. This reverses v1's rule for diverged seeds: the per-iteration value can hide the cost of E's extra attempts.
+  - **The microbenchmark prices** have the same content in every arm. In v1.1, c_E,first omitted the triangular solve and the update that c₂₀ and c₅₀ include.
+  - **The budget** defaults to 20 hours in one session; `--max-hours` defaults to the budget. The command sets `JAX_PLATFORMS=cuda`, and the text states that a commit during the run breaks the resume.
+  - **The order** (Pavlov's review): the controls first, each through all its seeds; then the Schnakenberg configurations seed-major, compiled once per seed. One child process at a time, as in v1.1.
+  - **The realization:** the Brusselator draw is NumPy's.
+  - **Table A** is recounted on Pavlov's package versions at the new base: `cpu_seed42_counts_same_runner_v1_3_2.json`.
+  - **Table A2** gains the recount's outcomes, so the CPU spreads in the interpretation rules become up to 30% in attempts at CN and up to 15% at BDF2.
+  - **Compilation:** the new order compiles 84 arm executables against 30. Compile time stays outside the predicted total, and the runtime section says so.
+  - **The pre-study trial** of 20 Dec is recorded.
+  - **The open items** are settled.
