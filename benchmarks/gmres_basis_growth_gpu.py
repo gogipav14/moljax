@@ -673,7 +673,7 @@ def append(work, phase, row):
 
 
 def row_for_result(problem, arm, seed, final, y, result, totals):
-    return {
+    row = {
         "configuration": problem.config.id, "index": problem.config.index,
         "size": problem.n, "arm": arm, "seed": seed,
         "initial_sha256": state_digest(y), "endpoint_sha256": state_digest(result.y_final),
@@ -681,6 +681,11 @@ def row_for_result(problem, arm, seed, final, y, result, totals):
         "status": STATUS_NAMES[int(result.status)], "t_final": float(result.t_final),
         "t_end": final, "counts": dict(zip(WORK, map(int, totals), strict=True)),
     }
+    if not complete(row):
+        row["incomplete_reason"] = (
+            row["status"] if row["status"] != "SUCCESS" else "Final time differs from t_end"
+        )
+    return row
 
 
 def complete(row):
@@ -886,14 +891,11 @@ def trajectories_child(args):
         start = perf_counter()
         result, work_counts = blocked(exe[arm](y, 0.0, final, DT0))
         seconds = perf_counter() - start
-        peak = peak_bytes()
+        peak = memory_gate(identity["memory_budget_gb"] * 1e9)
         record = row | row_for_result(problem, arm, seed, final, y, result, work_counts) | {
             "seconds": seconds, "compilation_seconds": compile_seconds, "peak_bytes": peak,
         }
         append(work, "noise" if row["repeat"] else "trajectories", record)
-        memory_gate(identity["memory_budget_gb"] * 1e9)
-        if not complete(record) and not identity["allow_incomplete"]:
-            raise RuntimeError(f"G-complete failed for {row['id']}: {record['status']}")
     return 0
 
 
@@ -1138,13 +1140,14 @@ def run_study(args):
     rehearsal = env["backend"] != "gpu"
     if rehearsal and not args.allow_cpu:
         raise RuntimeError("G-env requires a GPU. Use --allow-cpu only for a rehearsal")
+    if not rehearsal and not env["x64"]:
+        raise RuntimeError("G-env requires x64")
     if not rehearsal and (args.size_override or args.t_end_override or args.config != list(range(10))):
         raise ValueError("Configuration and horizon overrides are for CPU rehearsal only")
     identity = {
         "provenance": env, "rehearsal": rehearsal, "seeds": args.seeds, "configs": args.config,
         "size_override": args.size_override, "t_end_override": args.t_end_override,
         "budget_hours": args.budget_hours, "memory_budget_gb": args.memory_budget_gb,
-        "allow_incomplete": args.allow_incomplete,
     }
     configs = tuple(CONFIGS[i] for i in args.config)
     input_doc = read(args.cpu_counts)
@@ -1181,10 +1184,6 @@ def run_study(args):
         plan = budget_plan(configs, args.seeds, cost, args.budget_hours * 3600)
         seal = write_seal(work, identity, plan, cost, ratios, perf_counter() - start)
     plan = seal["plan"]
-    if not args.allow_incomplete and any(
-        not complete(r) for phase in ("trajectories", "noise") for r in journal(work, phase).values()
-    ):
-        raise RuntimeError("G-complete failed on a saved trajectory")
     dump(work / "plan.json", plan)
     print(
         f"Sealed {len(plan['units'])} units, projected {plan['projected_seconds'] / 3600:.4g} hours",
@@ -1286,7 +1285,6 @@ def parser():
     cli.add_argument("--max-hours", type=float, default=3.0)
     cli.add_argument("--budget-hours", type=float, default=6.0)
     cli.add_argument("--memory-budget-gb", type=float, default=MEMORY_GB)
-    cli.add_argument("--allow-incomplete", action="store_true")
     cli.add_argument("--allow-cpu", action="store_true")
     cli.add_argument("--seeds", nargs="+", type=int, default=list(SEEDS))
     cli.add_argument("--work-dir", type=Path)

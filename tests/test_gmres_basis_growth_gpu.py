@@ -173,6 +173,7 @@ def test_cpu_pipeline_seals_resumes_and_summarises(tmp_path, monkeypatch):
     row = next(r for r in gpu.read(payload)["records"] if r["arm"] == first["arm"])
     gpu.append(tmp_path, "trajectories", first | row | {
         "seconds": 1.0, "compilation_seconds": None, "peak_bytes": None,
+        "status": "DT_TOO_SMALL", "t_final": 0.001, "incomplete_reason": "DT_TOO_SMALL",
     })
     with (tmp_path / "trajectories.jsonl").open("a") as out:
         out.write('{"interrupted":')
@@ -187,6 +188,8 @@ def test_cpu_pipeline_seals_resumes_and_summarises(tmp_path, monkeypatch):
     results = gpu.read(final / "gmres_basis_growth_gpu.json")
     assert results["rehearsal"] and not results["gates"]["G-env"]
     assert results["trajectories"][0]["seconds"] == 1.0
+    assert results["trajectories"][0]["incomplete_reason"] == "DT_TOO_SMALL"
+    assert not results["gates"]["G-complete"]
     assert len(results["trajectories"]) == len(sealed["plan"]["units"])
     for line in (final / "SHA256SUMS").read_text().splitlines():
         checksum, name = line.split()
@@ -234,11 +237,23 @@ def test_same_runner_aggregation(tmp_path):
 def test_gpu_run_refuses_per_arm_counts(tmp_path, monkeypatch):
     payload = tmp_path / "counts.json"
     gpu.dump(payload, {"rehearsal": False, "records": []})
-    monkeypatch.setattr(gpu, "provenance", lambda path: {"backend": "gpu"})
+    monkeypatch.setattr(gpu, "provenance", lambda path: {"backend": "gpu", "x64": True})
     args = gpu.parser().parse_args(["--work-dir", str(tmp_path), "--cpu-counts", str(payload)])
     with pytest.raises(ValueError, match="Per-arm counts can mix runner-dependent trajectories"):
         gpu.run_study(args)
     assert not (tmp_path / "predictions.json").exists()
+
+
+def test_incomplete_trajectory_has_reason():
+    problem = SimpleNamespace(config=gpu.CONFIGS[0], n=8)
+    state = {"u": gpu.jnp.zeros(1)}
+    result = SimpleNamespace(
+        y_final=state, n_accepted=1, n_rejected=2, status=gpu.st.StatusCode.DT_TOO_SMALL,
+        t_final=0.1,
+    )
+    record = gpu.row_for_result(problem, "E", 42, 1.0, state, result, [0] * len(gpu.WORK))
+    assert not gpu.complete(record)
+    assert record["incomplete_reason"] == "DT_TOO_SMALL"
 
 
 @pytest.fixture
