@@ -142,6 +142,22 @@ def test_fallback_ladder():
     assert all(r["hypothesis_seeds"] == [42, 43, 44] for r in limit["configurations"])
 
 
+def test_first_price_includes_triangular_finish():
+    state = object()
+
+    def segment(action, residual, m, tol, limit):
+        assert (action, residual, m, tol, limit) == ("action", "rhs", 20, 0.0, 20)
+        return state, None
+
+    def finish(zero, m, actual):
+        assert (zero, m, actual) == ("zero", 20, state)
+        return "solution", 20
+
+    assert gpu.first_segment_with_finish(segment, finish, "action", "rhs", "zero") == (
+        state, ("solution", 20),
+    )
+
+
 def test_cpu_pipeline_seals_resumes_and_summarises(tmp_path, monkeypatch):
     # Real arithmetic and file writes at N=8. Checkpoint the first trajectory
     # before resuming the child with a truncated journal tail.

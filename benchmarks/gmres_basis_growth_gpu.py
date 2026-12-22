@@ -541,6 +541,11 @@ def samples(function, args):
     return fit_stats(times), warm
 
 
+def first_segment_with_finish(segment, finish, action, residual, zero):
+    state, _ = segment(action, residual, 20, 0.0, 20)
+    return state, finish(zero, 20, state)
+
+
 def microbench(problem, limit):
     y = problem.initial_state(42)
     model = problem.model
@@ -571,16 +576,16 @@ def microbench(problem, limit):
     segment, finish = cycle_kernels(False)
 
     @jax.jit
-    def first(r):
-        return segment(left, r, 20, 0.0, 20)[0]
+    def first(r, zero):
+        return first_segment_with_finish(segment, finish, left, r, zero)
 
     @jax.jit
     def grown(r, zero, state):
         result, _ = extend_cycle(segment, left, r, state, None, 20, 50, 0.0, 50)
         return finish(zero, 50, result)
 
-    stats, state = samples(first, (r,))
-    metrics["cE_first"] = per_iteration(stats, state[-1], 20)
+    stats, (state, (_, used)) = samples(first, (r, zero))
+    metrics["cE_first"] = per_iteration(stats, used, 20)
     stats, (_, used) = samples(grown, (r, zero, state))
     metrics["cE_grown"] = per_iteration(stats, used - state[-1], 30)
     metrics["c_res"], _ = samples(jax.jit(residual), (x,))
