@@ -22,6 +22,7 @@ from moljax.core.variable_coeff import (
     create_circulant_approx_2d,
     etd1_varcoeff_approx_1d,
     richardson_iteration_varcoeff_1d,
+    richardson_iteration_varcoeff_2d,
     richardson_omega_bound,
     solve_helmholtz_circulant_1d,
     solve_helmholtz_circulant_2d,
@@ -308,6 +309,35 @@ class TestRichardsonIteration:
 
         # Residuals should decrease
         assert float(residuals[-1]) < float(residuals[0])
+
+    def test_infinite_residual_is_not_converged_1d(self):
+        """An infinite residual must not report convergence.
+
+        In float32 a residual norm above about 1.8e19 overflows to inf. The
+        old test `final_res <= rtol * max(res0, 1e-30)` was inf <= inf, so
+        it gave converged=True.
+        """
+        f32 = jnp.float32
+        D = jnp.array([1.0, 1.0, 2.0, 2.0], f32)
+        approx = create_circulant_approx_1d(D, 1.0, dtype=f32)
+        rhs = jnp.array([1e22, 0.0, 0.0, 0.0], f32)
+        _, residuals, converged = richardson_iteration_varcoeff_1d(
+            rhs, D, approx.fft_symbol, 1.0, 1, 4, 1, dt=1.0
+        )
+        assert not bool(jnp.isfinite(residuals[-1]))
+        assert not bool(converged)
+
+    def test_infinite_residual_is_not_converged_2d(self):
+        """The 2D function has the same convergence test as the 1D function."""
+        f32 = jnp.float32
+        D = jnp.array([[1.0, 2.0], [2.0, 1.0]], f32)
+        approx = create_circulant_approx_2d(D, 1.0, 1.0, dtype=f32)
+        rhs = jnp.array([[1e30, 0.0], [0.0, 0.0]], f32)
+        _, residuals, converged = richardson_iteration_varcoeff_2d(
+            rhs, D, approx.fft_symbol, 1.0, 1.0, 1, 2, 2, 1, dt=1.0
+        )
+        assert not bool(jnp.isfinite(residuals[-1]))
+        assert not bool(converged)
 
 
 class TestQualityAssessment:

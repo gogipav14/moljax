@@ -1684,5 +1684,190 @@ class TestFirstAdaptiveStep:
             self._run(dt0, PIDParams(), method)
 
 
+def clock_source_model(dtype=jnp.float32):
+    """u' = t from u(0) = 0, written as t * ones_like(u).
+
+    The product with the float64 time gives a float64 right-hand side for
+    a float32 state. The exact solution at t = 1 is 0.5.
+    """
+    grid = Grid1D.uniform(1, 0.0, 1.0)
+    op = NonlinearOp(
+        name="source",
+        apply=lambda s, g, t, p: {'u': t * jnp.ones_like(s['u'])}
+    )
+    model = MOLModel(
+        grid=grid,
+        bc_spec={'u': FieldBCSpec.periodic()},
+        params={'dtype': dtype},
+        linear_ops=(),
+        nonlinear_ops=(op,)
+    )
+    return model, {'u': jnp.zeros(grid.nx_total, dtype=dtype)}
+
+
+class TestFloat64TimeInFloat32Model:
+    """A float64 time in a float32 model must not break the cond branches.
+
+    The Newton start (explicit Euler predictor) and the Newton residual
+    took the float64 type of a right-hand side that uses t. The lax.cond
+    that guards the predictor then raised a TypeError, and the Jacobian-
+    vector product of the residual raised a TypeError too. Each
+    adaptive_integrate method traces the implicit branch, so RK4 failed
+    as well as BE. The state keeps its own dtype now.
+
+    The implicit runs use newton_tol = 1e-6. The default of 1e-8 is below
+    float32 resolution: with it, BE and CN stop at the step limit and BDF2
+    stops with DT_TOO_SMALL before t_end.
+    """
+
+    NK_FLOAT32 = NKParams(newton_tol=1e-6)
+
+    @pytest.mark.parametrize("method,tol", [
+        (IntegratorType.RK4, 1e-5), (IntegratorType.BE, 5e-3),
+        (IntegratorType.CN, 1e-5), (IntegratorType.BDF2, 1e-5),
+    ])
+    def test_adaptive_completes_and_keeps_float32(self, method, tol):
+        model, y0 = clock_source_model()
+        result = adaptive_integrate(
+            model, y0, 0.0, 1.0, 0.1, method=method,
+            cfl_params=CFLParams(dt_max=1e9), nk_params=self.NK_FLOAT32
+        )
+        assert int(result.status) == StatusCode.SUCCESS
+        assert float(result.t_final) == pytest.approx(1.0, abs=1e-6)
+        assert result.y_final['u'].dtype == jnp.float32
+        assert float(result.y_final['u'][1]) == pytest.approx(0.5, abs=tol)
+
+    # Backward Euler with dt = 0.1 gives the sum of t_(n+1) * dt = 0.55.
+    @pytest.mark.parametrize("method,value", [
+        (IntegratorType.RK4, 0.5), (IntegratorType.BE, 0.55)
+    ])
+    def test_fixed_step_completes_and_keeps_float32(self, method, value):
+        model, y0 = clock_source_model()
+        _, _, y_final, status = integrate_fixed_dt(
+            model, y0, 0.0, 1.0, 0.1, method=method, return_status=True,
+            nk_params=self.NK_FLOAT32
+        )
+        assert int(status) == StatusCode.SUCCESS
+        assert y_final['u'].dtype == jnp.float32
+        assert float(y_final['u'][1]) == pytest.approx(value, abs=1e-5)
+
+
+class TestMinimumStepIsTried:
+    """A rejected step stops the run only when it was already at dt_min.
+
+    With u' = u, t_end = 0.2, atol = 0.004, rtol = 0 and dt_min = 0.1, a
+    first step of 0.2 fails and a step of 0.1 passes. The drivers stopped
+    with DT_TOO_SMALL after the rejection of 0.2, because the proposal was
+    at dt_min, and did not try 0.1.
+    """
+
+    def _run(self, method, dt0, pid, t_end=0.2):
+        from moljax.core.fft_solvers import create_fft_cache
+        grid = Grid1D.uniform(1, 0.0, 1.0)
+        model = MOLModel(
+            grid=grid,
+            bc_spec={'u': FieldBCSpec.periodic()},
+            params={'dtype': jnp.float64},
+            linear_ops=(),
+            nonlinear_ops=(NonlinearOp(name="growth", apply=lambda s, g, t, p: {
+                'u': s['u']}),)
+        )
+        y0 = {'u': jnp.ones(grid.nx_total)}
+        big = CFLParams(dt_max=1e30)
+        if method == "imex":
+            return adaptive_integrate_imex(
+                model, y0, 0.0, t_end, dt0, create_fft_cache(grid), {'u': 0.0},
+                cfl_params=big, pid_params=pid)
+        return adaptive_integrate(
+            model, y0, 0.0, t_end, dt0, method=method, cfl_params=big, pid_params=pid)
+
+    # The IMEX error estimate differs from the Euler estimate, so it needs a
+    # smaller atol to reject the step of 0.2.
+    @pytest.mark.parametrize("method,atol", [(IntegratorType.EULER, 0.004), ("imex", 0.001)])
+    def test_step_at_dt_min_is_tried_after_a_rejection(self, method, atol):
+        pid = PIDParams(atol=atol, rtol=0.0, dt_min=0.1)
+        result = self._run(method, 0.2, pid)
+        assert int(result.status) == StatusCode.SUCCESS
+        assert int(result.n_rejected) == 1
+        assert float(result.t_final) == pytest.approx(0.2)
+
+    # A first step between dt_min and 1.1 * dt_min. The stop test had a
+    # margin of 10 percent, so the run stopped without a trial of 0.1.
+    @pytest.mark.parametrize("method,atol", [(IntegratorType.EULER, 0.0027), ("imex", 0.00013)])
+    def test_step_near_dt_min_gets_a_trial_at_dt_min(self, method, atol):
+        pid = PIDParams(atol=atol, rtol=0.0, dt_min=0.1)
+        model_end = 0.109
+        ok = self._run(method, 0.1, pid, t_end=model_end)
+        assert int(ok.status) == StatusCode.SUCCESS
+        result = self._run(method, model_end, pid, t_end=model_end)
+        assert int(result.status) == StatusCode.SUCCESS
+        assert int(result.n_rejected) == 1
+        assert float(result.t_final) == pytest.approx(model_end)
+
+    @pytest.mark.parametrize("method", [IntegratorType.EULER, "imex"])
+    def test_rejection_at_dt_min_stops(self, method):
+        pid = PIDParams(atol=1e-6, rtol=0.0, dt_min=0.1)
+        result = self._run(method, 0.2, pid)
+        assert int(result.status) == StatusCode.DT_TOO_SMALL
+        assert int(result.n_accepted) == 0
+
+
+class TestPureRelativeTolerance:
+    """atol = 0 with a zero field gives a zero error ratio, not NaN.
+
+    With atol = 0 and y = 0 the error scale atol + rtol*|y| is zero. A zero
+    error then gave 0/0 = NaN, and the drivers rejected each step and
+    stopped with NON_FINITE_VALUES, also for the exact solution u = 0.
+    """
+
+    def _model(self):
+        grid = Grid1D.uniform(4, 0.0, 1.0)
+        model = MOLModel(
+            grid=grid,
+            bc_spec={'u': FieldBCSpec.periodic()},
+            params={'dtype': jnp.float64},
+            linear_ops=(),
+            nonlinear_ops=(NonlinearOp(name="decay", apply=lambda s, g, t, p: {
+                'u': -s['u']}),)
+        )
+        return model, {'u': jnp.zeros(grid.nx_total)}
+
+    @pytest.mark.parametrize("method", [IntegratorType.RK4, "imex"])
+    def test_zero_field_with_atol_zero_succeeds(self, method):
+        from moljax.core.fft_solvers import create_fft_cache
+        model, y0 = self._model()
+        pid = PIDParams(atol=0.0, rtol=0.01)
+        big = CFLParams(dt_max=1e30)
+        if method == "imex":
+            result = adaptive_integrate_imex(
+                model, y0, 0.0, 1.0, 0.1, create_fft_cache(model.grid), {'u': 0.0},
+                cfl_params=big, pid_params=pid)
+        else:
+            result = adaptive_integrate(
+                model, y0, 0.0, 1.0, 0.1, method=method, cfl_params=big, pid_params=pid)
+        assert int(result.status) == StatusCode.SUCCESS
+        assert int(result.n_rejected) == 0
+        assert float(result.t_final) == pytest.approx(1.0)
+
+    def test_scaled_error_norm_with_zero_scale(self):
+        from moljax.core.state import scaled_error_norm
+        grid = Grid1D.uniform(2, 0.0, 1.0)
+        zero = {'u': jnp.zeros(grid.nx_total)}
+        assert float(scaled_error_norm(zero, zero, grid, 0.0, 0.01)) == 0.0
+        err = {'u': jnp.ones(grid.nx_total)}
+        assert float(scaled_error_norm(err, zero, grid, 0.0, 0.01)) == float('inf')
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+
+def test_rhs_like_keeps_complex_rhs_of_real_state():
+    """The dtype cast does not remove an imaginary part with no message."""
+    from moljax.core.newton_krylov import _rhs_like
+
+    y = {"u": jnp.ones(3, dtype=jnp.float32)}
+    wide = {"u": jnp.ones(3, dtype=jnp.float64)}
+    cplx = {"u": jnp.ones(3, dtype=jnp.complex64) * (1.0 + 2.0j)}
+    assert _rhs_like(wide, y)["u"].dtype == jnp.float32
+    assert _rhs_like(cplx, y)["u"].dtype == jnp.complex64

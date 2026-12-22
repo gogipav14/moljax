@@ -141,10 +141,13 @@ periodic, Dirichlet and Neumann boundaries.
 
 | Operator | BC Support | Complexity | Accuracy |
 |----------|------------|------------|----------|
-| FFT Laplacian | Periodic | O(N log N) | Spectral |
+| FFT Laplacian | Periodic | O(N log N) | O(Δx²)† |
 | DST Laplacian | Dirichlet | O(N log N) | O(Δx²) |
 | DCT Laplacian | Neumann | O(N log N) | O(Δx²) |
 | FD Stencils | Any | O(N) | O(Δx²) to O(Δx⁶)* |
+
+† The FFT solves the second-order stencil exactly: the symbol is
+`-4 sin²(k Δx / 2) / Δx²`. The spatial accuracy is that of the stencil.
 
 \* Higher-order (4th/6th) stencils reach their nominal order only with
 periodic boundaries. With the current Dirichlet and Neumann ghost
@@ -174,7 +177,7 @@ uses a PI controller on the embedded error estimate (`PIDParams`):
 ```python
 from moljax.core.dt_policy import CFLParams, PIDParams
 
-cfl_params = CFLParams(safety=0.9, cfl_diffusion=0.25)   # explicit methods only
+cfl_params = CFLParams(safety=0.9)   # explicit methods only
 pid_params = PIDParams(atol=1e-6, rtol=1e-4, kI=0.7, kP=0.4, dt_max=1.0)
 result = adaptive_integrate(model, y0, 0.0, 1.0, 1e-3, method=IntegratorType.RK4,
                             cfl_params=cfl_params, pid_params=pid_params)
