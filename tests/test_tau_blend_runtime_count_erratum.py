@@ -85,3 +85,24 @@ def test_count_erratum_refuses_a_one_byte_archive_change(tmp_path, monkeypatch):
         erratum.main()
 
     assert not output.exists()
+
+
+def test_count_erratum_defaults_to_stdout_without_overwriting_the_record(tmp_path, monkeypatch, capsys):
+    committed = erratum.OUTPUT
+    original = committed.read_bytes()
+    protected_copy = tmp_path / committed.name
+    protected_copy.write_bytes(original)
+    monkeypatch.setattr(erratum, "OUTPUT", protected_copy)
+    monkeypatch.setattr(sys, "argv", ["erratum"])
+
+    erratum.main()
+
+    assert protected_copy.read_bytes() == original
+    assert committed.read_bytes() == original
+    assert json.loads(capsys.readouterr().out) == erratum.derive()
+
+    output = tmp_path / "explicit.json"
+    monkeypatch.setattr(sys, "argv", ["erratum", "--output", str(output)])
+    erratum.main()
+    assert json.loads(output.read_text()) == erratum.derive()
+    assert capsys.readouterr().out == ""
