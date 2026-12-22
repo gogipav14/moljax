@@ -266,3 +266,23 @@ def test_arnoldi_breakdown_tolerance_is_scale_relative(scale: float):
     assert coupled_result.hessenberg.shape == (7, 6)
     assert coupled_result.k_achieved == 6
     assert coupled_result.k_requested == 6
+
+
+def test_forward_residual_uses_one_real_and_one_imaginary_batch():
+    from moljax.conditioning.pseudospectra import _forward_residual_norm
+
+    k = 4
+    basis = jnp.eye(6, k + 1, dtype=jnp.complex128)
+    hessenberg = jnp.eye(k + 1, k, dtype=jnp.complex128)
+    batch_calls = []
+    vector_calls = []
+
+    def action(vector):
+        batch_calls.append(vector.shape)
+        jax.debug.callback(lambda _: vector_calls.append(1), vector[0])
+        return vector
+
+    assert _forward_residual_norm(action, basis, hessenberg, k) == 0.0
+    jax.effects_barrier()
+    assert batch_calls == [(6,), (6,)]
+    assert len(vector_calls) == 2 * k

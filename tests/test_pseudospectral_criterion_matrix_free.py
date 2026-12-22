@@ -52,6 +52,7 @@ def test_matrix_free_sigma_min_matches_dense_diagonal_value() -> None:
 
 
 @pytest.mark.parametrize(("steps", "case"), [
+    (1, "normal"),
     (2, "normal"),
     (5, "normal"),
     (10, "normal"),
@@ -502,3 +503,50 @@ def test_arnoldi_count_does_not_inherit_the_steps_integer_type(integer_type) -> 
     assert (result.forward_applications, result.adjoint_applications) == (161, 161)
     assert result.operator_applications == 322
     assert type(result.operator_applications) is int
+
+
+def test_four_step_breakdown_has_seventeen_products_per_direction() -> None:
+    matrix = jnp.diag(jnp.repeat(jnp.array([1.0, 1.25, 1.5, 1.75]), 2))
+    counts = {"forward": 0, "adjoint": 0}
+
+    def count(role, vector):
+        def increment(_):
+            counts[role] += 1
+
+        jax.debug.callback(increment, vector[0])
+        return matrix @ vector
+
+    operator = LinearizedOperator(lambda v: count("forward", v), lambda v: count("adjoint", v), 8)
+    result = estimate_sigma_min_matrix_free(operator, 0j, arnoldi_steps=8, operator_norm_scale=2.0)
+    jax.effects_barrier()
+    assert result.arnoldi_steps == 4
+    assert (result.forward_applications, result.adjoint_applications) == (17, 17)
+    assert counts == {"forward": 17, "adjoint": 17}
+
+
+def test_propack_applications_include_both_final_residual_products(monkeypatch) -> None:
+    counts = {"forward": 0, "adjoint": 0}
+    diagonal = jnp.linspace(0.5, 1.0, 10)
+
+    def action(role, vector):
+        counts[role] += 1
+        return diagonal * vector
+
+    def refine(shifted, **_kwargs):
+        # Exercise the reported callback totals independently of a native solver's schedule.
+        vector = np.eye(1, diagonal.size, dtype=np.complex128)[0]
+        for _ in range(1429):
+            shifted.matvec(vector)
+        for _ in range(1430):
+            shifted.rmatvec(vector)
+        return None, None, vector[None, :]
+
+    monkeypatch.setattr(sparse_linalg, "svds", refine)
+    operator = LinearizedOperator(lambda v: action("forward", v), lambda v: action("adjoint", v), diagonal.size)
+    result = estimate_sigma_min_matrix_free(
+        operator, 0j, arnoldi_steps=2, operator_norm_scale=1.0, refine_with_propack=True,
+    )
+    assert result.solver == "propack"
+    assert result.forward_applications == counts["forward"] == 1430
+    assert result.adjoint_applications == counts["adjoint"] == 1431
+    assert result.operator_applications == 2861
