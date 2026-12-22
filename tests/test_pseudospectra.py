@@ -28,6 +28,26 @@ def _grcar(n: int) -> np.ndarray:
     return matrix
 
 
+def test_public_arnoldi_keeps_residual_and_skip_omits_its_products(monkeypatch):
+    from moljax.conditioning import pseudospectra
+
+    def action(vector):
+        return jnp.arange(1, 5) * vector
+
+    start = jnp.ones(4, dtype=jnp.complex128)
+    public = arnoldi(action, start, 2)
+    assert isinstance(public.residual_norm, float)
+
+    def unexpected(*_args):
+        pytest.fail("the skipped path evaluated the factorization residual")
+
+    monkeypatch.setattr(pseudospectra, "_forward_residual_norm", unexpected)
+    result, applications = pseudospectra._arnoldi_with_matvec_count(action, start, 2, check_residual=False)
+    assert result.residual_norm is None
+    assert applications == 4
+    np.testing.assert_array_equal(result.hessenberg, public.hessenberg)
+
+
 def _normal_matrix() -> np.ndarray:
     """Return a normal diagonal matrix with distinct complex eigenvalues."""
     return np.diag(

@@ -190,6 +190,7 @@ def estimate_sigma_min_matrix_free(
     propack_tolerance: float = 1.0e-6,
     propack_max_iterations: int = 2000,
     propack_operator_budget: int | None = None,
+    check_residual: bool = False,
 ) -> MatrixFreeSigmaMinResult:
     """Estimate ``sigma_min(point I - A)`` with matrix-free normal actions.
 
@@ -208,6 +209,8 @@ def estimate_sigma_min_matrix_free(
     ``sigma_min / ||B|| ≈ 1.5e-4`` even with an accurate estimate.
     The same rounding floor gives an approximate scale of ``1.5e-5`` for
     PROPACK's default ``1e-6`` tolerance.
+    ``check_residual`` enables the optional Arnoldi factorization residual.
+    The final normal residual used for convergence is always evaluated.
     The optional PROPACK operator budget is a positive integer and counts
     forward and adjoint actions together, including the final residual check.
     It is independent of
@@ -357,6 +360,7 @@ def estimate_sigma_min_matrix_free(
         transformed_action,
         _deterministic_start(operator.n, seed),
         arnoldi_steps,
+        check_residual=check_residual,
     )
     basis = coverage.basis
     hessenberg = coverage.hessenberg
@@ -402,10 +406,14 @@ def matrix_free_ritz_values(
     *,
     arnoldi_steps: int = 12,
     seed: int = 20261026,
+    check_residual: bool = False,
 ) -> tuple[np.ndarray, int, float]:
-    """Return a small forward-only Ritz spectrum, completed steps and elapsed time."""
+    """Return a small forward-only Ritz spectrum, completed steps and elapsed time.
+
+    Set ``check_residual`` to include the Arnoldi factorization residual.
+    """
     values, steps, seconds, _ = _matrix_free_ritz_values_with_count(
-        operator, arnoldi_steps=arnoldi_steps, seed=seed,
+        operator, arnoldi_steps=arnoldi_steps, seed=seed, check_residual=check_residual,
     )
     return values, steps, seconds
 
@@ -415,6 +423,7 @@ def _matrix_free_ritz_values_with_count(
     *,
     arnoldi_steps: int,
     seed: int,
+    check_residual: bool = False,
 ) -> tuple[np.ndarray, int, float, int]:
     """Return the Ritz spectrum and both the step and application counts."""
     require_x64("matrix-free pseudospectral Ritz estimate")
@@ -425,6 +434,7 @@ def _matrix_free_ritz_values_with_count(
         operator.matvec,
         _deterministic_start(operator.n, seed),
         arnoldi_steps,
+        check_residual=check_residual,
     )
     values = np.asarray(ritz_values(coverage.hessenberg), dtype=np.complex128)
     return values, coverage.k_achieved, perf_counter() - started, applications
@@ -492,6 +502,7 @@ class _CachedSigmaEstimator:
         seed: int,
         maximum_evaluations: int,
         guard_rounding: bool = False,
+        check_residual: bool = False,
     ) -> None:
         self.operator = operator
         self.guard_rounding = guard_rounding
@@ -499,6 +510,7 @@ class _CachedSigmaEstimator:
         self.operator_norm_scale = operator_norm_scale
         self.seed = seed
         self.maximum_evaluations = maximum_evaluations
+        self.check_residual = check_residual
         self.cache: dict[tuple[float, float], MatrixFreeSigmaMinResult] = {}
         self.computed_results: list[MatrixFreeSigmaMinResult] = []
 
@@ -558,6 +570,7 @@ class _CachedSigmaEstimator:
             seed=self.seed + cached_evaluations,
             refine_with_propack=refine_with_propack,
             propack_operator_budget=propack_operator_budget,
+            check_residual=self.check_residual,
         )
         if self.guard_rounding:
             _check_norm_scale(
@@ -668,6 +681,7 @@ def assess_targeted_pseudospectral_connectivity(
     seed: int = 20261027,
     refine_origin_with_propack: bool = True,
     origin_propack_operator_budget: int | None = 2560,
+    check_residual: bool = False,
 ) -> TargetedPseudospectralEstimate:
     """Assess a sparse spectrum-connectivity path below the origin threshold.
 
@@ -718,6 +732,7 @@ def assess_targeted_pseudospectral_connectivity(
         seed=seed,
         maximum_evaluations=maximum_sigma_min_evaluations,
         guard_rounding=prerequisite_complete,
+        check_residual=check_residual,
     )
     anchors, selected = _farthest_point_anchors(points, anchor_count)
     edges = _minimum_spanning_tree(anchors)

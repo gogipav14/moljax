@@ -45,6 +45,9 @@ the row says otherwise.
 
 PROPACK operator counts can differ by a few products between library versions. Replayed at the archive's own revision (`6ba2cd9`) with JAX 0.12.1, jaxlib 0.12.1, NumPy 2.5.5 and SciPy 1.18.1, the `m = 4` τ-blend record of the runtime estimator gives 5,069 operator applications against the recorded 5,065, with the same verdict and path bound. Its origin PROPACK refinement took 1,213 products, and its origin estimate differs from the archived one by about 1e-15 relative. The archived run did not record its package versions. With JAX 0.11.2, jaxlib 0.11.2, NumPy 2.5.4 and SciPy 1.18.1, the replay at the same revision gives the recorded 5,065, with 1,209 products in the origin refinement and every other recorded value equal apart from the elapsed times. The path products are 3,854 in both environments. The [count erratum](pme_dst_tau_blend_pseudospectral_runtime_estimator_count_erratum.json) converts these pre-correction totals of 5,065 and 5,069 to 16,345 and 16,349, respectively, and the 3,854 path products to 15,134 in both environments.
 
+The matrix-free estimators now skip the Arnoldi factorization residual by default, and
+`check_residual=True` (benchmark CLI `--check-residual`) restores the archived application-count convention.
+
 Sources: the corresponding `pme_dst_tau_blend_*.json` files,
 `/runtime_seconds` or `/runtime_seconds_latest_invocation`. The two dense
 archival timings come from `pme_dst_tau_blend_pseudospectral_criterion.json`

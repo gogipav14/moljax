@@ -152,6 +152,8 @@ def _sigma_validation(
     eigenvalues: np.ndarray,
     operator_norm_scale: float,
     config: RuntimeEstimatorConfig,
+    *,
+    check_residual: bool,
 ) -> dict[str, Any]:
     real_span = max(float(np.ptp(eigenvalues.real)), 1.0)
     points = (0.0j, complex(float(np.median(eigenvalues.real)), 0.15 * real_span))
@@ -164,6 +166,7 @@ def _sigma_validation(
             operator_norm_scale=operator_norm_scale,
             seed=20261030 + offset,
             refine_with_propack=True,
+            check_residual=check_residual,
         )
         dense_value, dense_seconds = _dense_timed_sigma_min(matrix, point)
         matrix_free_payload = asdict(matrix_free)
@@ -190,16 +193,17 @@ def _sigma_validation(
     }
 
 
-def _connectivity_estimates(
+def _exact_paths(
     operator: LinearizedOperator,
     eigenvalues: np.ndarray,
     origin_lower_bound: float,
     norm_scale: float,
     m: int,
     config: RuntimeEstimatorConfig,
-) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Run the two path estimators and the provisional Ritz prepass."""
-    exact_paths = assess_targeted_pseudospectral_connectivity(
+    *,
+    check_residual: bool,
+) -> dict[str, Any]:
+    return asdict(assess_targeted_pseudospectral_connectivity(
         operator,
         eigenvalues,
         spectrum_source="stored exact dense eigendecomposition",
@@ -212,11 +216,23 @@ def _connectivity_estimates(
         maximum_sigma_min_evaluations=config.maximum_sigma_min_evaluations,
         bisection_iterations=config.bisection_iterations,
         seed=20261050 + m,
-    )
+        check_residual=check_residual,
+    ))
+
+
+def _ritz_paths(
+    operator: LinearizedOperator,
+    norm_scale: float,
+    m: int,
+    config: RuntimeEstimatorConfig,
+    *,
+    check_residual: bool,
+) -> dict[str, Any]:
     ritz, ritz_steps, ritz_seconds, ritz_applications = _matrix_free_ritz_values_with_count(
         operator,
         arnoldi_steps=config.spectrum_arnoldi_steps,
         seed=20261060 + m,
+        check_residual=check_residual,
     )
     runtime_paths = assess_targeted_pseudospectral_connectivity(
         operator,
@@ -230,13 +246,32 @@ def _connectivity_estimates(
         maximum_sigma_min_evaluations=config.maximum_sigma_min_evaluations,
         bisection_iterations=config.bisection_iterations,
         seed=20261070 + m,
+        check_residual=check_residual,
     )
-    return asdict(exact_paths), {
+    return {
         **asdict(runtime_paths),
         "ritz_arnoldi_steps": ritz_steps,
         "ritz_operator_applications": ritz_applications,
         "ritz_seconds": ritz_seconds,
     }
+
+
+def _connectivity_estimates(
+    operator: LinearizedOperator,
+    eigenvalues: np.ndarray,
+    origin_lower_bound: float,
+    norm_scale: float,
+    m: int,
+    config: RuntimeEstimatorConfig,
+    *,
+    check_residual: bool = False,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Run the two path estimators and the provisional Ritz prepass."""
+    return (
+        _exact_paths(operator, eigenvalues, origin_lower_bound, norm_scale, m, config,
+                     check_residual=check_residual),
+        _ritz_paths(operator, norm_scale, m, config, check_residual=check_residual),
+    )
 
 
 def _one_record(
@@ -247,6 +282,8 @@ def _one_record(
     work: dict[str, Any],
     dense_prior: dict[str, Any] | None,
     config: RuntimeEstimatorConfig,
+    *,
+    check_residual: bool = False,
 ) -> dict[str, Any]:
     operator = _operator(_state(grid, m, config), grid, m, method, config)
     matrix = materialize_dense_operator(operator.matvec, operator.n)
@@ -262,10 +299,12 @@ def _one_record(
         eigenvalues,
         norm_scale,
         config,
+        check_residual=check_residual,
     )
     exact_paths, runtime_estimate = _connectivity_estimates(
         operator, eigenvalues, float(spectral["spectrum"]["minimum_singular_value"]),
         norm_scale, m, config,
+        check_residual=check_residual,
     )
     solve_seconds = float(work["median_seconds"])
     exact_total = norm_scale_seconds + exact_paths["elapsed_seconds"]
@@ -274,6 +313,7 @@ def _one_record(
         "m": m,
         "method": method,
         "operator_dimension": operator.n,
+        "provenance": {"check_residual": check_residual},
         "operator_norm_scale": {
             "matrix_free_estimate_with_safety_factor": norm_scale,
             "dense_operator_norm": float(spectral["spectrum"]["maximum_singular_value"]),
@@ -313,7 +353,9 @@ def _one_record(
     return result
 
 
-def run_experiment(config: RuntimeEstimatorConfig | None = None) -> dict[str, Any]:
+def run_experiment(
+    config: RuntimeEstimatorConfig | None = None, *, check_residual: bool = False,
+) -> dict[str, Any]:
     """Run sparse-path validation on tau operators and one inadequate baseline."""
     if config is None:
         config = RuntimeEstimatorConfig()
@@ -335,12 +377,13 @@ def run_experiment(config: RuntimeEstimatorConfig | None = None) -> dict[str, An
             work[(m, method)],
             dense.get(m) if method == "tau_blend" else None,
             config,
+            check_residual=check_residual,
         )
         for m, method in cases
     ]
     report = {
         "schema": "pme_dst_tau_blend_pseudospectral_runtime_estimator_v1",
-        "provenance": {**provenance_revisions(), **package_versions()},
+        "provenance": {**provenance_revisions(), **package_versions(), "check_residual": check_residual},
         "scope": (
             "Experimental sparse-path pseudospectral connectivity estimate. Exact-spectrum "
             "mode is a sufficient qualitative certificate; the fully matrix-free reduced-"
@@ -371,8 +414,9 @@ def main() -> None:
     require_x64("PME DST/tau-blend sparse pseudospectral benchmark")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", default=RuntimeEstimatorConfig().output_path)
+    parser.add_argument("--check-residual", action="store_true", help="use the archived Arnoldi residual check")
     args = parser.parse_args()
-    report = run_experiment(RuntimeEstimatorConfig(output_path=args.output))
+    report = run_experiment(RuntimeEstimatorConfig(output_path=args.output), check_residual=args.check_residual)
     for record in report["records"]:
         exact = record["exact_spectrum_sparse_paths"]
         runtime = record["fully_matrix_free_runtime_estimate"]

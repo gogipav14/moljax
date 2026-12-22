@@ -49,7 +49,8 @@ class ArnoldiResult(NamedTuple):
             tolerance, rather than because ``k_requested`` columns were
             completed.
         residual_norm: ``||A Q[:, :k_achieved] - Q H||``, the explicit
-            forward-factorization residual.  It is a coverage indicator, not
+            forward-factorization residual, or ``None`` when it is skipped.
+            It is a coverage indicator, not
             a correctness proof: orthogonalization keeps it near machine
             epsilon whenever the arithmetic behaved, so a value that is not
             small flags a problem with ``matvec`` (e.g. non-finite output or
@@ -62,7 +63,7 @@ class ArnoldiResult(NamedTuple):
     k_requested: int
     k_achieved: int
     breakdown: bool
-    residual_norm: float
+    residual_norm: float | None
 
 
 class PseudospectraResult(NamedTuple):
@@ -144,6 +145,7 @@ def _arnoldi_with_matvec_count(
     k: int,
     *,
     reorthogonalize: bool = True,
+    check_residual: bool = True,
 ) -> tuple[ArnoldiResult, int]:
     """Factor as in `arnoldi` and count each vector passed to the supplied action."""
     require_x64("conditioning diagnostics")
@@ -200,11 +202,12 @@ def _arnoldi_with_matvec_count(
 
     trimmed_basis = basis[:, : k_eff + 1]
     trimmed_hessenberg = hessenberg[: k_eff + 1, :k_eff]
-    # The residual applies matvec to a batch of k_eff columns. Charge each
-    # vector, even though vmap invokes Python only once per real or imaginary batch.
-    residual = _forward_residual_norm(
-        lambda vector: counted_matvec(vector, k_eff), trimmed_basis, trimmed_hessenberg, k_eff,
-    )
+    residual = None
+    if check_residual:
+        # Charge each vector in the residual's real and imaginary batches.
+        residual = _forward_residual_norm(
+            lambda vector: counted_matvec(vector, k_eff), trimmed_basis, trimmed_hessenberg, k_eff,
+        )
     result = ArnoldiResult(
         basis=trimmed_basis,
         hessenberg=trimmed_hessenberg,

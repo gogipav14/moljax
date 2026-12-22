@@ -525,6 +525,9 @@ higher by 240 to 11,280 applications; the Ritz prepass, 48 applications instead 
 The timings and the ratios above are unchanged, because they measured the work that was
 done.
 
+The matrix-free estimators now skip the Arnoldi factorization residual by default, and
+`check_residual=True` restores the archived application-count convention.
+
 On the active-block study, the estimated cost of the next grid exceeded the 4-hour
 per-case cap once (`N = 1024, m = 2`, repository blend), which is reported as an
 abstention.
