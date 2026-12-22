@@ -170,7 +170,7 @@ def test_cpu_pipeline_seals_resumes_and_summarises(tmp_path, monkeypatch):
     args = gpu.parser().parse_args([
         "--work-dir", str(tmp_path), "--config", str(index),
         "--cpu-counts", str(payload), "--allow-cpu", "--size-override", "8",
-        "--t-end-override", "0.01", "--seeds", "42", "--budget-hours", "1e-15",
+        "--t-end-override", "0.01", "--seeds", "42", "--budget-hours", "1e-15", "--max-hours", "20",
     ])
 
     # Exercise the parent through agreement and the seal before interrupting.
@@ -259,6 +259,20 @@ def test_gpu_run_refuses_per_arm_counts(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="Per-arm counts can mix runner-dependent trajectories"):
         gpu.run_study(args)
     assert not (tmp_path / "predictions.json").exists()
+
+
+def test_invocation_budget_defaults_to_total():
+    parser = gpu.parser()
+    assert gpu.invocation_hours(parser.parse_args([])) == 20.0
+    assert gpu.invocation_hours(parser.parse_args(["--budget-hours", "7"])) == 7.0
+
+
+def test_short_invocation_warns_before_the_device_gate(tmp_path, monkeypatch, capsys):
+    args = gpu.parser().parse_args(["--work-dir", str(tmp_path), "--max-hours", "3"])
+    monkeypatch.setattr(gpu, "provenance", lambda path: {"backend": "cpu"})
+    with pytest.raises(RuntimeError, match="G-env requires a GPU"):
+        gpu.run_study(args)
+    assert "--max-hours is below --budget-hours" in capsys.readouterr().err
 
 
 def test_incomplete_trajectory_has_reason():

@@ -1174,9 +1174,19 @@ def copy_results(files, destination):
         shutil.copyfile(path, destination / path.name)
 
 
+def invocation_hours(args):
+    return args.budget_hours if args.max_hours is None else args.max_hours
+
+
 def run_study(args):
     started = perf_counter()
-    deadline = started + args.max_hours * 3600
+    max_hours = invocation_hours(args)
+    if max_hours < args.budget_hours:
+        print(
+            "Warning: --max-hours is below --budget-hours. Resume with the same command after the cap.",
+            file=sys.stderr, flush=True,
+        )
+    deadline = started + max_hours * 3600
     work = args.work_dir
     env = provenance(args.cpu_counts)
     rehearsal = env["backend"] != "gpu"
@@ -1324,8 +1334,8 @@ def aggregate_counts(args):
 def parser():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("mode", choices=("run", "plan", "count", "child", "aggregate"), nargs="?", default="run")
-    cli.add_argument("--max-hours", type=float, default=3.0)
-    cli.add_argument("--budget-hours", type=float, default=6.0)
+    cli.add_argument("--max-hours", type=float, help="Hours per invocation (defaults to --budget-hours).")
+    cli.add_argument("--budget-hours", type=float, default=20.0)
     cli.add_argument("--memory-budget-gb", type=float, default=MEMORY_GB)
     cli.add_argument("--allow-cpu", action="store_true")
     cli.add_argument("--seeds", nargs="+", type=int, default=list(SEEDS))
@@ -1367,7 +1377,8 @@ def main():
     if args.mode == "run":
         if args.seeds != list(range(42, 42 + len(args.seeds))) or not set(args.seeds) <= set(SEEDS):
             cli.error("--seeds must be a prefix of 42 43 44 45 46")
-        if not all(math.isfinite(x) and x > 0 for x in (args.max_hours, args.budget_hours, args.memory_budget_gb)):
+        if not all(math.isfinite(x) and x > 0
+                   for x in (invocation_hours(args), args.budget_hours, args.memory_budget_gb)):
             cli.error("Time and memory budgets must be finite and positive")
         if args.memory_budget_gb > MEMORY_GB:
             cli.error("The device-memory budget cannot exceed 4.5 GB")
