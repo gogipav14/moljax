@@ -471,6 +471,8 @@ def test_resume_appends_provenance_and_records_current_run(tmp_path: Path, monke
     )
     monkeypatch.setattr(audit, "analyze_case", lambda *_: record)
     monkeypatch.setattr(audit, "benchmark_provenance", lambda *_: current)
+    clock = iter((0.0, current["wall_seconds"]))
+    monkeypatch.setattr(audit, "perf_counter", lambda: next(clock))
     audit.main()
     result = json.loads(output.read_text())
     assert result["provenance"] == current
@@ -502,3 +504,42 @@ def test_singular_invariant_subspace_reports_its_measured_residual() -> None:
     result = unrestarted_gmres(np.zeros((2, 2)), np.ones(2), 1.0e-8, 2)
     assert result["breakdown"] and not result["converged"]
     assert result["primary_ratio"] == 1.0
+
+
+def test_checkpoints_keep_startup_identity_after_script_changes(tmp_path, monkeypatch) -> None:
+    script = tmp_path / "tau_blend_active_block.py"
+    script.write_text("# start-up contents\n")
+    output = tmp_path / "checkpoint.json"
+    initial = {"script_sha256": sha256_file(script), "git_commit": "start-head", "backend": "cpu"}
+    environment = {"git_commit": "start-head", "backend": "cpu"}
+    writes = []
+    provenance_calls = []
+
+    def provenance(path, wall):
+        provenance_calls.append(path)
+        return {**environment, "script_sha256": sha256_file(path), "wall_seconds": wall}
+
+    def write(path, payload):
+        writes.append(payload["provenance"])
+        path.write_text(json.dumps(payload))
+        script.write_text("# changed during the run\n")
+        environment.update(git_commit="changed-head", backend="changed-backend")
+
+    monkeypatch.setattr(audit, "__file__", str(script))
+    monkeypatch.setattr(audit, "benchmark_provenance", provenance)
+    monkeypatch.setattr(audit, "write_json", write)
+    clock = iter((0.0, 1.0, 2.0))
+    monkeypatch.setattr(audit, "perf_counter", lambda: next(clock))
+    monkeypatch.setattr(audit, "analyze_case", lambda nx, m, method: {"nx": nx, "m": m, "method": method})
+    monkeypatch.setattr(audit, "decision_summary", lambda _rows: {})
+    monkeypatch.setattr(audit, "ordering_check", lambda _rows: {})
+    monkeypatch.setattr(sys, "argv", [
+        str(script), "--nx", "128", "256", "--m", "2", "--method", "cfl_reference_blend_B3",
+        "--skip-full", "--output", str(output),
+    ])
+
+    audit.main()
+
+    assert writes == [{**initial, "wall_seconds": 1.0}, {**initial, "wall_seconds": 2.0}]
+    assert provenance_calls == [str(script)]
+    assert sha256_file(script) != initial["script_sha256"]
