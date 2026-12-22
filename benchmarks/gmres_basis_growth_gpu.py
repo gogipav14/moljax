@@ -932,6 +932,19 @@ def bootstrap(ratios):
     }
 
 
+def paired_work(a, b):
+    if a is None or b is None:
+        return {"counts_identical": None, "count_difference_signs": None,
+                "time_per_krylov_iteration_ratio": None}
+    counts_a, counts_b = a["counts"], b["counts"]
+    n_a, n_b = counts_a["lin_iters"], counts_b["lin_iters"]
+    comparable = (*[k for k in WORK if not k.startswith("grown")], "accepted", "rejected")
+    deltas = {k: int(np.sign((a | counts_a)[k] - (b | counts_b)[k])) for k in comparable}
+    ratio = (a["seconds"] / n_a) / (b["seconds"] / n_b) if n_a and n_b else None
+    return {"counts_identical": not any(deltas.values()), "count_difference_signs": deltas,
+            "time_per_krylov_iteration_ratio": ratio}
+
+
 def comparisons(plan, trajectory):
     by_key = {(r["index"], r["seed"], r["arm"]): r for r in trajectory}
     ratios, hypotheses = [], []
@@ -950,7 +963,10 @@ def comparisons(plan, trajectory):
             identical_pairs = 0
             for seed in ref_seeds:
                 a, b = by_key.get((idx, seed, arm)), by_key.get((idx, seed, ref))
-                row = {"index": idx, "configuration": config.id, "seed": seed, "ratio": f"{arm}/{ref}"}
+                row = {
+                    "index": idx, "configuration": config.id, "seed": seed, "ratio": f"{arm}/{ref}",
+                    "trial_status": a["status"] if a else None, "reference_status": b["status"] if b else None,
+                } | paired_work(a, b)
                 if not a or not b or not complete(a) or not complete(b):
                     trial_failed = a is not None and b is not None and complete(b) and name in ("HG1", "HG2")
                     if trial_failed:
@@ -965,39 +981,17 @@ def comparisons(plan, trajectory):
                     else:
                         explanation = "Trial incomplete"
                     ratios.append(row | {
-                        "value": None, "time_per_krylov_iteration_ratio": None,
-                        "counts_identical": None, "count_difference_signs": None,
+                        "value": None,
                         "deciding_value": report_ratio(math.inf) if trial_failed else None,
                         "decided_by": "incomplete trial" if trial_failed else None,
-                        "trial_status": a["status"] if a else None,
-                        "reference_status": b["status"] if b else None,
                         "incomplete_reason" if trial_failed else "exclusion_reason": explanation,
                     })
                     continue
                 ratio = a["seconds"] / b["seconds"]
-                counts_a, counts_b = a["counts"], b["counts"]
-                n_a, n_b = counts_a["lin_iters"], counts_b["lin_iters"]
-                comparable = (*[k for k in WORK if not k.startswith("grown")], "accepted", "rejected")
-                deltas = {
-                    k: int(np.sign((a | counts_a)[k] - (b | counts_b)[k])) for k in comparable
-                }
-                counts_identical = not any(deltas.values())
-                per_iteration = ratio * n_b / n_a if n_a and n_b else None
-                deciding_value, decided_by = ratio, "wall time"
-                if name == "HG2" and not counts_identical:
-                    deciding_value, decided_by = per_iteration, "time per Krylov iteration"
-                row.update({
-                    "value": ratio, "time_per_krylov_iteration_ratio": per_iteration,
-                    "counts_identical": counts_identical, "count_difference_signs": deltas,
-                    "deciding_value": deciding_value, "decided_by": decided_by,
-                })
-                if deciding_value is None:
-                    row["exclusion_reason"] = "Zero Krylov iterations in at least one arm"
-                else:
-                    deciding_values.append(deciding_value)
-                ratios.append(row)
+                deciding_values.append(ratio)
+                ratios.append(row | {"value": ratio, "deciding_value": ratio, "decided_by": "wall time"})
                 wall_times.append(ratio)
-                identical_pairs += counts_identical
+                identical_pairs += row["counts_identical"]
             med = median(deciding_values) if deciding_values else None
             passing = sum(r <= 1.05 for r in deciding_values)
             planned_count = 1 if name == "HG0" else len(item["hypothesis_seeds"])
@@ -1010,7 +1004,8 @@ def comparisons(plan, trajectory):
                 status = "pass" if med <= 1.05 and passing >= required else "fail"
             hypothesis = {
                 "index": idx, "configuration": config.id, "hypothesis": name,
-                "ratio": f"{arm}/{ref}", "complete": len(deciding_values), "planned": planned_count,
+                "ratio": f"{arm}/{ref}", "complete": len(wall_times), "assessed": len(deciding_values),
+                "planned": planned_count,
                 "median": report_ratio(med), "passing_pairs": passing if name in ("HG1", "HG2") else None,
                 "identical_count_pairs": identical_pairs,
                 "status": status if name else "descriptive", "over_seeds": bootstrap(deciding_values),
