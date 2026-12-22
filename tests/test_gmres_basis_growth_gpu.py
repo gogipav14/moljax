@@ -2,6 +2,8 @@
 
 import json
 from collections import Counter
+from contextlib import contextmanager
+from itertools import groupby
 from types import SimpleNamespace
 
 import jax
@@ -195,8 +197,9 @@ def test_cpu_pipeline_seals_resumes_and_summarises(tmp_path, monkeypatch):
     with (tmp_path / "trajectories.jsonl").open("a") as out:
         out.write('{"interrupted":')
     # In-process child on the CPU for a short test, with the same worker entry.
+    @contextmanager
     def worker(work, index, deadline):
-        gpu.trajectories_child(SimpleNamespace(work_dir=work, index=index, deadline=deadline))
+        yield gpu.trajectory_worker(SimpleNamespace(work_dir=work, index=index, deadline=deadline))
 
     monkeypatch.setattr(gpu, "launch_child", worker)
     assert gpu.run_study(args) == 0
@@ -215,6 +218,37 @@ def test_cpu_pipeline_seals_resumes_and_summarises(tmp_path, monkeypatch):
         out.write(" ")
     with pytest.raises(RuntimeError, match="seal does not match"):
         gpu.checked_seal(tmp_path, sealed["identity"])
+
+
+def test_seed_blocks_run_controls_first_and_keep_arm_order():
+    rows = gpu.units(gpu.CONFIGS, [42, 43], 0)
+    timed = [row for row in rows if not row["repeat"]]
+    assert rows[:len(timed)] == timed
+    order = [config.index for config in gpu.CONFIGS if config.control] + [
+        config.index for config in gpu.CONFIGS if not config.control
+    ]
+    for seed, block in groupby(timed, key=lambda row: row["seed"]):
+        groups = list((index, list(group)) for index, group in groupby(block, key=lambda row: row["index"]))
+        assert [index for index, _ in groups] == order
+        for index, group in groups:
+            config = gpu.CONFIGS[index]
+            arms = gpu.ARMS if config.control or seed == 42 else gpu.ARMS[1:]
+            assert [row["arm"] for row in group] == gpu.shuffled(arms, config, seed)
+
+
+def test_trajectory_batches_keep_one_worker_per_configuration(tmp_path, monkeypatch):
+    rows = [gpu.unit(gpu.CONFIGS[i], seed, "E", 0) for seed in (42, 43) for i in (4, 0)]
+    launched, attempted = [], []
+
+    @contextmanager
+    def worker(work, index, deadline):
+        launched.append(index)
+        yield attempted.extend
+
+    monkeypatch.setattr(gpu, "launch_child", worker)
+    gpu.run_trajectory_batches(tmp_path, {"units": rows}, float("inf"))
+    assert launched == [4, 0]
+    assert attempted == [row["id"] for row in rows]
 
 
 def test_same_runner_aggregation(tmp_path):

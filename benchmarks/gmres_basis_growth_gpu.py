@@ -16,11 +16,12 @@ import shutil
 import signal
 import subprocess
 import sys
+from contextlib import ExitStack, contextmanager
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from functools import lru_cache
 from importlib.metadata import version
-from itertools import product
+from itertools import groupby, product
 from pathlib import Path
 from statistics import median
 from textwrap import indent
@@ -748,7 +749,10 @@ def units(configs, seeds, fallback):
             arms = ARMS if config.control else ARMS[1:]
             for repeat in range(1, repeats + 1):
                 records.extend(unit(config, 42, arm, repeat) for arm in shuffled(arms, config, 42))
-    return records
+    controls = {config.index for config in configs if config.control}
+    return sorted(records, key=lambda row: (
+        row["repeat"] != 0, row["seed"], row["index"] not in controls, row["index"], row["repeat"],
+    ))
 
 
 def unit(config, seed, arm, repeat):
@@ -867,7 +871,7 @@ def one_micro_phase(work, configs, args, phase):
     return done
 
 
-def trajectories_child(args):
+def trajectory_worker(args):
     work = args.work_dir
     sealed = read(work / "predictions.json")
     checked_seal(work, sealed["identity"])
@@ -875,32 +879,43 @@ def trajectories_child(args):
     identity = sealed["identity"]
     problem = Problem(config, identity["size_override"])
     final = identity["t_end_override"] or problem.final
-    done = set(journal(work, "trajectories")) | set(journal(work, "noise"))
-    indices = [r for r in sealed["plan"]["units"] if r["index"] == config.index and r["id"] not in done]
+    units_by_id = {r["id"]: r for r in sealed["plan"]["units"] if r["index"] == config.index}
     exe = {}
     states = {}
-    for row in indices:
-        if perf_counter() >= args.deadline:
-            return 0
-        arm, seed = row["arm"], row["seed"]
-        if seed not in states:
-            states[seed] = blocked(problem.initial_state(seed))
-        y = states[seed]
-        compile_seconds = None
-        if arm not in exe:
-            fn = problem.driver(arm)
+
+    def run_batch(ids):
+        for key in ids:
+            if perf_counter() >= args.deadline:
+                return
+            row = units_by_id[key]
+            arm, seed = row["arm"], row["seed"]
+            if seed not in states:
+                states[seed] = blocked(problem.initial_state(seed))
+            y = states[seed]
+            compile_seconds = None
+            if arm not in exe:
+                fn = problem.driver(arm)
+                start = perf_counter()
+                exe[arm] = fn.lower(y, 0.0, WARM_HORIZON, DT0).compile()
+                compile_seconds = perf_counter() - start
+                blocked(exe[arm](y, 0.0, WARM_HORIZON, DT0))
             start = perf_counter()
-            exe[arm] = fn.lower(y, 0.0, WARM_HORIZON, DT0).compile()
-            compile_seconds = perf_counter() - start
-            blocked(exe[arm](y, 0.0, WARM_HORIZON, DT0))
-        start = perf_counter()
-        result, work_counts = blocked(exe[arm](y, 0.0, final, DT0))
-        seconds = perf_counter() - start
-        peak = memory_gate(identity["memory_budget_gb"] * 1e9)
-        record = row | row_for_result(problem, arm, seed, final, y, result, work_counts) | {
-            "seconds": seconds, "compilation_seconds": compile_seconds, "peak_bytes": peak,
-        }
-        append(work, "noise" if row["repeat"] else "trajectories", record)
+            result, work_counts = blocked(exe[arm](y, 0.0, final, DT0))
+            seconds = perf_counter() - start
+            peak = memory_gate(identity["memory_budget_gb"] * 1e9)
+            record = row | row_for_result(problem, arm, seed, final, y, result, work_counts) | {
+                "seconds": seconds, "compilation_seconds": compile_seconds, "peak_bytes": peak,
+            }
+            append(work, "noise" if row["repeat"] else "trajectories", record)
+
+    return run_batch
+
+
+def trajectories_child(args):
+    run_batch = trajectory_worker(args)
+    for line in sys.stdin:
+        run_batch(json.loads(line))
+        print("completed", flush=True)
     return 0
 
 
@@ -1152,11 +1167,41 @@ def summary(work, sealed, input_doc, elapsed):
     return results, files
 
 
+@contextmanager
 def launch_child(work, index, deadline):
-    subprocess.run([
+    with subprocess.Popen([
         sys.executable, "-m", "benchmarks.gmres_basis_growth_gpu", "child",
         "--work-dir", str(work), "--index", str(index), "--deadline", str(deadline),
-    ], cwd=ROOT, check=True)
+    ], cwd=ROOT, text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as child:
+        def run_batch(ids):
+            child.stdin.write(json.dumps(ids) + "\n")
+            child.stdin.flush()
+            if child.stdout.readline() != "completed\n":
+                raise RuntimeError(f"Trajectory worker {index} stopped before finishing its batch")
+
+        try:
+            yield run_batch
+        except BaseException:
+            if child.poll() is None:
+                child.terminate()
+            raise
+        finally:
+            child.stdin.close()
+        if child.wait():
+            raise subprocess.CalledProcessError(child.returncode, child.args)
+
+
+def run_trajectory_batches(work, plan, deadline):
+    done = set(journal(work, "trajectories")) | set(journal(work, "noise"))
+    pending = (r for r in plan["units"] if r["id"] not in done)
+    with ExitStack() as stack:
+        workers = {}
+        for index, batch in groupby(pending, key=lambda row: row["index"]):
+            if perf_counter() >= deadline:
+                break
+            if index not in workers:
+                workers[index] = stack.enter_context(launch_child(work, index, deadline))
+            workers[index]([row["id"] for row in batch])
 
 
 def copy_results(files, destination):
@@ -1245,13 +1290,7 @@ def run_study(args):
         first_stage = plan["fallback"][0]["projected_seconds"]
         print(f"Seed 42 only. Plan after first fallback needs {first_stage / 3600:.4g} hours", flush=True)
     jax.clear_caches()
-    for config in configs:
-        done = set(journal(work, "trajectories")) | set(journal(work, "noise"))
-        if all(r["id"] in done for r in plan["units"] if r["index"] == config.index):
-            continue
-        if perf_counter() >= deadline:
-            break
-        launch_child(work, config.index, deadline)
+    run_trajectory_batches(work, plan, deadline)
     remaining = len(plan["units"]) - len(journal(work, "trajectories")) - len(journal(work, "noise"))
     if remaining:
         print(f"Invocation cap reached. {remaining} checkpoint units remain", flush=True)
