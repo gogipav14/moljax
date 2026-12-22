@@ -119,6 +119,18 @@ def test_wrong_pin_raises():
         gpu.check_core({gpu.nk: "0" * 64})
 
 
+def test_postrelease_stepping_pin_is_refused(monkeypatch):
+    release_sha = gpu.sha
+    main_stepping = "47653de86335605977f779fef078168f4b632aa28c182f5762a9c57f92cbd009"
+
+    def digest(path):
+        return main_stepping if path == gpu.st.__file__ else release_sha(path)
+
+    monkeypatch.setattr(gpu, "sha", digest)
+    with pytest.raises(RuntimeError, match=r"Pin mismatch for moljax.core.stepping"):
+        gpu.check_core()
+
+
 def test_fallback_ladder():
     configs = gpu.CONFIGS
     prices = {str(c.index): dict.fromkeys(gpu.ARMS, 1.0) for c in configs}

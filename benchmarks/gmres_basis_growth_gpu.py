@@ -47,7 +47,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "benchmarks/results"
 OUTPUT = RESULTS / "gmres_basis_growth_gpu"
 PROTOCOL = RESULTS / "GMRES_BASIS_GROWTH_GPU_PROTOCOL.md"
-BASE = "bb07377"
+BASE = "fcdc38c"
 ARMS = ("D0", "D1", "E")
 SEEDS = (42, 43, 44, 45, 46)
 DT0 = 0.01
@@ -61,8 +61,8 @@ WORK = (
     "gmres_cycles", "exhausted_corrections", "newton_iters", "grown_cycles", "grown_iterations",
 )
 CORE_PINS = {
-    nk: "ecb389a77f36e5fc01a181b4583026ec895249bf8d1de1810f2d0603fa0e63f7",
-    st: "04dcb7ff26aa85f687db8f89efd0fcbb33e9fba4ae512d87fd9e39138da5413b",
+    nk: "70ee286b8a8175ebb3e02430cb3a616623f4d0a4444f6aa172de9e936d7c9575",
+    st: "7257c39d6f4a153035fd2b57bbc6a7e223dd8dfe6ce36ef6c806cec530d3ae9d",
 }
 
 
