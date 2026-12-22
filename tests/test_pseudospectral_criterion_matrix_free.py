@@ -424,3 +424,67 @@ def test_well_separated_diagonal_is_relatively_converged(refine_with_propack) ->
     )
     assert result.estimate == pytest.approx(0.25)
     assert result.converged
+
+
+def test_origin_replacement_counts_the_original_arnoldi_evaluation(monkeypatch) -> None:
+    base = _diagonal_operator([0.0, 0.5, 1.0, 1.5, 2.0, 2.5])
+    counts = {"forward": 0, "adjoint": 0}
+
+    def count(role, action, vector):
+        def increment(_):
+            counts[role] += 1
+
+        jax.debug.callback(increment, vector[0])
+        return action(vector)
+
+    operator = LinearizedOperator(
+        lambda v: count("forward", base.matvec, v),
+        lambda v: count("adjoint", base.matvec_adjoint, v),
+        base.n,
+    )
+
+    def refine_origin(shifted, **_kwargs):
+        # Fix the callback schedule so the test is independent of the SciPy version.
+        vector = np.eye(1, base.n, dtype=np.complex128)[0]
+        for _ in range(7):
+            shifted.matvec(vector)
+        for _ in range(8):
+            shifted.rmatvec(vector)
+        return None, None, vector[None, :]
+
+    monkeypatch.setattr(sparse_linalg, "svds", refine_origin)
+    result = assess_targeted_pseudospectral_connectivity(
+        operator, [0.0, 1.0, 2.0],
+        spectrum_source="reduced diagonal spectrum",
+        spectrum_complete=False, exact_spectrum_points=False,
+        arnoldi_steps=4, operator_norm_scale=2.5, anchor_count=3,
+        maximum_sigma_min_evaluations=4,
+    )
+    jax.effects_barrier()
+    assert result.sigma_min_evaluations == 4
+    assert result.operator_applications == sum(counts.values()) == 119
+    assert result.origin_propack_operator_applications == 17
+
+
+def test_replacement_spends_budget_without_advancing_cache_seed(monkeypatch) -> None:
+    import moljax.experimental.pseudospectral_criterion_matrix_free as matrix_free
+
+    original = matrix_free.estimate_sigma_min_matrix_free
+    seeds = []
+
+    def estimate(*args, **kwargs):
+        seeds.append(kwargs["seed"])
+        # Use the same deterministic Arnoldi estimate for both attempts.
+        return original(*args, **kwargs | {"refine_with_propack": False})
+
+    monkeypatch.setattr(matrix_free, "estimate_sigma_min_matrix_free", estimate)
+    estimator = _CachedSigmaEstimator(
+        _diagonal_operator([1.0, 2.0]), arnoldi_steps=2,
+        operator_norm_scale=2.0, seed=100, maximum_evaluations=3,
+    )
+    assert estimator.evaluate(0j) is not None
+    assert estimator.evaluate(0j, refine_with_propack=True) is not None
+    cached = estimator.evaluate(1j)
+    assert cached is not None and estimator.evaluate(1j) is cached
+    assert seeds == [100, 101, 101]
+    assert estimator.evaluate(2j) is None
