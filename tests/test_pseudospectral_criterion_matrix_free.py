@@ -488,3 +488,17 @@ def test_replacement_spends_budget_without_advancing_cache_seed(monkeypatch) -> 
     assert cached is not None and estimator.evaluate(1j) is cached
     assert seeds == [100, 101, 101]
     assert estimator.evaluate(2j) is None
+
+
+@pytest.mark.parametrize("integer_type", [np.int8, int, np.int32, np.int64])
+def test_arnoldi_count_does_not_inherit_the_steps_integer_type(integer_type) -> None:
+    result = estimate_sigma_min_matrix_free(
+        _diagonal_operator(np.linspace(1.0, 2.0, 48).tolist()),
+        0.1 + 0.2j,
+        arnoldi_steps=integer_type(40),
+        operator_norm_scale=2.0,
+    )
+    assert result.arnoldi_steps == 40
+    assert (result.forward_applications, result.adjoint_applications) == (161, 161)
+    assert result.operator_applications == 322
+    assert type(result.operator_applications) is int
