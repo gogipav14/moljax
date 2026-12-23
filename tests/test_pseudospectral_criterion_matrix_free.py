@@ -252,6 +252,30 @@ def test_reduced_ritz_mode_is_explicitly_provisional() -> None:
     assert result.window_nonempty
 
 
+def _nonfinite_ritz_operator(value) -> LinearizedOperator:
+    diagonal = jnp.asarray([0.25, 0.75, 1.25, 1.75, 2.25, 2.75])
+
+    def forward(vector):
+        return (diagonal * vector).at[0].set(value)
+
+    return LinearizedOperator(forward, lambda v: diagonal * v, diagonal.size)
+
+
+@pytest.mark.parametrize("value", [np.nan, np.inf], ids=["nan", "inf"])
+def test_matrix_free_ritz_rejects_nonfinite_values(value) -> None:
+    with pytest.raises(ValueError, match=r"^Ritz values must be finite$"):
+        matrix_free_ritz_values(_nonfinite_ritz_operator(value), arnoldi_steps=4)
+
+
+def test_runtime_ritz_prepass_rejects_nonfinite_values(monkeypatch) -> None:
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "benchmarks"))
+    from benchmarks import pme_dst_tau_blend_pseudospectral_runtime_estimator as runtime
+
+    config = runtime.RuntimeEstimatorConfig(spectrum_arnoldi_steps=4)
+    with pytest.raises(ValueError, match=r"^Ritz values must be finite$"):
+        runtime._ritz_paths(_nonfinite_ritz_operator(np.nan), 4.0, 2, config, check_residual=False)
+
+
 def test_near_zero_separated_spectrum_is_not_certified() -> None:
     """Connecting a wide normal spectrum engulfs a near-origin eigenvalue."""
     entries = np.array([0.01, 1.0])

@@ -437,6 +437,8 @@ def _matrix_free_ritz_values_with_count(
         check_residual=check_residual,
     )
     values = np.asarray(ritz_values(coverage.hessenberg), dtype=np.complex128)
+    if not np.all(np.isfinite(values)):
+        raise ValueError("Ritz values must be finite")
     return values, coverage.k_achieved, perf_counter() - started, applications
 
 
