@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import jax
@@ -33,7 +33,8 @@ def _diagonal_operator(entries: list[float]) -> LinearizedOperator:
     return LinearizedOperator(action, action, diagonal.size)
 
 
-def test_matrix_free_sigma_min_matches_dense_diagonal_value() -> None:
+@pytest.mark.parametrize("check_residual", [True, False], ids=["check-on", "check-off"])
+def test_matrix_free_sigma_min_matches_dense_diagonal_value(check_residual) -> None:
     """Full-step Arnoldi recovers the shifted minimum singular value."""
     entries = [1.0, 1.2, 1.4, 1.6]
     operator = _diagonal_operator(entries)
@@ -43,12 +44,13 @@ def test_matrix_free_sigma_min_matches_dense_diagonal_value() -> None:
         point,
         arnoldi_steps=operator.n,
         operator_norm_scale=2.0,
+        check_residual=check_residual,
     )
     dense = np.diag(entries)
     truth = np.linalg.svd(point * np.eye(operator.n) - dense, compute_uv=False)[-1]
     assert result.estimate == pytest.approx(truth, rel=1.0e-12, abs=1.0e-12)
     assert result.normal_residual_norm < 1.0e-12
-    assert result.operator_applications == 8 * result.arnoldi_steps + 2
+    assert result.operator_applications == (8 if check_residual else 4) * result.arnoldi_steps + 2
 
 
 @pytest.mark.parametrize(("steps", "case"), [
@@ -59,7 +61,8 @@ def test_matrix_free_sigma_min_matches_dense_diagonal_value() -> None:
     (5, "propack_fallback"),
     (10, "breakdown"),
 ])
-def test_arnoldi_reports_every_operator_application(steps: int, case: str, monkeypatch) -> None:
+@pytest.mark.parametrize("check_residual", [True, False], ids=["check-on", "check-off"])
+def test_arnoldi_reports_every_operator_application(steps: int, case: str, check_residual, monkeypatch) -> None:
     rng = np.random.default_rng(42)
     matrix = jnp.asarray(rng.normal(size=(10, 10)) + 1j * rng.normal(size=(10, 10)))
     counted = {"forward": 0, "adjoint": 0}
@@ -99,6 +102,7 @@ def test_arnoldi_reports_every_operator_application(steps: int, case: str, monke
         arnoldi_steps=steps,
         operator_norm_scale=20.0,
         refine_with_propack=case == "propack_fallback",
+        check_residual=check_residual,
     )
     jax.effects_barrier()
 
@@ -109,6 +113,9 @@ def test_arnoldi_reports_every_operator_application(steps: int, case: str, monke
     assert result.adjoint_applications == counted["adjoint"]
     assert result.forward_adjoint_pairs == min(counted.values())
     assert result.propack_operator_applications == (3 if case == "propack_fallback" else 0)
+    directional = (4 if check_residual else 2) * result.arnoldi_steps + 1
+    assert result.forward_applications == directional + (2 if case == "propack_fallback" else 0)
+    assert result.adjoint_applications == directional + (1 if case == "propack_fallback" else 0)
 
 
 def _counted_matrix_operator(matrix):
@@ -129,7 +136,8 @@ def _counted_matrix_operator(matrix):
 
 
 @pytest.mark.parametrize(("breakdown", "steps", "expected"), [(False, 12, 48), (True, 1, 4)])
-def test_runtime_records_ritz_applications(monkeypatch, breakdown, steps, expected) -> None:
+@pytest.mark.parametrize("check_residual", [True, False], ids=["check-on", "check-off"])
+def test_runtime_records_ritz_applications(monkeypatch, breakdown, steps, expected, check_residual) -> None:
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "benchmarks"))
     from benchmarks import pme_dst_tau_blend_pseudospectral_runtime_estimator as runtime
 
@@ -146,11 +154,11 @@ def test_runtime_records_ritz_applications(monkeypatch, breakdown, steps, expect
     monkeypatch.setattr(runtime, "_operator", lambda *_: operator)
     monkeypatch.setattr(runtime, "materialize_dense_operator", lambda *_: None)
     monkeypatch.setattr(runtime, "estimate_operator_norm", lambda *_, **__: (1.0, 0, 0.0))
-    monkeypatch.setattr(runtime, "_sigma_validation", lambda *_: {})
+    monkeypatch.setattr(runtime, "_sigma_validation", lambda *_, **__: {})
     monkeypatch.setattr(
         runtime, "assess_targeted_pseudospectral_connectivity", lambda *_, **__: PathEstimate()
     )
-    record = runtime._one_record(
+    payload = runtime._one_record(
         2, "tau_blend", None,
         {
             "eigenvalues": [[1.0, 0.0]],
@@ -159,12 +167,15 @@ def test_runtime_records_ritz_applications(monkeypatch, breakdown, steps, expect
         {"iterations": [1], "all_converged": True, "median_seconds": 1.0, "iqr_seconds": 0.0},
         None,
         runtime.RuntimeEstimatorConfig(),
-    )["fully_matrix_free_runtime_estimate"]
+        check_residual=check_residual,
+    )
+    record = payload["fully_matrix_free_runtime_estimate"]
     jax.effects_barrier()
 
     assert record["ritz_arnoldi_steps"] == steps
-    assert len(calls) == expected
+    assert len(calls) == (expected if check_residual else expected // 2)
     assert record["ritz_operator_applications"] == len(calls)
+    assert payload["provenance"]["check_residual"] is check_residual
 
 
 @pytest.mark.parametrize(("scale", "expected"), [(0.0, 2), (1.0, 48)])
@@ -375,17 +386,18 @@ def test_certification_rejects_pavlovs_undersized_operator_scale() -> None:
 
 
 @pytest.mark.parametrize("point", [0.0j, -0.5 + 0.25j])
-def test_norm_scale_at_dense_norm_keeps_guarded_path_value(point) -> None:
+@pytest.mark.parametrize("check_residual", [True, False], ids=["check-on", "check-off"])
+def test_norm_scale_at_dense_norm_keeps_guarded_path_value(point, check_residual) -> None:
     operator = _diagonal_operator([1.0, 0.5])
     estimator = _CachedSigmaEstimator(
         operator, arnoldi_steps=2, operator_norm_scale=1.0, seed=20261025,
-        maximum_evaluations=1, guard_rounding=True,
+        maximum_evaluations=1, guard_rounding=True, check_residual=check_residual,
     )
     result = estimator.evaluate(point)
     singular_values = np.linalg.svd(point * np.eye(2) - np.diag([1.0, 0.5]), compute_uv=False)
     assert 0.0 < result.shifted_norm_lower_bound <= singular_values[0] * (1.0 + 4.0e-15)
     assert estimator.path_value(result) >= singular_values[-1]
-    assert result.operator_applications == 18
+    assert result.operator_applications == (18 if check_residual else 10)
 
 
 @pytest.mark.parametrize("refine_with_propack", [False, True])
@@ -459,7 +471,7 @@ def test_origin_replacement_counts_the_original_arnoldi_evaluation(monkeypatch) 
         spectrum_source="reduced diagonal spectrum",
         spectrum_complete=False, exact_spectrum_points=False,
         arnoldi_steps=4, operator_norm_scale=2.5, anchor_count=3,
-        maximum_sigma_min_evaluations=4,
+        maximum_sigma_min_evaluations=4, check_residual=True,
     )
     jax.effects_barrier()
     assert result.sigma_min_evaluations == 4
@@ -498,6 +510,7 @@ def test_arnoldi_count_does_not_inherit_the_steps_integer_type(integer_type) -> 
         0.1 + 0.2j,
         arnoldi_steps=integer_type(40),
         operator_norm_scale=2.0,
+        check_residual=True,
     )
     assert result.arnoldi_steps == 40
     assert (result.forward_applications, result.adjoint_applications) == (161, 161)
@@ -505,7 +518,8 @@ def test_arnoldi_count_does_not_inherit_the_steps_integer_type(integer_type) -> 
     assert type(result.operator_applications) is int
 
 
-def test_four_step_breakdown_has_seventeen_products_per_direction() -> None:
+@pytest.mark.parametrize(("check_residual", "expected"), [(True, 17), (False, 9)])
+def test_four_step_breakdown_counts_products_per_direction(check_residual, expected) -> None:
     matrix = jnp.diag(jnp.repeat(jnp.array([1.0, 1.25, 1.5, 1.75]), 2))
     counts = {"forward": 0, "adjoint": 0}
 
@@ -517,14 +531,17 @@ def test_four_step_breakdown_has_seventeen_products_per_direction() -> None:
         return matrix @ vector
 
     operator = LinearizedOperator(lambda v: count("forward", v), lambda v: count("adjoint", v), 8)
-    result = estimate_sigma_min_matrix_free(operator, 0j, arnoldi_steps=8, operator_norm_scale=2.0)
+    result = estimate_sigma_min_matrix_free(
+        operator, 0j, arnoldi_steps=8, operator_norm_scale=2.0, check_residual=check_residual,
+    )
     jax.effects_barrier()
     assert result.arnoldi_steps == 4
-    assert (result.forward_applications, result.adjoint_applications) == (17, 17)
-    assert counts == {"forward": 17, "adjoint": 17}
+    assert (result.forward_applications, result.adjoint_applications) == (expected, expected)
+    assert counts == {"forward": expected, "adjoint": expected}
 
 
-def test_propack_applications_include_both_final_residual_products(monkeypatch) -> None:
+@pytest.mark.parametrize("check_residual", [True, False], ids=["check-on", "check-off"])
+def test_propack_applications_include_both_final_residual_products(monkeypatch, check_residual) -> None:
     counts = {"forward": 0, "adjoint": 0}
     diagonal = jnp.linspace(0.5, 1.0, 10)
 
@@ -545,8 +562,56 @@ def test_propack_applications_include_both_final_residual_products(monkeypatch) 
     operator = LinearizedOperator(lambda v: action("forward", v), lambda v: action("adjoint", v), diagonal.size)
     result = estimate_sigma_min_matrix_free(
         operator, 0j, arnoldi_steps=2, operator_norm_scale=1.0, refine_with_propack=True,
+        check_residual=check_residual,
     )
     assert result.solver == "propack"
     assert result.forward_applications == counts["forward"] == 1430
     assert result.adjoint_applications == counts["adjoint"] == 1431
     assert result.operator_applications == 2861
+
+
+@pytest.mark.parametrize("steps", [1, 4])
+def test_nonfinite_action_has_same_outcome_with_and_without_residual_check(steps) -> None:
+    entries = [0.25, 0.75, 1.25, 1.75, 2.25, 2.75]
+    diagonal = jnp.asarray(entries)
+
+    def forward(vector):
+        return (diagonal * vector).at[0].set(jnp.nan)
+
+    operator = LinearizedOperator(forward, lambda v: diagonal * v, len(entries))
+    count_and_timing = {
+        "forward_applications", "adjoint_applications",
+        "operator_applications", "forward_adjoint_pairs", "elapsed_seconds",
+    }
+
+    def numerics(result):
+        return {key: value for key, value in asdict(result).items() if key not in count_and_timing}
+
+    def sigma(check):
+        return numerics(estimate_sigma_min_matrix_free(
+            operator, 0.5j, arnoldi_steps=steps, operator_norm_scale=4.0, check_residual=check,
+        ))
+
+    def ritz(check):
+        values, completed, _ = matrix_free_ritz_values(operator, arnoldi_steps=steps, check_residual=check)
+        return values, completed
+
+    def path(check, trusted=False):
+        return numerics(assess_targeted_pseudospectral_connectivity(
+            operator, entries, spectrum_source="diagonal fixture",
+            spectrum_complete=trusted, exact_spectrum_points=trusted,
+            epsilon_zero_lower_bound=0.25 if trusted else None,
+            anchor_count=3, maximum_sigma_min_evaluations=12,
+            arnoldi_steps=steps, operator_norm_scale=4.0, refine_origin_with_propack=False,
+            bisection_iterations=2, check_residual=check,
+        ))
+
+    for estimator in (sigma, ritz, path, lambda check: path(check, trusted=True)):
+        try:
+            expected = estimator(True)
+        except (ValueError, np.linalg.LinAlgError) as error:
+            with pytest.raises(type(error)) as off:
+                estimator(False)
+            assert type(off.value) is type(error)
+        else:
+            np.testing.assert_equal(estimator(False), expected)

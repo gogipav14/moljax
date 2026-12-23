@@ -182,6 +182,7 @@ def _replay(archive: dict[str, Any], corrections: dict[str, Any], host: str | No
             row["operator_norm_scale"]["matrix_free_estimate_with_safety_factor"],
             m,
             config,
+            check_residual=True,
         )
         for mode, replayed in zip(PATH_FIELDS, (exact, provisional), strict=True):
             path = correction["paths"][mode]

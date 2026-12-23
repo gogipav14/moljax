@@ -35,6 +35,8 @@ All notable changes to moljax are documented here.
   provenance records the effective BLAS thread limits when available.
 ### Changed
 
+- **The matrix-free σ_min and Ritz estimators skip the Arnoldi factorization residual by default.**
+  Set `check_residual=True` to restore the archived operator-count convention.
 - **The experimental PME inexact Newton driver reports solve failures.**
   It raises on a failed inner solve or line search and records `status` in
   the returned result.

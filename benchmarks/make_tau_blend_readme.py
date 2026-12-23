@@ -2188,9 +2188,40 @@ The corrected counts are in `{FILES['runtime_count_erratum']}` (path totals high
 {ritz_applications} applications instead of {ritz_steps}). The timings and the ratios above
 are unchanged, because they measured the work that was done.
 
+The matrix-free estimators now skip the Arnoldi factorization residual by default,
+and `check_residual=True` restores the archived application-count convention.
+
 On the active-block study, the estimated cost of the next grid exceeded the
 {_fmt(four_hour_cap)}-hour per-case cap once (`N = 1024, m = 2`, repository
 blend), which is reported as an abstention.
+
+### Registered paired timing of the optional Arnoldi residual
+
+Use the archived 512-point cases for tau blend at m = 2, 4 and 8 and for the
+frozen-mean baseline at m = 8. Time both the exact-spectrum sparse
+paths and the fully matrix-free Ritz paths. Construct the operator outside the
+timed interval. The interval includes the norm estimate and the path search,
+plus the Ritz prepass in the fully matrix-free mode. The stored exact spectrum
+and origin lower bound are inputs to the exact mode. The seeds and budgets are
+those of the archived benchmark.
+
+For each case and mode, run two paired warm-ups and then 50 timed pairs.
+Alternate check on then off with check off then on. Call
+`block_until_ready` at both timing boundaries. Run on one laptop CPU, in one
+process, under a 1536 MiB memory limit with no swap allocation. Begin with at
+least 6 GiB available and at most 256 MiB of swap in use, with no other heavy
+process running during the timed session.
+
+Report the median and interquartile interval for each setting's seconds and
+for the within-pair ratio off/on. Report operator applications for each
+setting, including the norm estimate and any Ritz prepass, along with the
+admission readings and CPU model. There is no acceptance threshold for the
+timing ratio.
+
+**Result** ([tables](TAU_BLEND_RESIDUAL_TIMING.md)). On an AMD Ryzen 7 5800H,
+skipping the residual removed 11–46% of the operator applications and 0.7–7.3%
+of the elapsed time (medians of the paired ratios). Verdicts, path bounds,
+σ_min evaluation counts and PROPACK products were equal within every pair.
 
 {part_ii}
 
