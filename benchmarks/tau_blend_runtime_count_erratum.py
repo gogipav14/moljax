@@ -3,8 +3,10 @@
 
 From the repository root, run `python -m benchmarks.tau_blend_runtime_count_erratum`
 to print JSON on standard output. Pass `--output PATH` to write a file explicitly.
-Add `--replay` to validate the counts with the current estimator and record its
-environment. The replay uses the archived norm scale and skips GMRES timing.
+Add `--replay` to validate the counts with the current estimator. It compares
+integers, flags and verdicts exactly and floats with a relative tolerance of
+1e-9, recorded alongside the maximum relative differences in the output.
+The replay uses the archived norm scale and skips GMRES timing.
 """
 
 from __future__ import annotations
@@ -12,7 +14,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import sys
+from numbers import Integral, Real
 from pathlib import Path
 from typing import Any
 
@@ -26,6 +30,7 @@ OUTPUT = RESULTS / "pme_dst_tau_blend_pseudospectral_runtime_estimator_count_err
 EXACT = "exact_spectrum_sparse_paths"
 PROVISIONAL = "fully_matrix_free_runtime_estimate"
 PATH_FIELDS = (EXACT, PROVISIONAL)
+FLOAT_RELATIVE_TOLERANCE = 1e-9
 REPLAY_FIELDS = (
     "certified",
     "verdict",
@@ -150,10 +155,34 @@ def derive(archive_path: Path = ARCHIVE) -> dict[str, Any]:
     }
 
 
-def _check_replay(pointer: str, actual: dict[str, Any], expected: dict[str, Any]) -> None:
+def _check_replay(pointer: str, actual: dict[str, Any], expected: dict[str, Any]) -> dict[str, float]:
+    differences = {}
     for key, value in expected.items():
-        if actual[key] != value:
-            raise RuntimeError(f"replay {pointer}/{key} returned {actual[key]!r}, expected {value!r}")
+        replayed = actual[key]
+        mismatch = f"replay {pointer}/{key} returned {replayed!r}, expected {value!r}"
+        if isinstance(value, bool):
+            agrees = isinstance(replayed, bool) and replayed == value
+        elif isinstance(value, int):
+            agrees = isinstance(replayed, Integral) and not isinstance(replayed, bool) and replayed == value
+        elif isinstance(value, float):
+            relative = 0.0
+            agrees = False
+            if isinstance(replayed, Real) and not isinstance(replayed, bool):
+                if math.isfinite(replayed) and math.isfinite(value):
+                    scale = max(abs(replayed), abs(value))
+                    difference = abs(replayed - value)
+                    agrees = difference <= FLOAT_RELATIVE_TOLERANCE * scale
+                    relative = difference / scale if scale else 0.0
+                else:
+                    agrees = replayed == value or (math.isnan(replayed) and math.isnan(value))
+            if not agrees:
+                raise RuntimeError(f"{mismatch} (relative tolerance {FLOAT_RELATIVE_TOLERANCE:g})")
+            differences[key] = float(relative)
+        else:
+            agrees = replayed == value
+        if not agrees:
+            raise RuntimeError(mismatch)
+    return differences
 
 
 def _replay(archive: dict[str, Any], corrections: dict[str, Any], host: str | None) -> dict[str, Any]:
@@ -170,6 +199,7 @@ def _replay(archive: dict[str, Any], corrections: dict[str, Any], host: str | No
     config = config._replace(spectral_results_path=str(ROOT / config.spectral_results_path))
     spectra = runtime._stored_spectral_records(config)
     grid = runtime.NodeCenteredDirichletGrid.uniform(config.nx, config.x_min, config.x_max)
+    max_float_relative_difference: dict[str, float] = {}
     for row, correction in zip(archive["records"], corrections["records"], strict=True):
         index = correction["record_index"]
         m, method = row["m"], row["method"]
@@ -186,11 +216,13 @@ def _replay(archive: dict[str, Any], corrections: dict[str, Any], host: str | No
         )
         for mode, replayed in zip(PATH_FIELDS, (exact, provisional), strict=True):
             path = correction["paths"][mode]
-            _check_replay(f"/records/{index}/{mode}", replayed, {
+            differences = _check_replay(f"/records/{index}/{mode}", replayed, {
                 **{field: row[mode][field] for field in REPLAY_FIELDS},
                 **path["corrected"],
                 "origin_propack_operator_applications": path["origin_propack_operator_applications"],
             })
+            for field, difference in differences.items():
+                max_float_relative_difference[field] = max(max_float_relative_difference.get(field, 0.0), difference)
         ritz = correction["ritz_prepass"]
         _check_replay(f"/records/{index}/{PROVISIONAL}", provisional, {
             "ritz_arnoldi_steps": ritz["ritz_arnoldi_steps"],
@@ -209,6 +241,8 @@ def _replay(archive: dict[str, Any], corrections: dict[str, Any], host: str | No
         **{name: versions[name] for name in ("jax", "jaxlib", "numpy", "scipy")},
         "all_counts_agree": True,
         "archive_fields_agree": list(REPLAY_FIELDS),
+        "float_relative_tolerance": FLOAT_RELATIVE_TOLERANCE,
+        "max_float_relative_difference": max_float_relative_difference,
         "audited_origin_propack_counts_agree": True,
     }
 

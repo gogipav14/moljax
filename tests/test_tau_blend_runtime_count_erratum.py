@@ -106,3 +106,78 @@ def test_count_erratum_defaults_to_stdout_without_overwriting_the_record(tmp_pat
     erratum.main()
     assert json.loads(output.read_text()) == erratum.derive()
     assert capsys.readouterr().out == ""
+
+
+@pytest.mark.parametrize(("actual", "expected"), [
+    (1.0 + 5e-11, 1.0),
+    (0.0, -0.0),
+    (float("inf"), float("inf")),
+    (float("-inf"), float("-inf")),
+    (float("nan"), float("nan")),
+])
+def test_replay_float_agreement(actual, expected):
+    differences = erratum._check_replay("/records/0/path", {"bound": actual}, {"bound": expected})
+    assert 0.0 <= differences["bound"] <= erratum.FLOAT_RELATIVE_TOLERANCE
+
+
+@pytest.mark.parametrize(("field", "actual", "expected"), [
+    ("sigma_min_evaluations", 4, 3),
+    ("sigma_min_evaluations", 3.0, 3),
+    ("sigma_min_evaluations", True, 1),
+    ("certified", False, True),
+    ("certified", 1, True),
+    ("verdict", "provisional_window", "certified"),
+    ("eps_connect_path_upper", 0.0, None),
+    ("sampled_path_maximum", 1.00000001, 1.0),
+    ("sampled_path_maximum", 1.0, float("inf")),
+    ("sampled_path_maximum", float("inf"), 1.0),
+    ("sampled_path_maximum", float("inf"), float("-inf")),
+    ("sampled_path_maximum", 1.0, float("nan")),
+    ("sampled_path_maximum", float("nan"), 1.0),
+])
+def test_replay_rejects_mismatches(field, actual, expected):
+    with pytest.raises(RuntimeError) as raised:
+        erratum._check_replay("/records/0/path", {field: actual}, {field: expected})
+    message = str(raised.value)
+    assert f"/records/0/path/{field} returned {actual!r}, expected {expected!r}" in message
+    if isinstance(expected, float):
+        assert "relative tolerance 1e-09" in message
+
+
+def test_replay_reports_the_tolerance_and_maximum_per_field(monkeypatch):
+    monkeypatch.syspath_prepend(str(erratum.ROOT / "benchmarks"))
+    from benchmarks import pme_dst_tau_blend_pseudospectral_runtime_estimator as runtime
+
+    archive = json.loads(erratum.ARCHIVE.read_bytes())
+    corrections = erratum.derive()
+    archive["records"] = archive["records"][:1]
+    corrections["records"] = corrections["records"][:1]
+    recorded = archive["records"][0]
+    correction = corrections["records"][0]
+    replayed = []
+    for mode, multiplier in ((erratum.EXACT, 1.0 + 2e-11), (erratum.PROVISIONAL, 1.0 + 5e-11)):
+        path = correction["paths"][mode]
+        replayed.append({
+            **recorded[mode],
+            **path["corrected"],
+            "origin_propack_operator_applications": path["origin_propack_operator_applications"],
+        })
+        replayed[-1]["sampled_path_maximum"] *= multiplier
+    replayed[1]["ritz_operator_applications"] = correction["ritz_prepass"]["corrected_ritz_operator_applications"]
+    monkeypatch.setattr(runtime, "_connectivity_estimates", lambda *args, **kwargs: replayed)
+    monkeypatch.setattr(runtime, "_state", lambda *args: None)
+    monkeypatch.setattr(runtime, "_operator", lambda *args: None)
+
+    replay = erratum._replay(archive, corrections, None)
+
+    field = "sampled_path_maximum"
+    actual = replayed[1][field]
+    expected = recorded[erratum.PROVISIONAL][field]
+    assert replay["float_relative_tolerance"] == 1e-9
+    assert replay["max_float_relative_difference"] == {
+        "eps_connect_path_upper": 0.0,
+        "sampled_path_maximum": abs(actual - expected) / max(abs(actual), abs(expected)),
+        "lipschitz_path_upper": 0.0,
+        "spectrum_coverage_upper": 0.0,
+    }
+    assert replay["archive_fields_agree"] == list(erratum.REPLAY_FIELDS)
