@@ -79,6 +79,8 @@ All notable changes to moljax are documented here.
 - **The τ-blend erratum replay allows cross-host rounding differences.**
   Integers, flags and verdicts are compared exactly. Floats use a relative
   tolerance of 1e-9, stated in the replay output.
+  The comparison uses float64 arithmetic so a narrower replayed type cannot
+  hide a difference.
 - **The active-block benchmark validates resumed checkpoints.**
   An earlier checkpoint could replace the provenance of newly added rows.
   A resume now rejects a changed commit or configuration and records the

@@ -168,6 +168,8 @@ def _check_replay(pointer: str, actual: dict[str, Any], expected: dict[str, Any]
             relative = 0.0
             agrees = False
             if isinstance(replayed, Real) and not isinstance(replayed, bool):
+                replayed = float(replayed)
+                value = float(value)
                 if math.isfinite(replayed) and math.isfinite(value):
                     scale = max(abs(replayed), abs(value))
                     difference = abs(replayed - value)
