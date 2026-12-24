@@ -45,6 +45,8 @@ All notable changes to moljax are documented here.
   bound to abstain.
 ### Fixed
 
+- **The matrix-free Ritz estimate rejects non-finite values.** It raises
+  `ValueError` when the computed Ritz spectrum contains a non-finite value.
 - **The experimental dense pseudospectral contour bound accounts for its
   floating-point arithmetic.** Complex Horner evaluation uses a
   `gamma_{4n}` allowance; the absolute and translation sums, sample
