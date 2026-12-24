@@ -15,6 +15,7 @@ import pytest
 from scipy.sparse import linalg as sparse_linalg
 
 from moljax.conditioning import LinearizedOperator
+from moljax.experimental import pseudospectral_criterion_matrix_free as criterion
 from moljax.experimental.pseudospectral_criterion_matrix_free import (
     _CachedSigmaEstimator,
     assess_targeted_pseudospectral_connectivity,
@@ -265,6 +266,20 @@ def _nonfinite_ritz_operator(value) -> LinearizedOperator:
 def test_matrix_free_ritz_rejects_nonfinite_values(value) -> None:
     with pytest.raises(ValueError, match=r"^Ritz values must be finite$"):
         matrix_free_ritz_values(_nonfinite_ritz_operator(value), arnoldi_steps=4)
+
+
+def test_matrix_free_ritz_rejects_overflow_from_a_finite_operator(monkeypatch) -> None:
+    matrix = jnp.full((4, 4), 1e308, dtype=jnp.float64)
+
+    def action(vector):
+        return matrix @ vector
+
+    # Arnoldi normalises this start to entries of 1/2, so each row sum overflows.
+    monkeypatch.setattr(criterion, "_deterministic_start", lambda n, seed: jnp.ones(n))
+    operator = LinearizedOperator(action, action, matrix.shape[0])
+
+    with pytest.raises(ValueError, match=r"^Ritz values must be finite$"):
+        matrix_free_ritz_values(operator, arnoldi_steps=1)
 
 
 def test_runtime_ritz_prepass_rejects_nonfinite_values(monkeypatch) -> None:
