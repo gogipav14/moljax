@@ -19,18 +19,23 @@ jax.config.update("jax_enable_x64", True)
 import moljax.core.stepping as stepping
 from moljax.core.bc import BCType, FieldBCSpec
 from moljax.core.fft_solvers import laplacian_symbol_1d
-from moljax.core.grid import Grid1D
-from moljax.core.model import MOLModel
+from moljax.core.grid import Grid1D, Grid2D
+from moljax.core.model import MOLModel, create_gray_scott_periodic_fft
 from moljax.core.newton_krylov import (
     NKParams,
     _gmres_solve,
     _jvp_matvec,
     bdf2_alpha0,
     create_bdf2_residual,
+    create_implicit_residual,
     newton_krylov_solve,
 )
 from moljax.core.operators import LinearOp, NonlinearOp, laplacian_1d
-from moljax.core.preconditioners import BlockJacobiPreconditioner, IdentityPreconditioner
+from moljax.core.preconditioners import (
+    BlockJacobiPreconditioner,
+    IdentityPreconditioner,
+    create_fft_preconditioner,
+)
 
 
 class TestNKConvergence:
@@ -1055,3 +1060,57 @@ def test_fixed_dt_returns_the_newton_krylov_totals():
                              return_stats=True)
     assert len(out) == 4
     assert int(out[3].newton_iters) == 0 and int(out[3].lin_iters) == 0
+class Recorder:
+    """Counts the traces of prepare, and returns the FFT preconditioner."""
+    name = 'recorder'
+
+    def __init__(self, inner):
+        self.inner, self.states = inner, []
+
+    def prepare(self, context):
+        self.states.append(context.state)
+        return self.inner
+
+    def apply(self, r, context):
+        raise AssertionError('apply of the unprepared object must not be used')
+
+
+def backward_euler_problem():
+    grid = Grid2D.uniform(16, 16, 0.0, 2.5, 0.0, 2.5)
+    model, cache, _ = create_gray_scott_periodic_fft(grid)
+    x, y = grid.meshgrid(include_ghost=True)
+    q = jnp.exp(-8.0 * ((x - 1.25) ** 2 + (y - 1.25) ** 2))
+    y0 = model.apply_bcs({'u': 1.0 - 0.5 * q, 'v': 0.25 * q}, 0.0)
+    return model, y0, create_implicit_residual(model, y0, 0.5, 0.5, method='be'), create_fft_preconditioner({"u": "Du", "v": "Dv"}, cache)
+
+
+def test_prepare_runs_once_with_the_start_value():
+    model, y0, residual, inner = backward_euler_problem()
+    recorder = Recorder(inner)
+    result = newton_krylov_solve(residual, y0, model.grid, model.params, preconditioner=recorder, dt=0.5)
+    plain = newton_krylov_solve(residual, y0, model.grid, model.params, preconditioner=inner, dt=0.5)
+    assert int(result.stats.newton_iters) > 1
+    assert len(recorder.states) == 1
+    for name in y0:
+        np.testing.assert_array_equal(np.asarray(recorder.states[0][name]), np.asarray(y0[name]))
+        np.testing.assert_array_equal(np.asarray(result.solution[name]), np.asarray(plain.solution[name]))
+
+
+def test_apply_without_prepare_reads_the_start_value():
+    """An existing apply-only preconditioner can read x0 from the context."""
+    grid = Grid1D.uniform(1, 0.0, 1.0)
+    x0 = {"u": jnp.full((grid.nx_total,), 0.5)}
+
+    class StateAware:
+        name = "state-aware"
+
+        def apply(self, r, context):
+            assert context.state is x0
+            return {"u": r["u"] / (2 * context.state["u"])}
+
+    def residual(x):
+        return {"u": x["u"] ** 2 - 1.0}
+
+    solution = newton_krylov_solve(residual, x0, grid, {}, preconditioner=StateAware())
+    assert bool(solution.stats.converged)
+    np.testing.assert_allclose(solution.solution["u"], 1.0, rtol=0, atol=1e-8)

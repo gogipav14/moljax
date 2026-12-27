@@ -437,7 +437,14 @@ def newton_krylov_solve(
 
     # Create preconditioner context using the method's effective diffusive
     # step, which may differ from the outer dt (see precond_dt above).
-    precond_context = PrecondContext(grid=grid, dt=precond_dt, params=params)
+    #
+    # state is the Newton start value, so a preconditioner can linearize a
+    # reaction there. A preconditioner with a prepare method builds its
+    # inverse once here, outside the Krylov loop.
+    precond_context = PrecondContext(grid=grid, dt=precond_dt, params=params, state=x0)
+    prepare = getattr(preconditioner, 'prepare', None)
+    if callable(prepare):
+        preconditioner = prepare(precond_context)
 
     # Get flattening structure from x0
     flat_x0, unravel = ravel_pytree(x0)
