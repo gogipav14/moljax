@@ -132,7 +132,7 @@ def stats(result, horizon):
                 accepted=accepted, rejected=rejected, attempts=accepted + rejected)
 
 
-def counted(problem, spec, preconditioner, *, zero_ghost=False):
+def counted(problem, spec, preconditioner):
     """Count ordinary model RHS calls and JVPs separately."""
     counts = Counter(dict(rhs=0, jvps=0, solver_failures=0, error_rejections=0, newton=0, krylov=0))
     model = problem.model
@@ -140,22 +140,15 @@ def counted(problem, spec, preconditioner, *, zero_ghost=False):
     def bump(key, value):
         counts[key] += int(value)
 
-    def evaluate(state, t):
-        rhs = model.rhs(state, t)
-        if zero_ghost:
-            sl = model.grid.interior_slice
-            rhs = {f: jnp.zeros_like(v).at[sl].set(v[sl]) for f, v in rhs.items()}
-        return rhs
-
     @jax.custom_jvp
     def rhs(state, t):
         jax.debug.callback(lambda: bump("rhs", 1), ordered=True)
-        return evaluate(state, t)
+        return model.rhs(state, t)
 
     @rhs.defjvp
     def product(primals, tangents):
         jax.debug.callback(lambda: bump("jvps", 1), ordered=True)
-        return jax.jvp(evaluate, primals, tangents)
+        return jax.jvp(model.rhs, primals, tangents)
 
     class CountedModel(MOLModel):
         def rhs(self, state, time):

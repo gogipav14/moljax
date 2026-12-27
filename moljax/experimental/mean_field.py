@@ -79,8 +79,8 @@ class MeanFieldPreconditioner:
     newton_tol of about 1e-7, because 1e-8 is at the rounding level of the
     residual.
 
-    Limits. Periodic grids only. The fields must be real and the reaction pointwise. It is
-    evaluated at t = 0, so a reaction that depends on time explicitly is
+    Limits. Periodic grids, real fields and pointwise reactions only. The
+    reaction is evaluated at t = 0, so one that depends on time explicitly is
     frozen there. This affects the preconditioner and not the solution.
 
     Attributes:

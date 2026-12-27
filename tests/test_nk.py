@@ -1060,6 +1060,8 @@ def test_fixed_dt_returns_the_newton_krylov_totals():
                              return_stats=True)
     assert len(out) == 4
     assert int(out[3].newton_iters) == 0 and int(out[3].lin_iters) == 0
+
+
 class Recorder:
     """Counts the traces of prepare, and returns the FFT preconditioner."""
     name = 'recorder'
@@ -1081,7 +1083,8 @@ def backward_euler_problem():
     x, y = grid.meshgrid(include_ghost=True)
     q = jnp.exp(-8.0 * ((x - 1.25) ** 2 + (y - 1.25) ** 2))
     y0 = model.apply_bcs({'u': 1.0 - 0.5 * q, 'v': 0.25 * q}, 0.0)
-    return model, y0, create_implicit_residual(model, y0, 0.5, 0.5, method='be'), create_fft_preconditioner({"u": "Du", "v": "Dv"}, cache)
+    residual = create_implicit_residual(model, y0, 0.5, 0.5, method='be')
+    return model, y0, residual, create_fft_preconditioner({'u': 'Du', 'v': 'Dv'}, cache)
 
 
 def test_prepare_runs_once_with_the_start_value():
