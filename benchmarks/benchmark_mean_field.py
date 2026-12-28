@@ -1,7 +1,9 @@
 """Measure FFT and mean-field preconditioning on stiff periodic Schnakenberg.
 
 Both arms call adaptive_integrate with the same model, initial state, method,
-tolerances, restart, first step and horizon. They choose their own steps.
+tolerances, first step and horizon. They choose their own steps. The FFT
+arm uses --fft-budget as both the restart size and the iteration budget
+(default 150). The mean-field arm uses restart 50 and a budget of 50.
 RHS products are counted in one run per arm; timing and endpoint comparisons
 use separate, callback-free runs after one warm-up per arm. The times measure
 integration, including preconditioner setup, with compilation excluded.
@@ -116,7 +118,8 @@ def integrate(problem, spec, preconditioner, model=None):
     """Retain the final state and leave the adaptive controller in core."""
     model = problem.model if model is None else model
     rtol = float(spec["rtol"])
-    nk = NKParams(restart=spec["restart"], newton_tol=spec["newton_tol"])
+    nk = NKParams(restart=spec["restart"], max_krylov_iters=spec.get("max_krylov_iters", 50),
+                  newton_tol=spec["newton_tol"])
     return st.adaptive_integrate(
         model, problem.y0, 0.0, spec["horizon"], spec["dt0"],
         method=IntegratorType[spec["method"].upper()], max_steps=2_000_000,
@@ -186,18 +189,21 @@ def counted(problem, spec, preconditioner):
 def measure(job, output):
     problem = schnakenberg(job["size"], job["seed"])
     arms = ("FFT", "mean-field")
+    fft_budget = job.get("fft_budget", 150)
+    settings = {"FFT": job | {"restart": fft_budget, "max_krylov_iters": fft_budget},
+                "mean-field": job | {"restart": 50, "max_krylov_iters": 50}}
     preconditioners = {arm: problem.preconditioner(arm) for arm in arms}
-    data = {arm: {"counted": counted(problem, job, preconditioners[arm])[0], "trials": []}
+    data = {arm: {"counted": counted(problem, settings[arm], preconditioners[arm])[0], "trials": []}
             for arm in arms}
     saved = {}
     for arm in arms:
-        jax.block_until_ready(integrate(problem, job, preconditioners[arm]))
+        jax.block_until_ready(integrate(problem, settings[arm], preconditioners[arm]))
     for repeat in range(max(job["repeats"].values())):
         for arm in arms if repeat % 2 == 0 else arms[::-1]:
             if repeat >= job["repeats"][arm]:
                 continue
             start = perf_counter()
-            result = jax.block_until_ready(integrate(problem, job, preconditioners[arm]))
+            result = jax.block_until_ready(integrate(problem, settings[arm], preconditioners[arm]))
             elapsed = perf_counter() - start
             outcome = stats(result, job["horizon"])
             data[arm]["trials"].append(outcome | {"seconds": elapsed})
@@ -230,12 +236,16 @@ def main():
     parser.add_argument("--method", choices=("cn", "bdf2"), default="cn")
     parser.add_argument("--rtol", default="1e-4")
     parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--fft-budget", type=int, default=150,
+                        help="restart and maximum Krylov iterations for the FFT arm")
     args = parser.parse_args()
     if args.repeats < 1:
         parser.error("--repeats must be at least one")
+    if args.fft_budget < 1:
+        parser.error("--fft-budget must be at least one")
     jax.config.update("jax_enable_x64", True)
     row = measure(dict(size=args.size, seed=args.seed, method=args.method, rtol=args.rtol,
-                       horizon=100, dt0=0.01, restart=50, newton_tol=1e-7 if args.size == 128 else 1e-8,
+                       horizon=100, dt0=0.01, restart=50, fft_budget=args.fft_budget, newton_tol=1e-7 if args.size == 128 else 1e-8,
                        repeats={"FFT": args.repeats, "mean-field": args.repeats}), args.output)
     (args.output / "measurement.json").write_text(json.dumps(row, indent=2, allow_nan=False) + "\n")
 
