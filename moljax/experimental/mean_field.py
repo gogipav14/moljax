@@ -79,7 +79,8 @@ class MeanFieldPreconditioner:
     newton_tol of about 1e-7, because 1e-8 is at the rounding level of the
     residual. On the measured periodic Brusselator problems with CN, a single
     cycle with a budget of 150 used 0.94 to 1.12 times the Jacobian-vector
-    products of a budget of 50.
+    products of a budget of 50 on the original seeds and 0.75 times on
+    one further seed.
 
     Limits. Periodic grids, real fields and pointwise reactions only. The
     reaction is evaluated at t = 0, so one that depends on time explicitly is
