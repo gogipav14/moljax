@@ -27,7 +27,12 @@ from moljax.core.state import StateDict
 
 
 class PrecondContext:
-    """Context passed to preconditioner apply method."""
+    """
+    Context passed to a preconditioner's apply method, and to prepare.
+
+    newton_krylov_solve also sets state, the Newton start value x0, so that
+    a preconditioner can linearize a reaction there.
+    """
 
     def __init__(
         self,
@@ -44,7 +49,14 @@ class PrecondContext:
 
 
 class Preconditioner(Protocol):
-    """Protocol for preconditioners."""
+    """
+    Protocol for preconditioners.
+
+    A preconditioner can also have a method prepare(context). If it does,
+    newton_krylov_solve calls it once per solve, outside the Krylov loop, and
+    uses the apply method of the object that it returns. Work that depends on
+    the state or on the step, and not on the residual, belongs there.
+    """
     name: str
 
     def apply(self, r: StateDict, context: PrecondContext) -> StateDict:
